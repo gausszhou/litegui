@@ -11,6 +11,7 @@
  *   dist/gridcraft/ apps/gridcraft 电子表格工作台
  *   dist/wordcraft/  apps/wordcraft WordCraft 风格文字处理工作台
  *   dist/pdfcraft/   apps/pdfcraft PDF 工作台（阅读 / 整理 / 标注 / 导出）
+ *   dist/deckcraft/  apps/deckcraft 幻灯片演示编辑器
  *   dist/docs/    VitePress 文档站 + Typedoc API（base 由 DOCS_BASE 决定，默认 /litegui/docs/）
  *   dist/index.html  站点入口页
  *   dist/.nojekyll   跳过 GitHub Pages 的 Jekyll 处理
@@ -46,6 +47,7 @@ run("pnpm --filter @gausszhou/litegui-cadcraft build");
 run("pnpm --filter @gausszhou/litegui-gridcraft build");
 run("pnpm --filter @gausszhou/litegui-wordcraft build");
 run("pnpm --filter @gausszhou/litegui-pdfcraft build");
+run("pnpm --filter @gausszhou/litegui-deckcraft build");
 run("pnpm docs:build");
 
 writeFileSync(join(distDir, ".nojekyll"), "");
@@ -63,7 +65,8 @@ const expected = [
   join(distDir, "gridcraft", "index.html"),
   join(distDir, "wordcraft", "index.html"),
   join(distDir, "pdfcraft", "index.html"),
-  join(distDir, "docs", "index.html"),
+  join(distDir, "deckcraft", "index.html"),
+  join(distDir, "docs", "index.html")
 ];
 const missing = expected.filter(file => !existsSync(file));
 if (missing.length) {
@@ -187,6 +190,10 @@ function landingPage() {
         <a class="card" href="./pdfcraft/">
           <strong>PdfCraft</strong>
           <span>PDF 工作台：阅读、页面整理、批注与真实 PDF 导出</span>
+        </a>
+        <a class="card" href="./deckcraft/">
+          <strong>DeckCraft</strong>
+          <span>幻灯片演示编辑器：Ribbon、版式/主题、形状、转场、放映与演讲者视图</span>
         </a>
       </nav>
       <p class="meta">MIT License · <a href="https://github.com/gausszhou/litegui">GitHub</a></p>
