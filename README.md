@@ -15,6 +15,7 @@ LiteGUI 面向编辑器、调试器、工具台这类需要菜单、面板、分
 - 在线 TextureCraft：https://gausszhou.github.io/litegui/texturecraft/
 - 在线 FigCraft：https://gausszhou.github.io/litegui/figcraft/
 - 在线 DesignCraft：https://gausszhou.github.io/litegui/designcraft/
+- 在线 AniCraft：https://gausszhou.github.io/litegui/anicraft/
 - 文档：https://gausszhou.github.io/litegui/docs/
 - 路线图：[ROADMAP.md](./ROADMAP.md)
 
@@ -53,6 +54,7 @@ LiteGUI 面向编辑器、调试器、工具台这类需要菜单、面板、分
 | `apps/texturecraft`   | 3D 纹理绘制工作台：WebGL2 视口、跨 UV 缝绘制、图层堆栈、网格贴图烘焙、路径追踪预览与 PNG 导出                                      |
 | `apps/figcraft`       | 界面设计与原型：画板、自动布局、组件与变体、变量、原型连线、开发模式与 SVG/PNG 导出                                               |
 | `apps/designcraft`    | 页面排版与出版：跨页/主页、串接文本、样式与色板、文本绕排、Knuth–Plass 段落合成、可选文字 PDF 导出                                  |
+| `apps/anicraft`       | 2D 矢量动画工作台：舞台工具、时间轴与关键帧、经典/形状补间与缓动曲线、符号库、洋葱皮与 PNG/SVG 导出                              |
 | `docs`                | VitePress 文档站；`docs:api` 由 Typedoc 生成 API 参考                                                                             |
 | `scripts`             | 体积报告、UMD / tarball 校验、Pages 构建                                                                                          |
 | `shells`              | `build.sh`、`gh-pages.sh` 手动发布脚本                                                                                            |

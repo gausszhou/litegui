@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased（AniCraft 示例）
+
+### Added
+
+- 新增 `apps/anicraft`：参考 ArtCraft AniCraft（https://getartcraft.com/apps/anicraft）的 2D 矢量动画工作台。舞台用 Canvas 绘制黄昏山丘示例场景（天空渐变、太阳、星星与弹跳小球），提供选择/子选择/自由变换、套索、钢笔、文本、直线、矩形、椭圆、多角星、铅笔、刷子、油漆桶、吸管、橡皮擦、抓手与缩放工具。
+- 时间轴支持图层列、帧格、关键帧/空白关键帧、帧区间选择、播放头拖拽、时间轴缩放，以及经典补间与 8 个缓动预设 + 可拖拽控制点的自定义贝塞尔缓动曲线；补间在舞台上实时插值（位置、缩放、旋转、透明度）。
+- 右侧面板：Properties（文档尺寸/帧率、形状与符号实例属性、关键帧与缓动曲线）、Align（六向对齐与 To stage）、Library（符号库与放置到舞台）、History（可回溯的历史步骤）。
+- 菜单栏（File/Edit/View/Insert/Modify/Control/Window/Help）、Ctrl+K 命令面板、快捷键（F5/F6/F7/F8、Enter 播放、`,`/`.` 逐帧等）、撤销/重做、洋葱皮、`.anicraft` 工程保存/打开以及 PNG/SVG/PNG 序列导出。
+- 新增 Playwright e2e（`packages/tests/e2e/anicraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:anicraft`、README/文档示例列表与 Playwright dev server。
+
 ## Unreleased（DesignCraft 示例）
 
 ### Added

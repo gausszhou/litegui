@@ -18,6 +18,7 @@
 - [TextureCraft](https://gausszhou.github.io/litegui/texturecraft/)：3D 纹理绘制工作台（参考 [ArtCraft TextureCraft](https://getartcraft.com/apps/texturecraft)）
 - [FigCraft](https://gausszhou.github.io/litegui/figcraft/)：界面设计与原型工作台（参考 [ArtCraft FigCraft](https://getartcraft.com/apps/figcraft)）
 - [DesignCraft](https://gausszhou.github.io/litegui/designcraft/)：页面排版与出版工作台（参考 [ArtCraft DesignCraft](https://getartcraft.com/apps/designcraft)）
+- [AniCraft](https://gausszhou.github.io/litegui/anicraft/)：2D 矢量动画工作台（参考 [ArtCraft AniCraft](https://getartcraft.com/apps/anicraft)）
 
 ## 1. 工具台布局
 
