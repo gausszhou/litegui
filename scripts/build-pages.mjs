@@ -18,6 +18,7 @@
  *   dist/figcraft/   apps/figcraft  界面设计与原型工作台
  *   dist/designcraft/ apps/designcraft 页面排版与出版工作台
  *   dist/anicraft/   apps/anicraft  2D 矢量动画工作台
+ *   dist/effectcraft/ apps/effectcraft 动态图形与视觉特效合成器
  *   dist/docs/    VitePress 文档站 + Typedoc API（base 由 DOCS_BASE 决定，默认 /litegui/docs/）
  *   dist/index.html  站点入口页
  *   dist/.nojekyll   跳过 GitHub Pages 的 Jekyll 处理
@@ -60,6 +61,7 @@ run("pnpm --filter @gausszhou/litegui-texturecraft build");
 run("pnpm --filter @gausszhou/litegui-figcraft build");
 run("pnpm --filter @gausszhou/litegui-designcraft build");
 run("pnpm --filter @gausszhou/litegui-anicraft build");
+run("pnpm --filter @gausszhou/litegui-effectcraft build");
 run("pnpm docs:build");
 
 writeFileSync(join(distDir, ".nojekyll"), "");
@@ -84,6 +86,7 @@ const expected = [
   join(distDir, "figcraft", "index.html"),
   join(distDir, "designcraft", "index.html"),
   join(distDir, "anicraft", "index.html"),
+  join(distDir, "effectcraft", "index.html"),
   join(distDir, "docs", "index.html")
 ];
 const missing = expected.filter(file => !existsSync(file));
@@ -236,6 +239,10 @@ function landingPage() {
         <a class="card" href="./anicraft/">
           <strong>AniCraft</strong>
           <span>2D 矢量动画工作台：舞台、时间轴、补间缓动与符号库</span>
+        </a>
+        <a class="card" href="./effectcraft/">
+          <strong>EffectCraft</strong>
+          <span>动态图形与视觉特效：合成、关键帧曲线、3D 相机与渲染队列</span>
         </a>
       </nav>
       <p class="meta">MIT License · <a href="https://github.com/gausszhou/litegui">GitHub</a></p>
