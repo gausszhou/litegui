@@ -40,6 +40,7 @@
     "dev:filmcraft": "pnpm --filter @gausszhou/litegui-filmcraft dev",
     "dev:cadcraft": "pnpm --filter @gausszhou/litegui-cadcraft dev",
     "dev:deckcraft": "pnpm --filter @gausszhou/litegui-deckcraft dev",
+    "dev:texturecraft": "pnpm --filter @gausszhou/litegui-texturecraft dev",
     "dev:vscode": "pnpm --filter @gausszhou/litegui-vscode dev",
     "dev:wordcraft": "pnpm --filter @gausszhou/litegui-wordcraft dev",
     "dev:soundcraft": "pnpm --filter @gausszhou/litegui-soundcraft dev",

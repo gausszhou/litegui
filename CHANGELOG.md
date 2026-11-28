@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased（TextureCraft 示例）
+
+### Added
+
+- 新增 `apps/texturecraft`：参考 ArtCraft TextureCraft（https://getartcraft.com/apps/texturecraft）的 3D 纹理绘制工作台。WebGL2 程序化复古电视模型（圆角壳体、屏幕玻璃、橙色旋钮、镀铬提手、底座与散热孔），支持轨道/平移/缩放、`F` 取景、`Shift`+右键转灯；笔刷按世界坐标投影到 UV 岛，因此笔画可以跨 UV 缝；包含 Paint/Eraser/Fill/Picker 工具、对称绘制、尺寸/流量/描边不透明度/间距滑杆、图层与蒙版/生成器/组、颜色/粗糙度/金属度/高度通道、纹理集列表与设置、填充层属性、烘焙模式（纹理集/网格贴图/公共参数/进度）、路径追踪风格渲染模式（采样/反弹/降噪与渲染导出）、PNG 纹理导出对话框、项目保存/打开（`.tcraft.json`）、深浅主题、菜单、右键菜单、快捷键与命令式状态栏/Toast。
+- 初始示例包含 3 个纹理集（Plastic shell / Carry handle / Knobs and chrome）与 1024 工作分辨率下的 13 层堆栈（Crayon doodle 组：绿/红/黄蜡笔填充 + 蒙版笔触；Wear and dirt 组：Specks + Sparse/Invert；Charcoal face 与 Cream plastic 底层），蜡笔涂鸦、斑点与正面炭黑面板均由 Canvas 程序化绘制，无外部图片依赖；纹理集内层堆栈可编辑并实时反映到 WebGL2 视口与 2D UV 视图。
+- 新增 Playwright e2e（`packages/tests/e2e/texturecraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:texturecraft`（http://127.0.0.1:5185/）与 Playwright dev server。
+
+### Changed
+
+- 顶部栏复用 LiteGUI 的 `HeaderBar`，其余控件（工具架、资产架、图层树、属性面板、导出/新建项目对话框、菜单与滑杆）为自绘，沿用仓库的 `--lg-*` 主题 token 并新增 `--tc-*` 变量。
+
 ## Unreleased（MaterialCraft 示例）
 
 ### Added
