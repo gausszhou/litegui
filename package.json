@@ -41,7 +41,8 @@
     "dev:cadcraft": "pnpm --filter @gausszhou/litegui-cadcraft dev",
     "dev:deckcraft": "pnpm --filter @gausszhou/litegui-deckcraft dev",
     "dev:vscode": "pnpm --filter @gausszhou/litegui-vscode dev",
-    "dev:wordcraft": "pnpm --filter @gausszhou/litegui-wordcraft dev"
+    "dev:wordcraft": "pnpm --filter @gausszhou/litegui-wordcraft dev",
+    "dev:soundcraft": "pnpm --filter @gausszhou/litegui-soundcraft dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
