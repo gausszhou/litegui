@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased（DesignCraft 示例）
+
+### Added
+
+- 新增 `apps/designcraft`：参考 ArtCraft DesignCraft（https://getartcraft.com/apps/designcraft）的页面排版与出版工作台。包含跨页/单页视图、A-Master/B-Text 主页、串接文本框与串接线、段落/字符/对象样式、CMYK 与专色色板、文本绕排、标尺与基线网格、标尺吸附选择、创建/移动/缩放文本与图形框、故事编辑器、主页应用、图层与页面缩略图、撤销重做、`.designcraft` 文档保存与打开，以及导出工作区。
+- 排版引擎 `src/text.ts`：逐字符样式分段、字典式与启发式断字、Knuth–Plass 逐段合成、单行合成回退、光学边距悬挂、基线网格对齐、文本绕排（矩形）与跨框/跨栏串接；同一条合成结果同时驱动画布与 PDF，保证换行一致。
+- 导出：手写 PDF 生成器 `src/pdf.ts` 输出可选文字、CMYK/专色 Separation、出血、裁切线、嵌图，以及 Print / PDF/X-4 / PDF/A-2b 预设；同时支持 PNG、HTML、纯文本与 `.designcraft` 包导出。
+- 新增 Playwright e2e（`packages/tests/e2e/designcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:designcraft` 与 Playwright dev server。
+- 通过 `window.designcraft.run()` 暴露 JSON 控制通道（文档查询、选中、改框、改文、样式、绕排、合成统计、缩放、加页），并内置 Agent 控制台对话框。
+
 ## Unreleased（FigCraft 示例）
 
 ### Added

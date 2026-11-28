@@ -45,7 +45,8 @@
     "dev:wordcraft": "pnpm --filter @gausszhou/litegui-wordcraft dev",
     "dev:soundcraft": "pnpm --filter @gausszhou/litegui-soundcraft dev",
     "dev:materialcraft": "pnpm --filter @gausszhou/litegui-materialcraft dev",
-    "dev:figcraft": "pnpm --filter @gausszhou/litegui-figcraft dev"
+    "dev:figcraft": "pnpm --filter @gausszhou/litegui-figcraft dev",
+    "dev:designcraft": "pnpm --filter @gausszhou/litegui-designcraft dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
