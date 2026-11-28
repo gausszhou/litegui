@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased（FigCraft 示例）
+
+### Added
+
+- 新增 `apps/figcraft`：参考 ArtCraft FigCraft（https://getartcraft.com/apps/figcraft）的界面设计与原型工作台。画布支持多画板、缩放/平移、框选、拖拽/缩放手柄、旋转、智能参考线、画板标题与评论图钉；右侧检查器提供对齐分布、位置尺寸与 Fill/Hug/Fixed 尺寸模式、约束、自动布局（横纵向、换行、网格、间距与内边距、布局网格）、外观、填充/描边/效果、文字排版、组件实例变体属性与文本覆盖，以及原型/开发面板。
+- 文档模型为可序列化的节点树（页面 → 画板/编组/组件 → 形状、文本、实例），支持组件与组件集变体、颜色变量与明暗模式、实例覆盖、原型交互和 `.figcraft.json` 保存/打开。
+- Ridgeline 登山应用示例文档：浅色/深色首页、路线详情、按钮九变体（3 风格 × 3 状态）、难度徽章、开关、搜索框、图标组件以及首页 → 详情 → 返回的原型流程。
+- 开发模式：画布间距标注与注释，Inspect 面板生成 CSS / React / Tailwind / HTML 代码，支持 SVG / PNG@2x 导出与复制 SVG。
+- 原型演示：可缩放设备外框、热区高亮、溶解/滑入过渡、返回栈与键盘导航。
+- 新增 Playwright e2e（`packages/tests/e2e/figcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:figcraft` 与 Playwright dev server。
+
+### Changed
+
+- 顶栏使用 LiteGUI `HeaderBar`；其余画布、面板与浮层为自绘，主题 token 与 VectorCraft/FilmCraft 保持一致（`--lg-*` 映射）。
+
 ## Unreleased（TextureCraft 示例）
 
 ### Added

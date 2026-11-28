@@ -44,7 +44,8 @@
     "dev:vscode": "pnpm --filter @gausszhou/litegui-vscode dev",
     "dev:wordcraft": "pnpm --filter @gausszhou/litegui-wordcraft dev",
     "dev:soundcraft": "pnpm --filter @gausszhou/litegui-soundcraft dev",
-    "dev:materialcraft": "pnpm --filter @gausszhou/litegui-materialcraft dev"
+    "dev:materialcraft": "pnpm --filter @gausszhou/litegui-materialcraft dev",
+    "dev:figcraft": "pnpm --filter @gausszhou/litegui-figcraft dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
