@@ -14,6 +14,7 @@
 - [PdfCraft](https://gausszhou.github.io/litegui/pdfcraft/)：PDF 工作台，阅读、整理、批注与导出（参考 [ArtCraft PdfCraft](https://getartcraft.com/apps/pdfcraft)）
 - [DeckCraft](https://gausszhou.github.io/litegui/deckcraft/)：幻灯片演示编辑器（参考 [ArtCraft DeckCraft](https://getartcraft.com/apps/deckcraft)）
 - [SoundCraft](https://gausszhou.github.io/litegui/soundcraft/)：数字音频工作站，含多轨编辑、调音台、MIDI 编辑器、自动化与实时合成试听（参考 [ArtCraft SoundCraft](https://getartcraft.com/apps/soundcraft)）
+- [MaterialCraft](https://gausszhou.github.io/litegui/materialcraft/)：节点式程序化材质编辑器（参考 [ArtCraft MaterialCraft](https://getartcraft.com/apps/materialcraft)）
 
 ## 1. 工具台布局
 

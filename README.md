@@ -11,6 +11,7 @@ LiteGUI 面向编辑器、调试器、工具台这类需要菜单、面板、分
 - WordCraft Demo：https://gausszhou.github.io/litegui/wordcraft/
 - 在线 PdfCraft：https://gausszhou.github.io/litegui/pdfcraft/
 - 在线 DeckCraft：https://gausszhou.github.io/litegui/deckcraft/
+- 在线 MaterialCraft：https://gausszhou.github.io/litegui/materialcraft/
 - 文档：https://gausszhou.github.io/litegui/docs/
 - 路线图：[ROADMAP.md](./ROADMAP.md)
 
@@ -45,6 +46,7 @@ LiteGUI 面向编辑器、调试器、工具台这类需要菜单、面板、分
 | `apps/pdfcraft`       | PdfCraft 风格 PDF 工作台：阅读、搜索、页面整理、批注、表单与真实 PDF 导出                                                         |
 | `apps/deckcraft`      | DeckCraft 风格幻灯片演示编辑器：Ribbon、11 种版式、8 套主题、37 种形状、图表/表格、切换与动画、放映与演讲者视图、PNG/大纲导出   |
 | `apps/soundcraft`     | 数字音频工作站：多轨编辑、调音台、MIDI 编辑器、自动化、环绕声像器与实时合成试听                                                  |
+| `apps/materialcraft`  | 节点式程序化材质编辑器：噪声/图案/滤镜节点、实时 2D + 3D 预览、PBR 贴图导出                                                       |
 | `docs`                | VitePress 文档站；`docs:api` 由 Typedoc 生成 API 参考                                                                             |
 | `scripts`             | 体积报告、UMD / tarball 校验、Pages 构建                                                                                          |
 | `shells`              | `build.sh`、`gh-pages.sh` 手动发布脚本                                                                                            |
@@ -62,6 +64,7 @@ pnpm dev:gridcraft   # 电子表格工作台 http://127.0.0.1:5184/
 pnpm dev:pdfcraft    # PDF 工作台 http://127.0.0.1:5182/
 pnpm dev:deckcraft   # 幻灯片演示编辑器 http://127.0.0.1:5193/
 pnpm dev:soundcraft  # 数字音频工作站 http://127.0.0.1:5186/
+pnpm dev:materialcraft # 节点材质编辑器 http://127.0.0.1:5192/
 
 pnpm build        # 按拓扑序构建 packages/* 与 apps/*
 pnpm test         # Vitest + jsdom
