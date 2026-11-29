@@ -19,6 +19,7 @@
 - [FigCraft](https://gausszhou.github.io/litegui/figcraft/)：界面设计与原型工作台（参考 [ArtCraft FigCraft](https://getartcraft.com/apps/figcraft)）
 - [DesignCraft](https://gausszhou.github.io/litegui/designcraft/)：页面排版与出版工作台（参考 [ArtCraft DesignCraft](https://getartcraft.com/apps/designcraft)）
 - [AniCraft](https://gausszhou.github.io/litegui/anicraft/)：2D 矢量动画工作台（参考 [ArtCraft AniCraft](https://getartcraft.com/apps/anicraft)）
+- [EffectCraft](https://gausszhou.github.io/litegui/effectcraft/)：动态图形与视觉特效合成器（参考 [ArtCraft EffectCraft](https://getartcraft.com/apps/effectcraft)）
 
 ## 1. 工具台布局
 

@@ -129,6 +129,13 @@
 
 - 显影面板复用 LiteGUI 的 `HeaderBar` 与 `Toolbar`（右侧模块栏），其余控件为自绘滑杆、曲线、色轮与直方图，保持与 VectorCraft 一致的主题 token（`--lg-*`）。
 
+## Unreleased（EffectCraft 示例）
+
+### Added
+
+- 新增 `apps/effectcraft`：参考 EffectCraft 的动态图形与视觉特效合成示例，包含合成/预合成、九类图层、贝塞尔/缓动/定格关键帧与曲线编辑器、表达式（wiggle/loopOut/linear/ease/clamp）、效果库、3D 相机与灯光（景深、软阴影）、渲染队列与 PNG/JSON 导出。
+- 新增 Playwright e2e（`packages/tests/e2e/effectcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:effectcraft` 与 Playwright dev server。
+
 ## Unreleased（FilmCraft 示例）
 
 ### Added
