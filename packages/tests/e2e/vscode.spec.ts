@@ -15,7 +15,7 @@ test("vscode boots the VS Code-style shell without errors", async ({ page }) => 
   const errors = collectPageErrors(page);
   await page.goto(VSCODE_URL, { waitUntil: "networkidle" });
 
-  await expect(page).toHaveTitle("LiteGUI VS Code");
+  await expect(page).toHaveTitle("VS Code");
   await expect(page.locator("#activity-menu")).toBeVisible();
   await page.locator("#activity-menu").click();
   await expect(page.locator(".app-menu-flyout--root .app-menu-flyout__label")).toHaveText([

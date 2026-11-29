@@ -101,7 +101,7 @@ app.innerHTML = `
         <div class="app-editor-main">
           <div class="app-editor-stack" id="editor-stack">
             <div class="app-editor-empty" id="editor-empty">
-              <strong>LiteGUI VS Code</strong>
+              <strong>VS Code</strong>
               <span>Open a file from the Explorer</span>
               <span>Press Ctrl+Shift+P for commands</span>
             </div>
@@ -315,7 +315,7 @@ app.start();
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>LiteGUI VS Code</title>
+    <title>VS Code</title>
   </head>
   <body>
     <div id="app"></div>
@@ -350,7 +350,7 @@ app.start();
   file(
     "README.md",
     "Markdown",
-    `# LiteGUI VS Code
+    `# VS Code
 
 A VS Code-style code editor built with LiteGUI components.
 
@@ -633,11 +633,11 @@ function createTitlebarButton(className: string, label: string, html: string): H
 
 const brandLogo = document.createElement("span");
 brandLogo.className = "app-titlebar__logo";
-brandLogo.title = "LiteGUI VS Code";
+brandLogo.title = "VS Code";
 brandLogo.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${TITLEBAR_ICONS.logo}</svg>`;
 titlebar.setLeft(brandLogo);
 
-const searchBox = new SearchBox("", { placeholder: "LiteGUI VS Code" });
+const searchBox = new SearchBox("", { placeholder: "VS Code" });
 searchBox.root.classList.add("app-command-center__field");
 
 const titlebarBack = createTitlebarButton("app-titlebar__icon-button", "Go Back", titlebarIcon("back"));
@@ -1124,7 +1124,7 @@ const terminal = new Console({ prompt: "$" });
 terminal.$input.placeholder = "Type a command (help)";
 terminal.$input.setAttribute("aria-label", "Terminal command");
 document.querySelector<HTMLElement>("#terminal-host")!.appendChild(terminal.root);
-terminal.addMessage("LiteGUI VS Code terminal. Type help for commands.", "msglog");
+terminal.addMessage("VS Code terminal. Type help for commands.", "msglog");
 
 /* search filter */
 searchBox.input.addEventListener("input", () => {
@@ -1834,7 +1834,7 @@ const commands: Command[] = [
   { label: "Run: Run Current File", run: () => runCurrentFile() },
   { label: "Run: Run Tests", run: () => runTests() },
   { label: "Terminal: Toggle Terminal", keys: "Ctrl+`", run: () => toggleTerminal() },
-  { label: "Help: About LiteGUI VS Code", run: () => openAboutDialog() }
+  { label: "Help: About VS Code", run: () => openAboutDialog() }
 ];
 
 const palette = document.querySelector<HTMLElement>("#command-palette")!;
@@ -1984,10 +1984,10 @@ function openInfoDialog(title: string, content: string, width: number, height: n
 
 function openAboutDialog(): void {
   openInfoDialog(
-    "About LiteGUI VS Code",
+    "About VS Code",
     `
       <div class="app-about">
-        <strong>LiteGUI VS Code</strong>
+        <strong>VS Code</strong>
         <span>Version 1.0.0</span>
         <span>A VS Code-style editor built with LiteGUI components.</span>
       </div>
@@ -2074,7 +2074,7 @@ function buildManageMenu(): FlyoutItem[] {
     { separator: true },
     { label: "Backup and Sync Settings…", action: () => showToast("Sign in to enable Settings Sync.") },
     { separator: true },
-    { label: "Check for Updates…", action: () => showToast("LiteGUI VS Code 1.0.0 is up to date.") }
+    { label: "Check for Updates…", action: () => showToast("VS Code 1.0.0 is up to date.") }
   ];
 }
 
@@ -2145,7 +2145,7 @@ function buildAppMenu(): FlyoutItem[] {
     },
     {
       label: "Help",
-      submenu: [{ label: "About LiteGUI VS Code", action: () => openAboutDialog() }]
+      submenu: [{ label: "About VS Code", action: () => openAboutDialog() }]
     }
   ];
 }

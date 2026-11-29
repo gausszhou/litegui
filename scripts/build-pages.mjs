@@ -173,11 +173,11 @@ function landingPage() {
           <span>快速开始、组件指南与 API 参考</span>
         </a>
         <a class="card" href="./vscode/">
-          <strong>LiteGUI VS Code</strong>
+          <strong>VS Code</strong>
           <span>VS Code 风格代码编辑器：文件树、标签页、编辑器</span>
         </a>
         <a class="card" href="./blender/">
-          <strong>Blender Workbench</strong>
+          <strong>Blender</strong>
           <span>Blender 风格工作台：视口、Outliner、属性、时间线</span>
         </a>
         <a class="card" href="./photocraft/">
