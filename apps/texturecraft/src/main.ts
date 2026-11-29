@@ -441,6 +441,9 @@ class TextureCraft {
         });
       } catch (error) {
         console.warn("TextureCraft fell back to the 2D preview:", error);
+        // A partially constructed WebGL viewport may already be in the DOM; drop it so the
+        // fallback canvas is the only 3D viewport in the document.
+        host.replaceChildren();
         this.webglAvailable = false;
         this.viewport = new FallbackViewport(
           host,

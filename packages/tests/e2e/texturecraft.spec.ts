@@ -59,6 +59,7 @@ test("texturecraft mounts the painting workspace", async ({ page }) => {
   await expect(page.locator(".tc-set")).toHaveCount(3);
   await expect(page.locator(".tc-set.is-active")).toContainText("Plastic shell");
   await expect(page.locator(".tc-layer")).toHaveCount(13);
+  await expect(page.locator('[data-viewport="3d"]')).toHaveCount(1);
   await expect(page.locator('[data-viewport="3d"]')).toBeVisible();
   await expect(page.locator('[data-viewport="2d"]')).toBeVisible();
   await expect(page.locator("#tc-status-version")).toContainText("0.2.0");
