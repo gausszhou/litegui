@@ -86,7 +86,7 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Build Pages artifacts (vscode + blender + photocraft + gridcraft + vectorcraft + lightcraft + filmcraft + cadcraft + wordcraft + pdfcraft + deckcraft + soundcraft + materialcraft + texturecraft + designcraft + docs)
+      - name: Build Pages artifacts (vscode + blender + photocraft + gridcraft + vectorcraft + lightcraft + filmcraft + cadcraft + wordcraft + pdfcraft + deckcraft + soundcraft + materialcraft + texturecraft + designcraft + anicraft + docs)
         run: pnpm pages:build
 
       - name: Publish to gh-pages
