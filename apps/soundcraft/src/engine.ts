@@ -23,6 +23,10 @@ import {
 
 /** Offline render rate — playback buffers are resampled by Web Audio. */
 const ENGINE_RATE = 22050;
+
+function delay(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
 const TAIL = 2.5;
 
 /* ------------------------------------------------------------------ */
@@ -494,6 +498,7 @@ export class AudioEngine {
   private startPosition = 0;
   private loopRange: [number, number] | null = null;
   private bufferDuration = 0;
+  private contextFailed = false;
 
   attach(_session: Session): void {
     // The engine always receives the live session with play(); attach keeps
@@ -504,9 +509,21 @@ export class AudioEngine {
     this.dirty = true;
   }
 
-  private ensureContext(): AudioContext {
+  /**
+   * Create the Web Audio graph. Headless browsers and machines with no audio
+   * device can refuse to construct an AudioContext; that must never stop the
+   * transport, so failures degrade to "silent playback".
+   */
+  private ensureContext(): AudioContext | null {
     if (this.context) return this.context;
-    const context = new AudioContext();
+    if (this.contextFailed || typeof AudioContext === "undefined") return null;
+    let context: AudioContext;
+    try {
+      context = new AudioContext();
+    } catch {
+      this.contextFailed = true;
+      return null;
+    }
     this.masterGain = context.createGain();
     this.masterGain.gain.value = 1;
     this.compressor = context.createDynamicsCompressor();
@@ -522,6 +539,7 @@ export class AudioEngine {
 
   private rebuild(session: Session): void {
     const context = this.ensureContext();
+    if (!context) return;
     this.stopSources();
     const rendered = renderTracks(session);
     this.buffers.clear();
@@ -585,7 +603,15 @@ export class AudioEngine {
 
   async play(session: Session, fromSec: number, loopRange: [number, number] | null): Promise<void> {
     const context = this.ensureContext();
-    if (context.state === "suspended") await context.resume();
+    if (!context) return;
+    try {
+      if (context.state === "suspended") {
+        await Promise.race([context.resume().catch(() => undefined), delay(800)]);
+      }
+    } catch {
+      /* no audio device — visuals keep running */
+    }
+    if (context.state !== "running") return;
     this.loopRange = loopRange;
     if (this.dirty) this.rebuild(session);
     this.stopSources();

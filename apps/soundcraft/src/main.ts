@@ -695,13 +695,17 @@ class SoundCraft {
         ])
       : null;
     this.toast(this.recording ? "Recording…" : "Playing");
-    await this.engine.play(this.session, beatToSec(this.ui.playhead, this.session.tempo), loopRange);
+    // The transport is driven by the wall clock, so it must run even when the
+    // browser refuses to open an audio device (headless CI, silent machines).
     this.playing = true;
     this.playStartedAt = performance.now();
     this.playStartBeat = this.ui.playhead;
     this.frameCounter = 0;
     this.updateTransport();
     this.updateStatus();
+    void this.engine
+      .play(this.session, beatToSec(this.ui.playhead, this.session.tempo), loopRange)
+      .catch(() => undefined);
   }
 
   private pause(): void {
