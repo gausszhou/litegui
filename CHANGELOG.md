@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased（DeckCraft 示例）
+
+### Added
+
+- 新增 `apps/deckcraft`：参考 ArtCraft DeckCraft（https://getartcraft.com/apps/deckcraft）的幻灯片演示编辑器。包含 10 个 Ribbon 标签与上下文「Shape Format」标签、11 种版式、8 套主题、37 种内置形状、文本/形状/图片/图表/表格元素、渐变与阴影、对齐参考线、拖拽/缩放/旋转、双击改字、自由绘制、撤销重做。
+- 实现幻灯片导航（按节分组、折叠、搜索、拖拽排序）、排序视图、阅读视图、备注面板、格式面板（填充/渐变/线条/效果/文本/大小与位置/排列/动画）、放映模式（Fade/Push/Wipe/Morph/Split/Cover/Zoom 切换与逐元素入场）以及演讲者视图（下一张、备注、计时、暂停/重置、全部幻灯片）。
+- 文件能力：`.deckcraft` JSON 保存/打开、当前页/全部页 PNG 导出、打印/PDF、大纲 `.txt` 导出；示例演示文稿「Northern Lights」共 8 页，含图表、表格与两栏清单。
+- 新增 Playwright e2e（`packages/tests/e2e/deckcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:deckcraft` 与 Playwright dev server。
+
+### Notes
+
+- 仅使用 Canvas 2D 与原生 DOM，无额外运行时依赖；幻灯片内容与界面主题都可实时编辑。
+
 ## Unreleased（apps/pdfcraft）
 
 ### Added

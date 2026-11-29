@@ -12,6 +12,7 @@
 - [GridCraft](https://gausszhou.github.io/litegui/gridcraft/)：Excel 风格电子表格工作台（参考 [ArtCraft GridCraft](https://getartcraft.com/apps/gridcraft)）
 - [WordCraft](https://gausszhou.github.io/litegui/wordcraft/)：Word 风格文字处理工作台（参考 [ArtCraft WordCraft](https://getartcraft.com/apps/wordcraft)）
 - [PdfCraft](https://gausszhou.github.io/litegui/pdfcraft/)：PDF 工作台，阅读、整理、批注与导出（参考 [ArtCraft PdfCraft](https://getartcraft.com/apps/pdfcraft)）
+- [DeckCraft](https://gausszhou.github.io/litegui/deckcraft/)：幻灯片演示编辑器（参考 [ArtCraft DeckCraft](https://getartcraft.com/apps/deckcraft)）
 
 ## 1. 工具台布局
 
