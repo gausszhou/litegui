@@ -54,6 +54,7 @@ describe("PopupMenu", () => {
 
     expect(action).toHaveBeenCalledOnce();
     expect(menu.isOpen).toBe(false);
+    expect(menu.popover.root.parentElement).toBeNull();
   });
 
   it("supports keepOpen items", () => {

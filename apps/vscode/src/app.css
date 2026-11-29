@@ -1200,11 +1200,15 @@ body {
 
 /* ---------- toast ---------- */
 
-.app-toast {
-  position: fixed;
+.app-toast-host {
+  left: auto;
   right: 16px;
-  bottom: 34px;
-  z-index: 4000;
+  bottom: 30px;
+  transform: none;
+  align-items: flex-end;
+}
+
+.app-toast {
   max-width: 320px;
   padding: 7px 11px;
   background: #282828;
@@ -1212,15 +1216,7 @@ body {
   border-radius: 4px;
   color: #e6e6e6;
   font-size: 12px;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.15s ease, transform 0.15s ease;
   pointer-events: none;
-}
-
-.app-toast--visible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 /* ---------- dialog content ---------- */

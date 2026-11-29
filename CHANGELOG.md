@@ -22,6 +22,12 @@
 - `Split` 默认开启可拖拽分栏：相邻栏之间插入 `.lg-split__bar`（0 宽、4px 命中区），拖动/方向键（Shift ×5）/双击均分，新增 `resizable`、`barSize`、`minSectionSize`、`onResize`、`setSizes` / `getSizes`；`resizable: false` 恢复旧布局。
 - 文档站新增 7 个组件页与对应 live demo，组件画廊 25 个入口。
 
+### Changed（迁移试点）
+
+- `apps/vscode`：`.app-toast` 手写实现改为 `ToastHost`（保留 `.app-toast` 类名做皮肤，e2e 不变）。
+- `apps/anicraft`：`openMenu` / `closeMenu` / `isMenuOpen` 委托 `PopupMenu`，`toast()` 委托 `ToastHost`；调用点零改动，旧 `.ac-menu*` / `.ac-toast` 规则替换为组件类名覆盖，删除约 200 行重复实现。
+- `PopupMenu` 关闭后从 DOM 移除，避免反复打开残留隐藏节点。
+
 ### Fixed
 
 - ESLint 忽略历史构建产物 `lib/`。

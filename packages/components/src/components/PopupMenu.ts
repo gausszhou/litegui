@@ -161,6 +161,8 @@ export class PopupMenu extends EventMitter {
     if (!this.popover.isOpen && !openMenus.includes(this)) return this;
     this.closeSubmenu();
     this.popover.close("menu");
+    // 菜单是一次性浮层：关闭后从 DOM 移除，避免应用反复打开时残留隐藏节点
+    this.popover.root.remove();
     this.anchor = null;
     const index = openMenus.indexOf(this);
     if (index !== -1) openMenus.splice(index, 1);

@@ -17,6 +17,7 @@ import {
   SearchBox,
   StatusBar,
   Tabs,
+  ToastHost,
   Toolbar,
   Tree
 } from "@gausszhou/litegui-components";
@@ -1220,17 +1221,11 @@ function createCodeEditor(file: FsFile): { editor: monaco.editor.IStandaloneCode
   return { editor, host };
 }
 
+const appToasts = new ToastHost({ placement: "bottom", duration: 1800, className: "app-toast-host" });
+
 function showToast(message: string): void {
-  let toast = document.querySelector<HTMLElement>(".app-toast");
-  if (!toast) {
-    toast = document.createElement("div");
-    toast.className = "app-toast";
-    document.body.appendChild(toast);
-  }
-  toast.textContent = message;
-  toast.classList.add("app-toast--visible");
-  window.clearTimeout((toast as any)._timer);
-  (toast as any)._timer = window.setTimeout(() => toast?.classList.remove("app-toast--visible"), 1800);
+  // 保留 .app-toast 类名，e2e 与 app.css 继续生效
+  appToasts.show(message, { id: "app-toast", className: "app-toast" });
 }
 
 function updateTabTitle(path: string): void {

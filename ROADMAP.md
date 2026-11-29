@@ -512,4 +512,8 @@ shells/                    # build.sh、gh-pages.sh
 - 每个新组件：单元测试覆盖核心交互；类型 0 错误；独立文档页（含 live demo）。
 - P0 实测：新增 10 个测试文件 / 85 个用例（全仓 286 passed），覆盖率 82.97% statements；130 个 Chrome e2e 全绿；`pnpm verify-pack` 4 个包通过。
 - 向后兼容：`pnpm test`、`pnpm test:e2e`、`pnpm build` 全绿；旧 `StatusBar`/`Split` 用法不受影响。
-- 迁移试点：先在 vscode（组件派）与 anicraft（手写派）各迁移一处（toast / 菜单），验证 API 后再推广到其余应用。
+- [x] 迁移试点（2026-11-29）：vscode 的 `.app-toast` 手写实现改为 `ToastHost`（保留 `.app-toast` 类做皮肤）；
+  anicraft 的 `openMenu/closeMenu/isMenuOpen` 与 `toast()` 改为委托 `PopupMenu` / `ToastHost`，调用点零改动，
+  仅用 `.ac-popup-menu` / `.ac-toast` 覆盖皮肤。两个应用 20 个 e2e 通过，并补了菜单位置/关闭移除、toast 右下角等断言。
+- 试点结论：行为层替换成本低；**皮肤桥接**是主要成本——无 token 的应用需要几十行类名覆盖，
+  因此 P1 应先做设计 token 接入，再推广 PropertyPanel 等大组件。
