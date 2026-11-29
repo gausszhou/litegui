@@ -9,6 +9,7 @@ export default tseslint.config(
     ignores: [
       "**/node_modules/**",
       "**/dist/**",
+      "lib/**",
       "**/coverage/**",
       "docs/.vitepress/cache/**",
       "docs/.vitepress/dist/**",

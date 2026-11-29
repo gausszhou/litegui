@@ -1,0 +1,28 @@
+/* Popover — anchored floating layer.
+ * BEM: .lg-popover [--bottom/--top/--right/--left], .lg-popover__content
+ */
+
+.lg-popover {
+	position: fixed;
+	z-index: 9000;
+	display: none;
+	box-sizing: border-box;
+	padding: 4px;
+	background: var(--lg-color-surface-raised, #2b2b2b);
+	border: 1px solid var(--lg-color-border, #444);
+	border-radius: var(--lg-radius-sm, 3px);
+	box-shadow: var(--lg-shadow-md, 0 6px 20px rgba(0, 0, 0, 0.4));
+	color: var(--lg-color-text, #ddd);
+	font-family: var(--lg-font);
+	font-size: var(--lg-font-size-sm, 12px);
+}
+
+.lg-popover--open {
+	display: block;
+}
+
+.lg-popover__content {
+	min-width: 0;
+	max-height: min(70vh, 520px);
+	overflow: auto;
+}

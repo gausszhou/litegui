@@ -68,7 +68,10 @@ export default defineConfig({
             items: [
               { text: "Dialog", link: "/components/dialog" },
               { text: "Menu", link: "/components/menu" },
-              { text: "ContextMenu", link: "/components/context-menu" }
+              { text: "ContextMenu", link: "/components/context-menu" },
+              { text: "Popover", link: "/components/popover" },
+              { text: "PopupMenu", link: "/components/popup-menu" },
+              { text: "Modal", link: "/components/modal" }
             ]
           },
           {
@@ -80,7 +83,9 @@ export default defineConfig({
               { text: "Slider", link: "/components/slider" },
               { text: "SearchBox", link: "/components/searchbox" },
               { text: "Dragger", link: "/components/dragger" },
-              { text: "LineEditor", link: "/components/line-editor" }
+              { text: "LineEditor", link: "/components/line-editor" },
+              { text: "NumberField", link: "/components/number-field" },
+              { text: "SliderRow", link: "/components/slider-row" }
             ]
           },
           {
@@ -92,6 +97,16 @@ export default defineConfig({
               { text: "Table", link: "/components/table" },
               { text: "Console", link: "/components/console" }
             ]
+          },
+          {
+            text: "反馈",
+            collapsed: false,
+            items: [{ text: "Toast", link: "/components/toast" }]
+          },
+          {
+            text: "基础",
+            collapsed: false,
+            items: [{ text: "Icons", link: "/components/icons" }]
           },
           { text: "实验性组件", link: "/experimental" }
         ]

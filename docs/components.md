@@ -15,3 +15,6 @@ description: LiteGUI 组件总览与在线示例
 详见[实验性组件](/experimental)。
 
 `ContextMenu`、`Dragger`、`LineEditor`、`ComplexList`、`Viewport` 同样标记为 experimental。
+
+P0 新增的 `Toast`、`Popover`、`PopupMenu`、`Modal`、`NumberField`、`SliderRow`、`Icons` 为稳定 API；
+`Split` 的可拖拽能力与 `StatusBar` 的 items API 是向后兼容的增量扩展。

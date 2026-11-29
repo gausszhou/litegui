@@ -23,7 +23,8 @@ const DOCS_URL = process.env.LITEGUI_DOCS_URL ?? "http://127.0.0.1:5178/litegui/
 
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 30_000,
+  // 首次启动全部 dev server 时，冷缓存的页面（如 vscode 的 monaco）首个用例可能较慢
+  timeout: 60_000,
   fullyParallel: true,
   reporter: [["list"]],
   use: {

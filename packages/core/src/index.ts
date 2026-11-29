@@ -11,5 +11,7 @@ export * from "./deprecated";
 export * from "./utils";
 
 export { default as EventMitter } from "./EventMitter";
+export { HistoryStore } from "./HistoryStore";
+export type { HistoryEntry, HistoryStoreOptions } from "./HistoryStore";
 export { Widget } from "./Widget";
 export type { LiteComponent } from "./component";

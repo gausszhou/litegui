@@ -1,0 +1,146 @@
+/* Modal — lightweight modal dialog (distinct from window-style Dialog).
+ * BEM: .lg-modal, __card, __header, __title, __subtitle, __close, __body, __footer,
+ *      __action [--primary/--danger], __input
+ */
+
+.lg-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 9500;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	background: var(--lg-color-overlay, rgba(0, 0, 0, 0.45));
+}
+
+.lg-modal--open {
+	display: flex;
+}
+
+.lg-modal__card {
+	display: flex;
+	flex-direction: column;
+	max-width: calc(100vw - 48px);
+	max-height: calc(100vh - 48px);
+	min-width: 280px;
+	background: var(--lg-color-surface, #2b2b2b);
+	border: 1px solid var(--lg-color-border, #444);
+	border-radius: var(--lg-radius-md, 4px);
+	box-shadow: var(--lg-shadow-lg, 0 16px 48px rgba(0, 0, 0, 0.45));
+	color: var(--lg-color-text, #ddd);
+	font-family: var(--lg-font);
+	font-size: var(--lg-font-size-sm, 12px);
+	outline: none;
+}
+
+.lg-modal__header {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	flex: 0 0 auto;
+	padding: 12px 14px 8px;
+	border-bottom: 1px solid var(--lg-color-border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.lg-modal__title {
+	margin: 0;
+	font-size: var(--lg-font-size-md, 14px);
+	font-weight: 600;
+	color: var(--lg-color-text-strong, #f0f0f0);
+}
+
+.lg-modal__subtitle {
+	margin: 2px 0 0;
+	color: var(--lg-color-text-muted, #8f8f8f);
+}
+
+.lg-modal__header .lg-modal__title,
+.lg-modal__header .lg-modal__subtitle {
+	flex: 1 1 auto;
+}
+
+.lg-modal__close {
+	flex: 0 0 auto;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-size: 16px;
+	line-height: 1;
+	padding: 0 2px;
+	cursor: pointer;
+	opacity: 0.6;
+}
+
+.lg-modal__close:hover {
+	opacity: 1;
+}
+
+.lg-modal__body {
+	flex: 1 1 auto;
+	padding: 12px 14px;
+	overflow: auto;
+	min-height: 0;
+}
+
+.lg-modal__body p {
+	margin: 0 0 8px;
+}
+
+.lg-modal__footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: 6px;
+	flex: 0 0 auto;
+	padding: 8px 14px 12px;
+}
+
+.lg-modal__action {
+	min-width: 72px;
+	padding: 4px 12px;
+	border: 1px solid var(--lg-color-border, #444);
+	border-radius: var(--lg-radius-sm, 3px);
+	background: var(--lg-color-surface-raised, #333);
+	color: var(--lg-color-text, #ddd);
+	font-family: inherit;
+	font-size: inherit;
+	cursor: pointer;
+}
+
+.lg-modal__action:hover:not(:disabled) {
+	border-color: var(--lg-color-accent, #4772b3);
+}
+
+.lg-modal__action--primary {
+	background: var(--lg-color-accent, #4772b3);
+	border-color: var(--lg-color-accent, #4772b3);
+	color: var(--lg-color-accent-text, #fff);
+}
+
+.lg-modal__action--danger {
+	background: var(--lg-color-danger, #b04a4a);
+	border-color: var(--lg-color-danger, #b04a4a);
+	color: #fff;
+}
+
+.lg-modal__action:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.lg-modal__input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 5px 8px;
+	border: 1px solid var(--lg-color-border, #444);
+	border-radius: var(--lg-radius-sm, 3px);
+	background: var(--lg-color-input, #1f1f1f);
+	color: var(--lg-color-text, #ddd);
+	font-family: inherit;
+	font-size: inherit;
+}
+
+.lg-modal__input:focus {
+	outline: 1px solid var(--lg-color-accent, #4772b3);
+	outline-offset: -1px;
+}

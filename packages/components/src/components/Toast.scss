@@ -1,0 +1,82 @@
+/* Toast — lightweight message bars.
+ * BEM: .lg-toast-host [--top/--bottom], .lg-toast [--tone], __message, __close
+ */
+
+.lg-toast-host {
+	position: fixed;
+	z-index: 10000;
+	left: 50%;
+	bottom: 18px;
+	transform: translateX(-50%);
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	align-items: center;
+	pointer-events: none;
+}
+
+.lg-toast-host--top {
+	bottom: auto;
+	top: 18px;
+	flex-direction: column-reverse;
+}
+
+.lg-toast {
+	pointer-events: auto;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	max-width: min(420px, calc(100vw - 32px));
+	padding: 7px 12px;
+	border-radius: var(--lg-radius-sm, 3px);
+	background: var(--lg-color-surface-raised, #2b2b2b);
+	border: 1px solid var(--lg-color-border, #444);
+	color: var(--lg-color-text, #ddd);
+	font-family: var(--lg-font);
+	font-size: var(--lg-font-size-sm, 12px);
+	line-height: 1.4;
+	box-shadow: var(--lg-shadow-md, 0 4px 14px rgba(0, 0, 0, 0.35));
+	opacity: 0;
+	transition: opacity 120ms ease, transform 120ms ease;
+	will-change: opacity, transform;
+}
+
+.lg-toast--visible {
+	opacity: 1;
+}
+
+.lg-toast--success {
+	border-color: var(--lg-color-success, #4c9a4c);
+	box-shadow: inset 2px 0 0 var(--lg-color-success, #4c9a4c), var(--lg-shadow-md, 0 4px 14px rgba(0, 0, 0, 0.35));
+}
+
+.lg-toast--warning {
+	border-color: var(--lg-color-warning, #b58a2b);
+	box-shadow: inset 2px 0 0 var(--lg-color-warning, #b58a2b), var(--lg-shadow-md, 0 4px 14px rgba(0, 0, 0, 0.35));
+}
+
+.lg-toast--danger {
+	border-color: var(--lg-color-danger, #b04a4a);
+	box-shadow: inset 2px 0 0 var(--lg-color-danger, #b04a4a), var(--lg-shadow-md, 0 4px 14px rgba(0, 0, 0, 0.35));
+}
+
+.lg-toast__message {
+	flex: 1 1 auto;
+	overflow-wrap: anywhere;
+}
+
+.lg-toast__close {
+	flex: 0 0 auto;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-size: 14px;
+	line-height: 1;
+	padding: 0 2px;
+	cursor: pointer;
+	opacity: 0.6;
+}
+
+.lg-toast__close:hover {
+	opacity: 1;
+}

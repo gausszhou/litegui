@@ -212,3 +212,48 @@
 .wc-menu-demo {
   min-height: 240px;
 }
+
+.doc-demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.doc-demo-actions button {
+  padding: 4px 10px;
+  border: 1px solid var(--lg-color-border);
+  border-radius: var(--lg-radius-sm);
+  background: var(--lg-color-surface-raised);
+  color: var(--lg-color-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.doc-demo-actions button:hover {
+  border-color: var(--lg-color-accent);
+}
+
+.doc-demo-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 8px;
+}
+
+.doc-demo-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border: 1px solid var(--lg-color-border-subtle);
+  border-radius: var(--lg-radius-sm);
+  font-size: 10px;
+  color: var(--lg-color-text-muted);
+}
+
+.doc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}

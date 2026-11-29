@@ -1,0 +1,116 @@
+/* PopupMenu — declarative popup menu.
+ * BEM: .lg-popup-menu, __item [--active/--checked/--disabled/--danger/--has-submenu],
+ *      __check, __icon, __label, __shortcut, __submenu-arrow, __header, __separator
+ */
+
+.lg-popup-menu {
+	display: flex;
+	flex-direction: column;
+	min-width: 160px;
+	padding: 2px 0;
+	outline: none;
+}
+
+.lg-popup-menu__item {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	min-height: 24px;
+	padding: 3px 10px 3px 4px;
+	border: 0;
+	background: transparent;
+	color: var(--lg-color-text, #ddd);
+	font-family: var(--lg-font);
+	font-size: var(--lg-font-size-sm, 12px);
+	text-align: left;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.lg-popup-menu__item--active,
+.lg-popup-menu__item:focus-visible {
+	background: var(--lg-color-accent, #4772b3);
+	color: var(--lg-color-accent-text, #fff);
+	outline: none;
+}
+
+.lg-popup-menu__item--danger {
+	color: var(--lg-color-danger, #d06666);
+}
+
+.lg-popup-menu__item--danger.lg-popup-menu__item--active {
+	background: var(--lg-color-danger, #b04a4a);
+	color: #fff;
+}
+
+.lg-popup-menu__item--disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.lg-popup-menu__item--disabled.lg-popup-menu__item--active {
+	background: transparent;
+	color: var(--lg-color-text, #ddd);
+}
+
+.lg-popup-menu__check {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 14px;
+	width: 14px;
+	height: 14px;
+	color: currentColor;
+}
+
+.lg-popup-menu__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	opacity: 0.85;
+}
+
+.lg-popup-menu__label {
+	flex: 1 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.lg-popup-menu__shortcut {
+	flex: 0 0 auto;
+	margin-left: 18px;
+	color: var(--lg-color-text-muted, #8f8f8f);
+	font-size: var(--lg-font-size-xs, 11px);
+	letter-spacing: 0.02em;
+}
+
+.lg-popup-menu__item--active .lg-popup-menu__shortcut {
+	color: inherit;
+	opacity: 0.75;
+}
+
+.lg-popup-menu__submenu-arrow {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 12px;
+	width: 12px;
+	opacity: 0.75;
+}
+
+.lg-popup-menu__header {
+	padding: 4px 10px 2px;
+	color: var(--lg-color-text-muted, #8f8f8f);
+	font-size: var(--lg-font-size-xs, 11px);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.lg-popup-menu__separator {
+	height: 1px;
+	margin: 4px 6px;
+	background: var(--lg-color-border, #444);
+}

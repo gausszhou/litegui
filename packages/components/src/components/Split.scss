@@ -1,17 +1,85 @@
-/**** LiteSplit ***/
+/*** LiteSplit ***/
 .lg-split {
-	display: block;
+	display: flex;
+	flex-direction: row;
 	width: 100%;
 	height: 100%;
 	margin: 0;
 	padding: 0;
+	overflow: hidden;
+}
+
+.lg-split--vertical {
+	flex-direction: column;
 }
 
 .lg-split .lg-split__section {
-	display: inline-block;
-	vertical-align: top;
+	display: block;
+	flex: 0 0 auto;
 	margin: 0;
 	padding: 0;
 	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
 }
 
+.lg-split--vertical .lg-split__section {
+	width: 100%;
+	height: auto;
+}
+
+.lg-split__bar {
+	position: relative;
+	flex: 0 0 0;
+	z-index: 2;
+	width: 0;
+	height: 100%;
+	cursor: col-resize;
+	touch-action: none;
+	background: var(--lg-color-border-subtle, rgba(255, 255, 255, 0.06));
+}
+
+.lg-split__bar::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: calc(var(--lg-split-bar-size, 4px) / -2);
+	width: var(--lg-split-bar-size, 4px);
+}
+
+.lg-split--vertical > .lg-split__bar {
+	width: 100%;
+	height: 0;
+	cursor: row-resize;
+}
+
+.lg-split--vertical > .lg-split__bar::before {
+	top: calc(var(--lg-split-bar-size, 4px) / -2);
+	bottom: auto;
+	left: 0;
+	right: 0;
+	width: auto;
+	height: var(--lg-split-bar-size, 4px);
+}
+
+.lg-split__bar:hover,
+.lg-split__bar--active {
+	background: var(--lg-color-accent, #4772b3);
+}
+
+.lg-split__bar:focus-visible {
+	outline: 1px solid var(--lg-color-accent, #4772b3);
+	outline-offset: 1px;
+}
+
+body.lg-split-resizing-x {
+	cursor: col-resize;
+	user-select: none;
+}
+
+body.lg-split-resizing-y {
+	cursor: row-resize;
+	user-select: none;
+}

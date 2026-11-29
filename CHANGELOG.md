@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased（通用 UI 原语 P0）
+
+基于 18 个示例应用的 UI 复用盘点（`ROADMAP.md` §10）新增一批轻量原语，行为进库、皮肤由 `--lg-*` token 覆写。
+
+### Added
+
+- `Toast` / `ToastHost`：语气（info/success/warning/danger）、自动消失、同 id 去重、最大可见数、关闭按钮、默认单例（`toast()`）。
+- `Popover`：锚定浮层基础件，碰撞翻转、视口夹取、外点/Esc 关闭、滚动/缩放跟随。
+- `PopupMenu`：声明式条目（图标/勾选/快捷键/禁用/危险/分组标题/分隔/子菜单），↑↓/Home/End/Enter/←→/Esc 键盘导航，嵌套菜单统一关闭。
+- `Modal`：轻量模态框（遮罩、栈式 Esc、焦点陷阱、页脚 actions），并提供 `confirm()` / `prompt()` Promise 形式。
+- `NumberField`：可拖拽数值输入（scrub 实时预览 + 松手提交、方向键步进、精度/单位/范围）。
+- `SliderRow`：标签 + 滑块 + 数值框 + 复位，滑块与数值框双向同步。
+- `Icons`：约 50 个 24×24 内置图标 + `registerIcons()` 覆盖机制，输出 SVG 字符串或元素。
+- `HistoryStore`（`@gausszhou/litegui-core`）：泛型快照式 undo/redo，支持 limit、合并当前条目（`replaceTop`）与跳转。
+- 新增 7 个按组件入口与 `package.json` 子路径：`/toast`、`/popover`、`/popup-menu`、`/modal`、`/number-field`、`/slider-row`、`/icons`。
+
+### Changed
+
+- `StatusBar` 新增 items API：`addItem` / `updateItem` / `removeItem` / `getItem` / `itemIds`，支持图标、排序、左右对齐与点击；`setLeft` / `setRight` 等旧用法不变。
+- `Split` 默认开启可拖拽分栏：相邻栏之间插入 `.lg-split__bar`（0 宽、4px 命中区），拖动/方向键（Shift ×5）/双击均分，新增 `resizable`、`barSize`、`minSectionSize`、`onResize`、`setSizes` / `getSizes`；`resizable: false` 恢复旧布局。
+- 文档站新增 7 个组件页与对应 live demo，组件画廊 25 个入口。
+
+### Fixed
+
+- ESLint 忽略历史构建产物 `lib/`。
+
 ## Unreleased（AniCraft 示例）
 
 ### Added

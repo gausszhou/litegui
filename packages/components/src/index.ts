@@ -48,6 +48,31 @@ export type { TimelineOptions } from "./components/Timeline";
 export { Toolbar } from "./components/Toolbar";
 export type { ToolbarOptions, ToolbarTool } from "./components/Toolbar";
 export { Tree } from "./components/Tree";
+
+export { icon, iconMarkup, createIcon, registerIcons, unregisterIcon, hasIcon, listIcons, baseIcons } from "./components/Icons";
+export type { IconOptions } from "./components/Icons";
+
+export { ToastHost, toast, getToastHost, configureToast, dismissToast, dismissAllToasts } from "./components/Toast";
+export type { ToastTone, ToastOptions, ToastHandle, ToastHostOptions } from "./components/Toast";
+
+export { Popover } from "./components/Popover";
+export type { PopoverAnchor, PopoverOptions, PopoverPlacement, PopoverPoint } from "./components/Popover";
+
+export { PopupMenu, openPopupMenu } from "./components/PopupMenu";
+export type { PopupMenuItem, PopupMenuOptions } from "./components/PopupMenu";
+
+export { Modal, openModal, closeTopModal, closeAllModals, confirm, prompt } from "./components/Modal";
+export type { ModalActionOptions, ModalActionTone, ModalOptions, ConfirmOptions, PromptOptions } from "./components/Modal";
+
+export { NumberField } from "./components/NumberField";
+export type { NumberFieldChangeMeta, NumberFieldOptions } from "./components/NumberField";
+
+export { SliderRow } from "./components/SliderRow";
+export type { SliderRowOptions } from "./components/SliderRow";
+
+export { HistoryStore } from "@gausszhou/litegui-core";
+export type { HistoryEntry, HistoryStoreOptions } from "@gausszhou/litegui-core";
+
 export { Viewport } from "./components/Viewport";
 export type {
   ViewportEditElement,
