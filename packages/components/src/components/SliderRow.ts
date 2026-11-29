@@ -15,6 +15,8 @@ export interface SliderRowOptions {
   defaultValue?: number;
   disabled?: boolean;
   showField?: boolean;
+  /** 是否渲染左侧标签，默认 true；嵌入 PropertyPanel 时传 false */
+  showLabel?: boolean;
   fieldWidth?: number | string;
   format?: (value: number) => string;
   onChange?: (value: number, meta: { live: boolean }) => void;
@@ -56,6 +58,7 @@ export class SliderRow extends EventMitter {
     this.labelElement = document.createElement("span");
     this.labelElement.className = "lg-slider-row__label";
     this.labelElement.textContent = options.label;
+    if (options.showLabel === false) this.labelElement.hidden = true;
 
     this.range = document.createElement("input");
     this.range.type = "range";

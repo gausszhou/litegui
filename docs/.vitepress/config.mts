@@ -59,6 +59,7 @@ export default defineConfig({
               { text: "Panel", link: "/components/panel" },
               { text: "Split", link: "/components/split" },
               { text: "Tabs", link: "/components/tabs" },
+              { text: "PropertyPanel", link: "/components/property-panel" },
               { text: "Viewport", link: "/components/viewport" }
             ]
           },

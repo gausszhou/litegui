@@ -68,6 +68,18 @@ export { NumberField } from "./components/NumberField";
 export type { NumberFieldChangeMeta, NumberFieldOptions } from "./components/NumberField";
 
 export { SliderRow } from "./components/SliderRow";
+
+export { PropertyPanel } from "./components/PropertyPanel";
+export type {
+  PropertyFieldContext,
+  PropertyFieldSchema,
+  PropertyFieldType,
+  PropertyPanelOptions,
+  PropertySectionAction,
+  PropertySectionSchema,
+  PropertySelectOption,
+  PropertyValueChange
+} from "./components/PropertyPanel";
 export type { SliderRowOptions } from "./components/SliderRow";
 
 export { HistoryStore } from "@gausszhou/litegui-core";

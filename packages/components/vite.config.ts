@@ -37,7 +37,8 @@ const entry = {
   "popup-menu": resolve(__dirname, "src/entries/popup-menu.ts"),
   modal: resolve(__dirname, "src/entries/modal.ts"),
   "number-field": resolve(__dirname, "src/entries/number-field.ts"),
-  "slider-row": resolve(__dirname, "src/entries/slider-row.ts")
+  "slider-row": resolve(__dirname, "src/entries/slider-row.ts"),
+  "property-panel": resolve(__dirname, "src/entries/property-panel.ts")
 };
 
 // ESM 构建：core / lodash-es / mitt 外置，保证 core 只有一份实例。

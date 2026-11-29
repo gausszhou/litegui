@@ -27,7 +27,8 @@ const COMPONENT_PAGES = [
   "toast",
   "number-field",
   "slider-row",
-  "icons"
+  "icons",
+  "property-panel"
 ];
 
 test("every component page renders a live demo", async ({ page }) => {

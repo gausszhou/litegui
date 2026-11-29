@@ -10,6 +10,7 @@ const groups = [
       { name: "Panel", slug: "panel", desc: "带标题与关闭按钮的面板" },
       { name: "Tabs", slug: "tabs", desc: "标签页" },
       { name: "Split", slug: "split", desc: "可拖拽分栏" },
+      { name: "PropertyPanel", slug: "property-panel", desc: "schema 驱动属性面板" },
     ],
   },
   {

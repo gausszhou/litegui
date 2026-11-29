@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased（P1：PropertyPanel）
+
+### Added
+
+- `PropertyPanel`：schema 驱动的属性面板。`sections[].fields[]` 支持 number（NumberField 拖拽）、slider（SliderRow）、color（色块 + hex）、select、toggle、text、textarea、vector、readonly、custom 十类字段；提供折叠分组、`visible(values)` 条件显示、过滤、双列布局、字段复位、change/commit 两段式、`setValues` / `updateField` / `setDisabled` / `setSectionCollapsed`。
+- 新增 `./property-panel` 子路径入口、文档页与 live demo；组件画廊 26 个入口。
+
+
 ## Unreleased（通用 UI 原语 P0）
 
 基于 18 个示例应用的 UI 复用盘点（`ROADMAP.md` §10）新增一批轻量原语，行为进库、皮肤由 `--lg-*` token 覆写。
