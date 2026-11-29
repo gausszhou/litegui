@@ -1,0 +1,546 @@
+/**
+ * MaterialCraft 节点图画布 —— 只负责 `.mc-graph*` / `.mc-node*` / `.mc-wire*`。
+ *
+ * 颜色全部来自 style.css 的 `--mc-*` token（带兜底值，脱离应用也能单独渲染）：
+ * 深灰画布 + 细网格点、小号节点卡片、彩色标题、细浅灰贝塞尔连线、蓝色选中态。
+ * 尺寸与 graph.ts 里的常量一一对应：卡片 148×148（头 24 + 缩略图 100 + 说明 18 + 6），
+ * 输出卡片 170×240，注释卡片 220×140，重布线点 30×30。
+ */
+
+/* ------------------------------------------------------------------ 画布 */
+
+.mc-graph {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  outline: none;
+  background: var(--mc-canvas, #333438);
+  color: var(--mc-text, #d5d6d8);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.2;
+  user-select: none;
+  touch-action: none;
+  --mc-graph-zoom: 1;
+  --mc-graph-pan-x: 0px;
+  --mc-graph-pan-y: 0px;
+}
+
+.mc-graph:focus {
+  outline: none;
+}
+
+/* 背景：24px 网格线 + 同间距的细点，随平移/缩放同步变换。 */
+.mc-graph__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--mc-canvas, #333438);
+  background-image: linear-gradient(to right, var(--mc-grid, #3d3e42) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--mc-grid, #3d3e42) 1px, transparent 1px);
+  background-size: calc(24px * var(--mc-graph-zoom, 1)) calc(24px * var(--mc-graph-zoom, 1)),
+    calc(24px * var(--mc-graph-zoom, 1)) calc(24px * var(--mc-graph-zoom, 1));
+  background-position: var(--mc-graph-pan-x, 0px) var(--mc-graph-pan-y, 0px);
+  opacity: 0.62;
+}
+
+.mc-graph__grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--mc-grid, #3d3e42) 1px, transparent 1.4px);
+  background-size: calc(24px * var(--mc-graph-zoom, 1)) calc(24px * var(--mc-graph-zoom, 1));
+  background-position: var(--mc-graph-pan-x, 0px) var(--mc-graph-pan-y, 0px);
+  opacity: 0.55;
+}
+
+.mc-graph--no-grid .mc-graph__grid {
+  display: none;
+}
+
+/* 世界层：唯一带 translate/scale 的容器。 */
+.mc-graph__world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* UA 的 `svg:not(:root) { overflow: hidden }` 会裁掉 1px 视口外的连线，
+ * 用更高特异度的选择器把溢出内容放出来（连线坐标都在图空间里）。 */
+.mc-graph .mc-graph__wires {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mc-graph__nodes {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* ------------------------------------------------------------------ 连线 */
+
+.mc-wire {
+  fill: none;
+  stroke: var(--mc-wire, #8a8f94);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.mc-wire--selected {
+  stroke: var(--mc-accent, #3d8ce0);
+  opacity: 1;
+}
+
+.mc-wire--temp {
+  stroke: var(--mc-accent, #3d8ce0);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  opacity: 0.95;
+}
+
+.mc-wire--invalid {
+  stroke: var(--mc-danger, #e06453);
+}
+
+.mc-wire-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 10;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ 节点卡片 */
+
+.mc-node {
+  position: absolute;
+  z-index: 0; /* 建立堆叠上下文，端口/标签不会盖到别的卡片上面 */
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0;
+  background: var(--mc-node-bg, #26272a);
+  border: 0;
+  border-radius: var(--mc-radius, 3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--mc-border, #232427);
+  color: var(--mc-text, #d5d6d8);
+  font-size: 10.5px;
+  line-height: 1.2;
+  cursor: grab;
+  outline: none;
+}
+
+.mc-node:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px var(--mc-border-soft, #313236);
+}
+
+.mc-node--selected,
+.mc-node--selected:hover {
+  outline: 1px solid var(--mc-accent, #3d8ce0);
+  outline-offset: 0;
+  box-shadow: 0 0 0 1px var(--mc-accent-soft, rgba(61, 140, 224, 0.22)),
+    0 0 16px var(--mc-accent-soft, rgba(61, 140, 224, 0.22)), 0 6px 16px rgba(0, 0, 0, 0.36),
+    inset 0 0 0 1px var(--mc-accent, #3d8ce0);
+  z-index: 2;
+}
+
+.mc-node--dragging {
+  cursor: grabbing;
+  z-index: 5;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 1px var(--mc-border-soft, #313236);
+}
+
+.mc-node:focus-visible {
+  outline: 1px solid var(--mc-accent-soft, rgba(61, 140, 224, 0.22));
+  outline-offset: 2px;
+}
+
+/* 头：1px 分类色条 + 彩色标题 + 分类小方块。 */
+.mc-node__head {
+  position: relative;
+  flex: 0 0 22px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border-bottom: 1px solid var(--mc-border-soft, #313236);
+  border-radius: var(--mc-radius, 3px) var(--mc-radius, 3px) 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.08));
+  overflow: hidden;
+}
+
+.mc-node__head::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--mc-node-accent, #9aa0a6);
+  opacity: 0.85;
+}
+
+.mc-node__dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--mc-node-accent, #9aa0a6);
+  opacity: 0.9;
+}
+
+.mc-node__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mc-node-accent, #9aa0a6);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* 缩略图：92×92，空状态是极淡的棋盘底。 */
+.mc-node__thumb {
+  position: relative;
+  flex: 0 0 92px;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 1px;
+  background-color: var(--mc-border-strong, #1c1d1f);
+  background-image: linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.025) 25%,
+      transparent 25%,
+      transparent 75%,
+      rgba(255, 255, 255, 0.025) 75%
+    ),
+    linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.025) 25%,
+      transparent 25%,
+      transparent 75%,
+      rgba(255, 255, 255, 0.025) 75%
+    );
+  background-size: 12px 12px;
+  background-position: 0 0, 6px 6px;
+  box-shadow: inset 0 0 0 1px var(--mc-border-soft, #313236);
+}
+
+.mc-node__thumb canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mc-node__thumb-empty {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.05), transparent 64%);
+}
+
+.mc-node__thumb-empty[hidden] {
+  display: none;
+}
+
+.mc-node__caption {
+  flex: 0 0 16px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  padding: 0 6px;
+  border-top: 1px solid var(--mc-border-soft, #313236);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--mc-text-dim, #75777b);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------------------------ 端口 */
+
+.mc-node__ports {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mc-node__port {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: crosshair;
+  z-index: 3;
+}
+
+.mc-node__port-dot {
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mc-node-bg, #26272a);
+  border: 1px solid var(--mc-text-dim, #75777b);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  transition: transform 0.1s ease, background-color 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
+}
+
+.mc-node__port:hover .mc-node__port-dot {
+  transform: scale(1.35);
+  border-color: var(--mc-text-strong, #f1f2f3);
+}
+
+.mc-node__port-name {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: var(--mc-panel, #38393d);
+  color: var(--mc-text-strong, #f1f2f3);
+  font-size: 9px;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  z-index: 4;
+}
+
+.mc-node__port[data-kind="input"] .mc-node__port-name {
+  left: 15px;
+}
+
+.mc-node__port[data-kind="output"] .mc-node__port-name {
+  right: 15px;
+}
+
+.mc-node:hover .mc-node__port-name {
+  opacity: 1;
+}
+
+.mc-node__port.is-valid .mc-node__port-dot {
+  background: var(--mc-accent, #3d8ce0);
+  border-color: var(--mc-accent, #3d8ce0);
+  transform: scale(1.4);
+  box-shadow: 0 0 0 3px var(--mc-accent-soft, rgba(61, 140, 224, 0.22));
+}
+
+.mc-node__port.is-invalid .mc-node__port-dot {
+  background: var(--mc-danger, #e06453);
+  border-color: var(--mc-danger, #e06453);
+  transform: scale(1.3);
+}
+
+.mc-node__port.is-active .mc-node__port-dot {
+  border-color: var(--mc-text-strong, #f1f2f3);
+  transform: scale(1.3);
+}
+
+/* ------------------------------------------------------------------ 注释卡片 */
+
+.mc-node--comment {
+  background: var(--mc-panel-2, rgba(51, 52, 56, 0.78));
+}
+
+.mc-node--comment .mc-node__head {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.05));
+}
+
+.mc-node__comment-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px 9px;
+  overflow: hidden;
+  color: var(--mc-text-muted, #9a9ca0);
+  font-size: 10px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ 输出卡片 */
+
+.mc-node--output {
+  background: #1b1c1e;
+}
+
+.mc-node--output .mc-node__head {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.mc-node__channels {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 6px 0;
+}
+
+.mc-node__channel {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  padding: 0 8px 0 11px;
+  border-radius: 2px;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.mc-node__channel:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.mc-node__channel-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mc-text-muted, #9a9ca0);
+}
+
+.mc-node__channel-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--mc-text-dim, #75777b);
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-node__channel.is-linked .mc-node__channel-label {
+  color: var(--mc-text, #d5d6d8);
+}
+
+.mc-node__channel.is-linked .mc-node__channel-value {
+  color: var(--mc-node-accent, #9aa0a6);
+}
+
+/* ------------------------------------------------------------------ 重布线点 */
+
+.mc-node--reroute {
+  border-radius: 50%;
+  background: var(--mc-panel-3, #434449);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--mc-border, #232427);
+}
+
+.mc-node--reroute:hover {
+  background: var(--mc-panel-4, #4a4b50);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--mc-border-soft, #313236);
+}
+
+.mc-node--reroute .mc-node__port {
+  width: 14px;
+  height: 14px;
+}
+
+/* ------------------------------------------------------------------ 覆盖层 */
+
+.mc-graph__hint {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  max-width: calc(100% - 100px);
+  padding: 3px 7px;
+  border-radius: var(--mc-radius, 3px);
+  background: var(--mc-panel-2, #333438);
+  color: var(--mc-text-dim, #75777b);
+  font-size: 9.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.mc-graph__zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  min-width: 40px;
+  padding: 2px 7px;
+  border: 1px solid var(--mc-border-soft, #313236);
+  border-radius: var(--mc-radius, 3px);
+  background: var(--mc-panel, #38393d);
+  color: var(--mc-text-muted, #9a9ca0);
+  font-size: 9.5px;
+  line-height: 1.4;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ 工具光标 */
+
+.mc-graph--tool-select {
+  cursor: default;
+}
+
+.mc-graph--tool-pan {
+  cursor: grab;
+}
+
+.mc-graph--tool-pan .mc-node,
+.mc-graph--tool-pan .mc-node__port {
+  cursor: inherit;
+}
+
+.mc-graph--tool-zoom {
+  cursor: zoom-in;
+}
+
+.mc-graph--tool-zoom .mc-node,
+.mc-graph--tool-zoom .mc-node__port {
+  cursor: inherit;
+}
+
+.mc-graph--panning,
+.mc-graph--panning .mc-node,
+.mc-graph--panning .mc-node__port {
+  cursor: grabbing;
+}
+
+.mc-graph--connecting,
+.mc-graph--connecting .mc-node {
+  cursor: crosshair;
+}
+
+@media (max-width: 720px) {
+  .mc-graph__hint {
+    display: none;
+  }
+}

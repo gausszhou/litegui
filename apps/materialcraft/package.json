@@ -1,0 +1,20 @@
+{
+  "name": "@gausszhou/litegui-materialcraft",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MaterialCraft — node-based procedural material designer built with LiteGUI",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gausszhou/litegui-components": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vite": "^5.4.11"
+  }
+}

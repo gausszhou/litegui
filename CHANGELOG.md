@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased（MaterialCraft 示例）
+
+### Added
+
+- 新增 `apps/materialcraft`：参考 ArtCraft MaterialCraft（https://getartcraft.com/apps/materialcraft）的节点式程序化材质编辑器。CPU 引擎按节点图求值并做内容寻址缓存，支持 Perlin / 白噪声 / Voronoi（Cells 1/2）、砖墙、石板、木纹、编织等生成器，以及 Levels、HSL、Blend、Blur、Warp、Transform、Tiling、Normal、AO、Curvature、Gradient Map、Channel Extract 等滤镜与 PBR 输出节点；节点缩略图、2D 通道预览与直方图、可环绕的 3D 圆角立方体 PBR 预览随参数实时更新。
+- 内置 12 个新建模板（空图、PBR 输出、砖墙、石板、木地板、喷漆金属、锈蚀金属、熔岩、抛光大理石、藤编、织物、苔藓地面）与 6 张示例图；支持包/图的增删改、撤销重做、自动布局、节点搜索面板、`.mcpack` 包导入导出、`.mcmat` 材质描述与 PBR 贴图 PNG 导出、本地自动保存。
+- 复用 LiteGUI 的 `HeaderBar` 与 `StatusBar`，其余界面（资源管理器、节点库、节点图、2D/3D 视图、属性面板、对话框）为自绘，沿用 VectorCraft / LightCraft 的主题 token（`--lg-*` 映射）。
+- 新增 Playwright e2e（`packages/tests/e2e/materialcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:materialcraft` 与 Playwright dev server。
+
 ## Unreleased（SoundCraft 示例）
 
 ### Added

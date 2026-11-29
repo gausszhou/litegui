@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// vscode / blender / photocraft / gridcraft / vectorcraft / lightcraft / filmcraft / cadcraft / wordcraft / pdfcraft / deckcraft / soundcraft 各自是独立 app，分别起 dev server。
+// vscode / blender / photocraft / gridcraft / vectorcraft / lightcraft / filmcraft / cadcraft / wordcraft / pdfcraft / deckcraft / soundcraft / materialcraft 各自是独立 app，分别起 dev server。
 const VSCODE_URL = process.env.LITEGUI_VSCODE_URL ?? "http://127.0.0.1:5173/";
 const BLENDER_URL = process.env.LITEGUI_BLENDER_URL ?? "http://127.0.0.1:5175/";
 const PHOTOCRAFT_URL = process.env.LITEGUI_PHOTOCRAFT_URL ?? "http://127.0.0.1:5176/";
@@ -13,6 +13,7 @@ const WORDCRAFT_URL = process.env.LITEGUI_WORDCRAFT_URL ?? "http://127.0.0.1:518
 const PDFCRAFT_URL = process.env.LITEGUI_PDFCRAFT_URL ?? "http://127.0.0.1:5182/";
 const DECKCRAFT_URL = process.env.LITEGUI_DECKCRAFT_URL ?? "http://127.0.0.1:5193/";
 const SOUNDCRAFT_URL = process.env.LITEGUI_SOUNDCRAFT_URL ?? "http://127.0.0.1:5186/";
+const MATERIALCRAFT_URL = process.env.LITEGUI_MATERIALCRAFT_URL ?? "http://127.0.0.1:5192/";
 const DOCS_URL = process.env.LITEGUI_DOCS_URL ?? "http://127.0.0.1:5178/litegui/docs/";
 
 export default defineConfig({
@@ -94,6 +95,12 @@ export default defineConfig({
     {
       command: "pnpm --filter @gausszhou/litegui-soundcraft dev",
       url: SOUNDCRAFT_URL,
+      reuseExistingServer: true,
+      timeout: 120_000
+    },
+    {
+      command: "pnpm --filter @gausszhou/litegui-materialcraft dev",
+      url: MATERIALCRAFT_URL,
       reuseExistingServer: true,
       timeout: 120_000
     },
