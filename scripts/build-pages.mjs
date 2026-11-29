@@ -15,6 +15,7 @@
  *   dist/soundcraft/ apps/soundcraft 数字音频工作站
  *   dist/materialcraft/ apps/materialcraft 节点式程序化材质编辑器
  *   dist/texturecraft/  apps/texturecraft 3D 纹理绘制工作台
+ *   dist/figcraft/   apps/figcraft  界面设计与原型工作台
  *   dist/docs/    VitePress 文档站 + Typedoc API（base 由 DOCS_BASE 决定，默认 /litegui/docs/）
  *   dist/index.html  站点入口页
  *   dist/.nojekyll   跳过 GitHub Pages 的 Jekyll 处理
@@ -54,6 +55,7 @@ run("pnpm --filter @gausszhou/litegui-deckcraft build");
 run("pnpm --filter @gausszhou/litegui-soundcraft build");
 run("pnpm --filter @gausszhou/litegui-materialcraft build");
 run("pnpm --filter @gausszhou/litegui-texturecraft build");
+run("pnpm --filter @gausszhou/litegui-figcraft build");
 run("pnpm docs:build");
 
 writeFileSync(join(distDir, ".nojekyll"), "");
@@ -75,6 +77,7 @@ const expected = [
   join(distDir, "soundcraft", "index.html"),
   join(distDir, "materialcraft", "index.html"),
   join(distDir, "texturecraft", "index.html"),
+  join(distDir, "figcraft", "index.html"),
   join(distDir, "docs", "index.html")
 ];
 const missing = expected.filter(file => !existsSync(file));
@@ -215,6 +218,10 @@ function landingPage() {
         <a class="card" href="./texturecraft/">
           <strong>TextureCraft</strong>
           <span>3D 纹理绘制：WebGL2 视口、图层堆栈、烘焙与导出</span>
+        </a>
+        <a class="card" href="./figcraft/">
+          <strong>FigCraft</strong>
+          <span>界面设计与原型：自动布局、组件与变体、变量与开发模式</span>
         </a>
       </nav>
       <p class="meta">MIT License · <a href="https://github.com/gausszhou/litegui">GitHub</a></p>

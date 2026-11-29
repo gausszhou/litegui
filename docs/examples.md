@@ -16,6 +16,7 @@
 - [SoundCraft](https://gausszhou.github.io/litegui/soundcraft/)：数字音频工作站，含多轨编辑、调音台、MIDI 编辑器、自动化与实时合成试听（参考 [ArtCraft SoundCraft](https://getartcraft.com/apps/soundcraft)）
 - [MaterialCraft](https://gausszhou.github.io/litegui/materialcraft/)：节点式程序化材质编辑器（参考 [ArtCraft MaterialCraft](https://getartcraft.com/apps/materialcraft)）
 - [TextureCraft](https://gausszhou.github.io/litegui/texturecraft/)：3D 纹理绘制工作台（参考 [ArtCraft TextureCraft](https://getartcraft.com/apps/texturecraft)）
+- [FigCraft](https://gausszhou.github.io/litegui/figcraft/)：界面设计与原型工作台（参考 [ArtCraft FigCraft](https://getartcraft.com/apps/figcraft)）
 
 ## 1. 工具台布局
 
