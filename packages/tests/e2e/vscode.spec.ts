@@ -15,7 +15,7 @@ test("vscode boots the VS Code-style shell without errors", async ({ page }) => 
   const errors = collectPageErrors(page);
   await page.goto(VSCODE_URL, { waitUntil: "networkidle" });
 
-  await expect(page).toHaveTitle("LiteGUI VS Code");
+  await expect(page).toHaveTitle("VS Code");
   await expect(page.locator("#activity-menu")).toBeVisible();
   await page.locator("#activity-menu").click();
   await expect(page.locator(".app-menu-flyout--root .app-menu-flyout__label")).toHaveText([
@@ -68,7 +68,7 @@ test("Explorer opens files in tabs and tabs can be closed", async ({ page }) => 
   await expect(page.locator("#editor-tabs .lg-tabs__tab")).toHaveCount(2);
   await expect(page.locator("#editor-tabs .lg-tabs__tab--selected .lg-tabs__tab-title")).toHaveText("README.md");
   await expect(page.locator("#editor-tabs .lg-tabs__panel[aria-hidden='false'] .monaco-editor .view-lines")).toContainText(
-    /LiteGUI\s+VS\s+Code/
+    /VS\s*Code-style\s*code\s*editor\s*built\s*with\s*LiteGUI\s*components/
   );
   await expect(page.locator("#breadcrumb")).toContainText("README.md");
 
