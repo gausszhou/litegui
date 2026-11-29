@@ -1,12 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const DECKCRAFT_URL = process.env.LITEGUI_DECKCRAFT_URL ?? "http://127.0.0.1:5182/";
+// 端口需与 packages/tests/playwright.config.ts 中的 DECKCRAFT_URL、apps/deckcraft/vite.config.ts 保持一致。
+const DECKCRAFT_URL = process.env.LITEGUI_DECKCRAFT_URL ?? "http://127.0.0.1:5193/";
 
 async function openDeck(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(DECKCRAFT_URL);
-  await expect(page.locator(".dc-canvas")).toBeVisible();
+  // 防止端口漂移后误测到别的 app（例如旧的 5182 是 PdfCraft）。
+  await expect(page).toHaveTitle(/DeckCraft/);
+  await expect(page.locator(".dc-canvas")).toBeVisible({ timeout: 10_000 });
   return errors;
 }
 
