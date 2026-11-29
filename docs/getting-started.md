@@ -130,7 +130,7 @@ pnpm typecheck       # 各包 tsc --noEmit
 pnpm lint            # ESLint flat config
 pnpm test            # Vitest + jsdom
 pnpm test:coverage   # 覆盖率与门槛
-pnpm test:e2e        # Playwright（Chrome + Firefox）
+pnpm test:e2e        # Playwright（Chrome）
 pnpm size            # 各产物体积（raw / gzip）
 pnpm verify-pack     # 校验发布会话中的 tarball 内容
 pnpm docs:dev        # 文档站

@@ -14,7 +14,7 @@ pnpm typecheck      # 各包 TypeScript 0 错误
 pnpm lint           # ESLint flat config
 pnpm test           # Vitest + jsdom
 pnpm test:coverage  # 覆盖率与门槛
-pnpm test:e2e       # Playwright（Chrome + Firefox）
+pnpm test:e2e       # Playwright（Chrome）
 pnpm bench          # Table 基准
 ```
 
@@ -52,11 +52,10 @@ it("clicks", () => {
 `docs.spec.ts` 逐个加载文档站的 18 个组件页，确认 demo 挂载、无运行时错误，
 并校验画廊数量、二级菜单对齐与对话框容器。
 vscode / blender / photocraft / gridcraft / vectorcraft / lightcraft / filmcraft / cadcraft / wordcraft / deckcraft 各自是独立 app，Playwright 会分别启动 dev server（5173 / 5175 / 5176 / 5177 / 5179 / 5180 / 5181 / 5184 / 5183 / 5193），文档站使用 5178。
-使用系统 Chrome，并需要下载 Firefox：
+使用系统 Google Chrome（`channel: "chrome"`），无需额外下载浏览器：
 
 ```bash
 pnpm test:e2e
-# 首次：pnpm --filter @gausszhou/litegui-tests e2e:install
 ```
 
 新增页面测试时，优先使用稳定的 class（`.lg-area`、`.lg-dialog`、`.lg-menu__panel`）而不是文本选择器。

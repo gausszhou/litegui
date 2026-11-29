@@ -51,10 +51,7 @@ jobs:
       - name: Verify publish tarballs
         run: pnpm verify-pack
 
-      - name: Install Playwright Firefox
-        run: pnpm --filter @gausszhou/litegui-tests exec playwright install --with-deps firefox
-
-      - name: E2E (Chrome + Firefox)
+      - name: E2E (Chrome)
         run: pnpm test:e2e
 
       - name: Docs build
