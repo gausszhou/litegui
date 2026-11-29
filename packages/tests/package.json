@@ -10,7 +10,6 @@
     "coverage": "vitest run --coverage",
     "bench": "vitest bench --run",
     "e2e": "playwright test",
-    "e2e:install": "playwright install firefox",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
