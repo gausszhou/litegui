@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased（SoundCraft 示例）
+
+### Added
+
+- 新增 `apps/soundcraft`：参考 ArtCraft SoundCraft（https://getartcraft.com/apps/soundcraft）的数字音频工作站示例，含 Edit/Mix 双视窗、多轨波形与 MIDI 片段、Bars|Beats/Min:Secs 多层标尺、标记与内存位置、片段拖拽/裁切/分离/复制、音量与声像自动化、调音台（Inserts/Sends/IO/Pan/Fader/电平表）、底部 MIDI 编辑器（钢琴卷帘、力度泳道、量化与移调）、EQ 7-Band 插件窗、7.1.4 环绕声像器、Big Counter、撤销历史与 `.scraft.json` 会话存取。
+- 新增内置演示工程 “Midnight Groove”（104 BPM、24 小节、9 轨），由 `src/engine.ts` 用纯 JS 合成鼓、贝斯、Pad 与两轨 MIDI 乐器，并通过 Web Audio 实时播放；片段波形与电平表复用同一套包络模型，`Bounce Mix` 可导出 24-bit WAV。
+- 新增 Playwright e2e（`packages/tests/e2e/soundcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:soundcraft` 与 Playwright dev server。
+
 ## Unreleased（DeckCraft 示例）
 
 ### Added
