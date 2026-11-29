@@ -86,7 +86,7 @@ LiteGUI 用 JavaScript/TypeScript 直接创建 DOM，不依赖 React/Vue，提�
 | 页面构建 | Vite 5（apps/*） |
 | 库构建 | Vite 5 lib 模式（ESM + UMD / CJS）+ `tsc` 声明 |
 | 运行时依赖 | `mitt`、`lodash-es` |
-| 演示 | `apps/vscode`（VS Code 风格）、`apps/blender`（Blender 风格工作台）、`apps/photocraft`（图像编辑器）、`apps/vectorcraft`（矢量设计）、`apps/lightcraft`（照片显影）、`apps/filmcraft`（视频剪辑）、`apps/cadcraft`（CAD 制图工作台） |
+| 演示 | `apps/vscode`（VS Code 风格）、`apps/blender`（Blender 风格工作台）、`apps/photocraft`（图像编辑器）、`apps/vectorcraft`（矢量设计）、`apps/lightcraft`（照片显影）、`apps/filmcraft`（视频剪辑）、`apps/cadcraft`（CAD 制图工作台）、`apps/texturecraft`（3D 纹理绘制） |
 | 部署 | `pnpm pages:build` + `shells/gh-pages.sh`（CI 自动发布） |
 | 包管理 | pnpm workspace（`pnpm-lock.yaml` 入库） |
 
@@ -105,6 +105,7 @@ apps/
   lightcraft/              # 照片图库与显影工作台
   filmcraft/               # 视频剪辑工作台
   cadcraft/                # CAD 制图工作台
+  texturecraft/            # 3D 纹理绘制工作台
 docs/                      # VitePress 文档站（API 由 Typedoc 生成）
 scripts/                   # size / verify-umd / verify-pack / pages:build
 shells/                    # build.sh、gh-pages.sh
