@@ -68,7 +68,7 @@ test("Explorer opens files in tabs and tabs can be closed", async ({ page }) => 
   await expect(page.locator("#editor-tabs .lg-tabs__tab")).toHaveCount(2);
   await expect(page.locator("#editor-tabs .lg-tabs__tab--selected .lg-tabs__tab-title")).toHaveText("README.md");
   await expect(page.locator("#editor-tabs .lg-tabs__panel[aria-hidden='false'] .monaco-editor .view-lines")).toContainText(
-    /LiteGUI\s+VS\s+Code/
+    /VS\s*Code-style\s*code\s*editor\s*built\s*with\s*LiteGUI\s*components/
   );
   await expect(page.locator("#breadcrumb")).toContainText("README.md");
 
