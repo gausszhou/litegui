@@ -12,6 +12,7 @@ interface TextureCraftDebug {
   activeSet: () => string;
   activeLayer: () => string | null;
   layerNames: () => string[];
+  webgl: () => boolean;
   textureHash: () => number;
   pickAt: (x: number, y: number) => PickResult;
   undo: () => void;
@@ -24,8 +25,8 @@ declare global {
   }
 }
 
-async function openApp(page: Page): Promise<void> {
-  await page.goto(TEXTURECRAFT_URL);
+async function openApp(page: Page, suffix = ""): Promise<void> {
+  await page.goto(`${TEXTURECRAFT_URL}${suffix}`);
   await page.waitForSelector('[data-ready="1"]');
   await expect(page.locator(".tc-app")).toBeVisible();
 }
@@ -67,6 +68,8 @@ test("texturecraft mounts the painting workspace", async ({ page }) => {
 
 test("paints across the model and undoes the stroke", async ({ page }) => {
   await openApp(page);
+  const webgl = await page.evaluate(() => window.__texturecraft!.webgl());
+  test.skip(!webgl, "WebGL2 is required for 3D painting");
   const before = await page.evaluate(() => window.__texturecraft!.textureHash());
   const point = await findPaintPoint(page);
 
@@ -156,4 +159,25 @@ test("theme and panel toggles update the workbench", async ({ page }) => {
   await expect(page.locator('[data-viewport="3d"]')).toBeHidden();
   await page.locator('[data-view-layout="split"]').click();
   await expect(page.locator('[data-viewport="3d"]')).toBeVisible();
+});
+
+test("degrades to a 2D preview when WebGL2 is unavailable", async ({ page }) => {
+  await openApp(page, "?nogl=1");
+  await expect(page.locator(".tc-fallback-note")).toBeVisible();
+  await expect(page.locator(".tc-app")).toHaveAttribute("data-webgl", "0");
+  await expect(page.locator("#tc-status-version")).toContainText("WebGL2 unavailable");
+  await expect(page.locator(".tc-layer")).toHaveCount(13);
+  expect(await page.evaluate(() => window.__texturecraft!.webgl())).toBe(false);
+
+  const view = await page.locator('[data-viewport="2d"]').boundingBox();
+  if (!view) throw new Error("2D view is missing");
+  await page.mouse.move(view.x + view.width * 0.48, view.y + view.height * 0.48);
+  await page.mouse.down();
+  await page.mouse.move(view.x + view.width * 0.56, view.y + view.height * 0.55, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(() => page.evaluate(() => window.__texturecraft!.strokes())).toBeGreaterThan(0);
+
+  await page.keyboard.press("F10");
+  await expect(page.locator("#tc-render-card")).toBeVisible();
+  await expect(page.locator("#tc-render-card")).toContainText("RENDERING");
 });

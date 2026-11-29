@@ -14,6 +14,7 @@ import {
   type MaterialDef
 } from "./assets";
 import { icon } from "./icons";
+import { FallbackViewport } from "./fallback";
 import {
   buildModel,
   modelBounds,
@@ -161,6 +162,7 @@ interface DebugApi {
   activeSet: () => string;
   activeLayer: () => string | null;
   layerNames: () => string[];
+  webgl: () => boolean;
   colorAt: (u: number, v: number) => string;
   snapshotTexture: () => string;
   textureHash: () => number;
@@ -216,6 +218,7 @@ class TextureCraft {
   private textureFrame: number | null = null;
   private strokeCount = 0;
   private cameraViewId = "default";
+  private webglAvailable = true;
   private baked = false;
   private renderTimer: number | null = null;
   private renderSamples = 0;
@@ -416,19 +419,37 @@ class TextureCraft {
   }
 
   private buildViews(): void {
-    this.viewport = new Viewport3D({
-      container: document.querySelector<HTMLElement>("#tc-host3d")!,
-      parts: this.parts,
-      bounds: this.bounds,
-      onStrokeStart: hit => this.beginStroke(hit, null),
-      onStrokeMove: hit => this.continueStroke(hit, null),
-      onStrokeEnd: () => this.endStroke(),
-      onHover: hit => this.onHover(hit),
-      onCameraChange: () => {
-        this.cameraViewId = "custom";
-        this.updateCameraChip();
+    const host = document.querySelector<HTMLElement>("#tc-host3d")!;
+    const forceFallback = new URLSearchParams(window.location.search).has("nogl");
+    if (forceFallback) {
+      this.webglAvailable = false;
+      this.viewport = new FallbackViewport(host, "WebGL2 was disabled for this preview.") as unknown as Viewport3D;
+    } else {
+      try {
+        this.viewport = new Viewport3D({
+          container: host,
+          parts: this.parts,
+          bounds: this.bounds,
+          onStrokeStart: hit => this.beginStroke(hit, null),
+          onStrokeMove: hit => this.continueStroke(hit, null),
+          onStrokeEnd: () => this.endStroke(),
+          onHover: hit => this.onHover(hit),
+          onCameraChange: () => {
+            this.cameraViewId = "custom";
+            this.updateCameraChip();
+          }
+        });
+      } catch (error) {
+        console.warn("TextureCraft fell back to the 2D preview:", error);
+        this.webglAvailable = false;
+        this.viewport = new FallbackViewport(
+          host,
+          "This browser could not create a WebGL2 context. 3D painting is disabled."
+        ) as unknown as Viewport3D;
+        toast("WebGL2 is unavailable — running the 2D fallback preview.", 3600);
       }
-    });
+    }
+    this.app.dataset.webgl = this.webglAvailable ? "1" : "0";
     this.gpuName = this.viewport.rendererName();
 
     this.uvView = new UVView({
@@ -3157,6 +3178,7 @@ class TextureCraft {
       redoCount: () => this.redoStack.length,
       activeSet: () => this.activeSetId,
       activeLayer: () => this.activeLayer()?.name ?? null,
+      webgl: () => this.webglAvailable,
       layerNames: () => flattenLayers(this.activeSet.layers).map(layer => layer.name),
       colorAt: (u: number, v: number) => {
         const canvas = compositeColor(this.activeSet);

@@ -1859,6 +1859,41 @@ input[type="number"]::-webkit-outer-spin-button {
   opacity: 0.5;
 }
 
+.tc-viewport-fallback {
+  position: absolute;
+  inset: 0;
+}
+
+.tc-fallback-note {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(390px, calc(100% - 40px));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 13px;
+  border-radius: 4px;
+  border: 1px solid rgba(223, 123, 56, 0.45);
+  background: rgba(30, 34, 40, 0.94);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+  color: #cdd4dd;
+  font-size: 11px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tc-fallback-note strong {
+  color: #f0a465;
+  font-size: 11.5px;
+}
+
+.tc-fallback-note__hint {
+  color: #8d97a4;
+  font-size: 10.5px;
+}
+
 /* ---------------------------------------------------------------- menus */
 
 .tc-menu-pop {
