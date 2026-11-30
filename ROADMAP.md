@@ -75,6 +75,10 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
 - [x] **Phase 7（2026-11-30）**：P1 —— `ColorPicker` / `SwatchGrid`
   - 取色浮层（hex/最近使用/分组色板/系统取色器入口）+ 独立色板网格
   - 只输出 `#rrggbb`，CMYK/专色模型留在应用；13 个单元测试；画廊 27 个入口
+- [x] **Phase 8（2026-11-30）**：P1 —— `Toolbar` v2
+  - 分组 + 分隔线、`toggle`/`button`/`dropdown` 三类工具、禁用/角标/尺寸档位、`updateTool` 增量更新
+  - 可选溢出收纳（默认关闭，避免影响依赖精确工具数的应用）；1.0 用法完全兼容
+  - 16 个单元测试；新增文档页（此前 Toolbar 无文档）；画廊 28 个入口
 
 ---
 
@@ -502,7 +506,7 @@ shells/                    # build.sh、gh-pages.sh
 
 - [x] `PropertyPanel`（schema 驱动 + `Section`/`NumberField`/`ColorField`，替代旧 `Inspector` 路径）——2026-11-30 完成首版，`ColorField` 暂用原生取色 + hex
 - [x] `ColorPicker` / `SwatchGrid`（14 个应用有色板需求；设计类 app 的 CMYK/专色模型留在 app）——2026-11-30 完成
-- `Toolbar` v2（分组、溢出、下拉画廊）与 `RibbonGroup`
+- [x] `Toolbar` v2（分组、溢出、下拉）——2026-11-30 完成；`RibbonGroup` 待做（deckcraft/wordcraft 的 ribbon 需要独立 gallery 语义）
 - `DockPanel`（Tabs + Panel 组合扩展），`TreeView` 行模板 + 行内动作
 - `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）
 - `CurveEditor`、`Split` 完成拖拽后的布局模板

@@ -274,3 +274,8 @@
   border-radius: var(--lg-radius-sm);
   vertical-align: middle;
 }
+
+.doc-demo-toolbar-host {
+  width: 100%;
+  overflow-x: auto;
+}

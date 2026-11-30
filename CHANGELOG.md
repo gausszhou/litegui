@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased（P1：Toolbar v2）
+
+### Added
+
+- `Toolbar` v2：`groups` 分组与组间分隔线、`type`（`toggle`/`button`/`dropdown`）、`disabled` / `badge` / `size`、`updateTool()` 增量更新、可选 `overflow` 溢出收纳。1.0 的 `tools` + `active` + `setTools` / `setActive` / `getTools` 用法完全兼容。
+- 新增 Toolbar 文档页与 live demo（此前该组件无文档）；组件画廊 28 个入口。
+
+
 ## Unreleased（P1：PropertyPanel）
 
 ### Added
