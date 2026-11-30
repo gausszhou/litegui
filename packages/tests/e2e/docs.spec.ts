@@ -28,7 +28,8 @@ const COMPONENT_PAGES = [
   "number-field",
   "slider-row",
   "icons",
-  "property-panel"
+  "property-panel",
+  "color-picker"
 ];
 
 test("every component page renders a live demo", async ({ page }) => {

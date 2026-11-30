@@ -1,0 +1,112 @@
+/* ColorPicker / SwatchGrid — lightweight color picking.
+ * BEM: .lg-color-picker, __preview/__swatch/__hex/__native/__recent/__section,
+ *      __section-title/__swatches; .lg-swatch-grid, __item [--selected]
+ */
+
+.lg-color-picker {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 236px;
+	padding: 8px;
+	color: var(--lg-color-text, #ddd);
+	font-family: var(--lg-font);
+	font-size: var(--lg-font-size-sm, 12px);
+}
+
+.lg-color-picker__preview {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.lg-color-picker__swatch {
+	flex: 0 0 auto;
+	width: 30px;
+	height: 22px;
+	padding: 0;
+	border: 1px solid var(--lg-color-border, #444);
+	border-radius: var(--lg-radius-sm, 3px);
+	background: var(--lg-color-input, #1f1f1f);
+	cursor: pointer;
+}
+
+.lg-color-picker__hex {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 3px 6px;
+	border: 1px solid var(--lg-color-border, #444);
+	border-radius: var(--lg-radius-sm, 3px);
+	background: var(--lg-color-input, #1f1f1f);
+	color: inherit;
+	font-family: var(--lg-font-mono, ui-monospace, monospace);
+	font-size: inherit;
+	text-transform: lowercase;
+	outline: none;
+}
+
+.lg-color-picker__hex:focus {
+	border-color: var(--lg-color-accent, #4772b3);
+}
+
+.lg-color-picker__section,
+.lg-color-picker__recent {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.lg-color-picker__section-title {
+	color: var(--lg-color-text-muted, #8f8f8f);
+	font-size: var(--lg-font-size-xs, 11px);
+}
+
+.lg-color-picker__native {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding-top: 2px;
+	color: var(--lg-color-text-muted, #a8a8a8);
+	font-size: var(--lg-font-size-xs, 11px);
+	cursor: pointer;
+}
+
+.lg-color-picker__native input[type="color"] {
+	width: 22px;
+	height: 18px;
+	padding: 0;
+	border: 1px solid var(--lg-color-border, #444);
+	border-radius: 2px;
+	background: transparent;
+	cursor: pointer;
+}
+
+.lg-swatch-grid {
+	display: grid;
+	grid-template-columns: repeat(var(--lg-swatch-columns, 8), minmax(0, 1fr));
+	gap: 3px;
+}
+
+.lg-swatch-grid__item {
+	width: 100%;
+	aspect-ratio: 1;
+	min-height: 14px;
+	padding: 0;
+	border: 1px solid var(--lg-color-border-subtle, rgba(255, 255, 255, 0.12));
+	border-radius: 2px;
+	cursor: pointer;
+}
+
+.lg-swatch-grid__item:hover {
+	border-color: var(--lg-color-text-muted, #aaa);
+}
+
+.lg-swatch-grid__item--selected {
+	border-color: var(--lg-color-accent, #4772b3);
+	box-shadow: 0 0 0 1px var(--lg-color-accent, #4772b3);
+}
+
+.lg-swatch-grid__item:focus-visible {
+	outline: 2px solid var(--lg-color-accent, #4772b3);
+	outline-offset: 1px;
+}

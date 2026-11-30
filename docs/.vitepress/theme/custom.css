@@ -265,3 +265,12 @@
   border: 1px solid var(--lg-color-border);
   border-radius: var(--lg-radius-sm);
 }
+
+.doc-swatch {
+  display: inline-block;
+  width: 28px;
+  height: 20px;
+  border: 1px solid var(--lg-color-border);
+  border-radius: var(--lg-radius-sm);
+  vertical-align: middle;
+}

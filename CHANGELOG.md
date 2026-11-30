@@ -7,6 +7,12 @@
 - `PropertyPanel`：schema 驱动的属性面板。`sections[].fields[]` 支持 number（NumberField 拖拽）、slider（SliderRow）、color（色块 + hex）、select、toggle、text、textarea、vector、readonly、custom 十类字段；提供折叠分组、`visible(values)` 条件显示、过滤、双列布局、字段复位、change/commit 两段式、`setValues` / `updateField` / `setDisabled` / `setSectionCollapsed`。
 - 新增 `./property-panel` 子路径入口、文档页与 live demo；组件画廊 26 个入口。
 
+### Added（ColorPicker）
+
+- `ColorPicker`：取色浮层（hex 输入、最近使用、分组色板、系统取色器入口），基于 `Popover`，只输出 `#rrggbb`；`openColorPicker()` 便捷函数。
+- `SwatchGrid`：独立色板网格（选中态、列数、点击回调），可单独嵌入面板。
+- 新增 `./color-picker` 子路径入口与文档页；组件画廊 27 个入口。
+
 
 ## Unreleased（通用 UI 原语 P0）
 

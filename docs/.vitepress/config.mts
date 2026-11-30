@@ -86,7 +86,8 @@ export default defineConfig({
               { text: "Dragger", link: "/components/dragger" },
               { text: "LineEditor", link: "/components/line-editor" },
               { text: "NumberField", link: "/components/number-field" },
-              { text: "SliderRow", link: "/components/slider-row" }
+              { text: "SliderRow", link: "/components/slider-row" },
+              { text: "ColorPicker", link: "/components/color-picker" }
             ]
           },
           {

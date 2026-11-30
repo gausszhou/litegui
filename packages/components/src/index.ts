@@ -69,6 +69,9 @@ export type { NumberFieldChangeMeta, NumberFieldOptions } from "./components/Num
 
 export { SliderRow } from "./components/SliderRow";
 
+export { ColorPicker, SwatchGrid, openColorPicker, normalizeHex } from "./components/ColorPicker";
+export type { ColorPaletteSection, ColorPickerOptions, ColorSwatch, SwatchGridOptions } from "./components/ColorPicker";
+
 export { PropertyPanel } from "./components/PropertyPanel";
 export type {
   PropertyFieldContext,

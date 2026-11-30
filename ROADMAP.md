@@ -72,6 +72,9 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - schema 驱动属性面板：Section/Field 模型，number/slider/color/select/toggle/text/textarea/vector/readonly/custom 十类字段
   - 折叠分组、条件显示、过滤、双列布局、字段复位、change/commit 两段式、`setValues`/`updateField`
   - 18 个单元测试、独立文档页与 live demo；画廊 26 个入口
+- [x] **Phase 7（2026-11-30）**：P1 —— `ColorPicker` / `SwatchGrid`
+  - 取色浮层（hex/最近使用/分组色板/系统取色器入口）+ 独立色板网格
+  - 只输出 `#rrggbb`，CMYK/专色模型留在应用；13 个单元测试；画廊 27 个入口
 
 ---
 
@@ -498,7 +501,7 @@ shells/                    # build.sh、gh-pages.sh
 ### 10.4 P1（下一批，需要先统一 token）
 
 - [x] `PropertyPanel`（schema 驱动 + `Section`/`NumberField`/`ColorField`，替代旧 `Inspector` 路径）——2026-11-30 完成首版，`ColorField` 暂用原生取色 + hex
-- `ColorPicker` / `SwatchGrid`（14 个应用有色板需求；设计类 app 的 CMYK/专色模型留在 app）
+- [x] `ColorPicker` / `SwatchGrid`（14 个应用有色板需求；设计类 app 的 CMYK/专色模型留在 app）——2026-11-30 完成
 - `Toolbar` v2（分组、溢出、下拉画廊）与 `RibbonGroup`
 - `DockPanel`（Tabs + Panel 组合扩展），`TreeView` 行模板 + 行内动作
 - `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）
