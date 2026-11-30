@@ -39,7 +39,8 @@ const entry = {
   "number-field": resolve(__dirname, "src/entries/number-field.ts"),
   "slider-row": resolve(__dirname, "src/entries/slider-row.ts"),
   "property-panel": resolve(__dirname, "src/entries/property-panel.ts"),
-  "color-picker": resolve(__dirname, "src/entries/color-picker.ts")
+  "color-picker": resolve(__dirname, "src/entries/color-picker.ts"),
+  outliner: resolve(__dirname, "src/entries/outliner.ts")
 };
 
 // ESM 构建：core / lodash-es / mitt 外置，保证 core 只有一份实例。

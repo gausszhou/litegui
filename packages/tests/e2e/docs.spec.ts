@@ -30,7 +30,8 @@ const COMPONENT_PAGES = [
   "icons",
   "property-panel",
   "color-picker",
-  "toolbar"
+  "toolbar",
+  "outliner"
 ];
 
 test("every component page renders a live demo", async ({ page }) => {

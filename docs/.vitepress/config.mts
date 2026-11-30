@@ -61,6 +61,7 @@ export default defineConfig({
               { text: "Tabs", link: "/components/tabs" },
               { text: "PropertyPanel", link: "/components/property-panel" },
               { text: "Toolbar", link: "/components/toolbar" },
+              { text: "Outliner", link: "/components/outliner" },
               { text: "Viewport", link: "/components/viewport" }
             ]
           },

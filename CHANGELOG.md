@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased（P1：Outliner）
+
+### Added
+
+- `Outliner`：图层 / 对象树组件。缩进层级、展开折叠、图标或 20×20 缩略图（`paintThumb`）、行内开关（默认可见 + 锁定，可自定义）、单选/多选/无选择、双击重命名、过滤（保留命中祖先链）、可选拖拽重排、↑↓/←→/Enter/Space 键盘导航；`updateNode` / `refreshNode` 支持增量更新。
+- 新增 `./outliner` 子路径入口、文档页与 live demo；组件画廊 29 个入口。
+
+
 ## Unreleased（P1：Toolbar v2）
 
 ### Added

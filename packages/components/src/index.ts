@@ -26,6 +26,8 @@ export { Inspector } from "./components/Inspector";
 export { LineEditor } from "./components/LineEditor";
 export { List } from "./components/List";
 export { Menu } from "./components/Menu";
+export { Outliner } from "./components/Outliner";
+export type { OutlinerContextInfo, OutlinerNode, OutlinerOptions, OutlinerToggle } from "./components/Outliner";
 export { Panel } from "./components/Panel";
 export { SearchBox } from "./components/SearchBox";
 export { Slider } from "./components/Slider";
