@@ -1,0 +1,75 @@
+/* NumberField — scrubbable numeric input.
+ * BEM: .lg-number-field [--disabled/--scrubbing], __input, __unit
+ */
+
+.lg-number-field {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	width: 72px;
+	height: 22px;
+	padding: 0 3px;
+	background: var(--lg-color-input, #1f1f1f);
+	border: 1px solid var(--lg-color-border, #444);
+	border-radius: var(--lg-radius-sm, 3px);
+	color: var(--lg-color-text, #ddd);
+	font-family: var(--lg-font);
+	font-size: var(--lg-font-size-sm, 12px);
+	vertical-align: middle;
+	transition: border-color 80ms ease;
+}
+
+.lg-number-field:hover {
+	border-color: var(--lg-color-border-strong, #5a5a5a);
+}
+
+.lg-number-field:focus-within {
+	border-color: var(--lg-color-accent, #4772b3);
+}
+
+.lg-number-field--scrubbing {
+	border-color: var(--lg-color-accent, #4772b3);
+	cursor: ew-resize;
+}
+
+.lg-number-field--disabled {
+	opacity: 0.5;
+}
+
+.lg-number-field__input {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: 100%;
+	padding: 0 2px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-family: inherit;
+	font-size: inherit;
+	text-align: right;
+	outline: none;
+	cursor: text;
+}
+
+.lg-number-field__input::-webkit-outer-spin-button,
+.lg-number-field__input::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+.lg-number-field__unit {
+	flex: 0 0 auto;
+	padding-left: 2px;
+	color: var(--lg-color-text-muted, #8f8f8f);
+	font-size: var(--lg-font-size-xs, 11px);
+	user-select: none;
+}
+
+body.lg-number-field-dragging {
+	cursor: ew-resize;
+	user-select: none;
+}
+
+body.lg-number-field-dragging * {
+	cursor: ew-resize !important;
+}

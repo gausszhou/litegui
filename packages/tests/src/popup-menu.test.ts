@@ -1,0 +1,148 @@
+import { describe, expect, it, vi } from "vitest";
+import { PopupMenu, openPopupMenu } from "@gausszhou/litegui-components";
+
+function anchor(): HTMLElement {
+  const button = document.createElement("button");
+  button.textContent = "menu";
+  document.body.appendChild(button);
+  return button;
+}
+
+function rows(menu: PopupMenu): HTMLElement[] {
+  return [...menu.root.querySelectorAll<HTMLElement>(".lg-popup-menu__item")];
+}
+
+describe("PopupMenu", () => {
+  it("renders items, headers, separators and checked state", () => {
+    const menu = new PopupMenu([
+      { header: "文件" },
+      { label: "新建", icon: "plus", shortcut: "Ctrl+N", action: () => undefined },
+      { separator: true },
+      { label: "自动保存", checked: true },
+      { label: "删除", danger: true, disabled: true }
+    ]);
+
+    menu.open(anchor());
+
+    expect(menu.root.getAttribute("role")).toBe("menu");
+    expect(rows(menu)).toHaveLength(3);
+    expect(menu.root.querySelector(".lg-popup-menu__header")!.textContent).toBe("文件");
+    expect(menu.root.querySelector(".lg-popup-menu__separator")).toBeTruthy();
+
+    const save = rows(menu)[0];
+    expect(save.textContent).toContain("新建");
+    expect(save.textContent).toContain("Ctrl+N");
+    expect(save.querySelector(".lg-popup-menu__icon svg")).toBeTruthy();
+
+    const checked = rows(menu)[1];
+    expect(checked.getAttribute("role")).toBe("menuitemcheckbox");
+    expect(checked.getAttribute("aria-checked")).toBe("true");
+    expect(checked.querySelector(".lg-popup-menu__check svg")).toBeTruthy();
+
+    const danger = rows(menu)[2];
+    expect(danger.classList.contains("lg-popup-menu__item--danger")).toBe(true);
+    expect((danger as HTMLButtonElement).disabled).toBe(true);
+    menu.close();
+  });
+
+  it("runs the action and closes when an item is clicked", () => {
+    const action = vi.fn();
+    const menu = new PopupMenu([{ label: "执行", action }]);
+    menu.open(anchor());
+
+    rows(menu)[0].click();
+
+    expect(action).toHaveBeenCalledOnce();
+    expect(menu.isOpen).toBe(false);
+    expect(menu.popover.root.parentElement).toBeNull();
+  });
+
+  it("supports keepOpen items", () => {
+    const action = vi.fn();
+    const menu = new PopupMenu([{ label: "切换", checked: false, keepOpen: true, action }]);
+    menu.open(anchor());
+
+    rows(menu)[0].click();
+    expect(action).toHaveBeenCalledOnce();
+    expect(menu.isOpen).toBe(true);
+    menu.close();
+  });
+
+  it("navigates with the keyboard and activates on Enter", () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const menu = new PopupMenu([
+      { label: "one", action: first },
+      { label: "two", action: second }
+    ]);
+    menu.open(anchor());
+
+    menu.root.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    menu.root.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+    expect(second).toHaveBeenCalledOnce();
+    expect(first).not.toHaveBeenCalled();
+    menu.close();
+  });
+
+  it("skips disabled items while navigating", () => {
+    const enabled = vi.fn();
+    const menu = new PopupMenu([
+      { label: "disabled", disabled: true },
+      { label: "enabled", action: enabled }
+    ]);
+    menu.open(anchor());
+
+    menu.root.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    menu.root.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+    expect(enabled).toHaveBeenCalledOnce();
+    menu.close();
+  });
+
+  it("opens a submenu and selects from it", () => {
+    const action = vi.fn();
+    const menu = new PopupMenu([
+      { label: "导出为", submenu: [{ label: "PNG", action }, { label: "SVG" }] }
+    ]);
+    menu.open(anchor());
+
+    const parent = rows(menu)[0];
+    expect(parent.getAttribute("aria-haspopup")).toBe("menu");
+    parent.click();
+    expect(parent.getAttribute("aria-expanded")).toBe("true");
+
+    const submenu = document.querySelector<HTMLElement>(".lg-popover--submenu .lg-popup-menu");
+    expect(submenu).toBeTruthy();
+    const png = submenu!.querySelector<HTMLElement>(".lg-popup-menu__item")!;
+    png.click();
+
+    expect(action).toHaveBeenCalledOnce();
+    menu.close();
+  });
+
+  it("closes all open menus on Escape and outside pointerdown", () => {
+    const menu = new PopupMenu([{ label: "item" }]);
+    menu.open(anchor());
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(menu.isOpen).toBe(false);
+
+    menu.open(anchor());
+    document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    expect(menu.isOpen).toBe(false);
+  });
+
+  it("replaces items and exposes openPopupMenu", () => {
+    const menu = new PopupMenu([{ label: "one" }]);
+    menu.open(anchor());
+    menu.setItems([{ label: "a" }, { label: "b" }]);
+    expect(rows(menu)).toHaveLength(2);
+    menu.close();
+
+    const created = openPopupMenu([{ label: "quick" }], anchor());
+    expect(created.isOpen).toBe(true);
+    expect(rows(created)).toHaveLength(1);
+    created.close();
+  });
+});

@@ -41,7 +41,16 @@
     "./node-editor": "./src/entries/node-editor.ts",
     "./text-editor": "./src/entries/text-editor.ts",
     "./image-editor": "./src/entries/image-editor.ts",
-    "./viewport": "./src/entries/viewport.ts"
+    "./viewport": "./src/entries/viewport.ts",
+    "./icons": "./src/entries/icons.ts",
+    "./toast": "./src/entries/toast.ts",
+    "./popover": "./src/entries/popover.ts",
+    "./popup-menu": "./src/entries/popup-menu.ts",
+    "./modal": "./src/entries/modal.ts",
+    "./number-field": "./src/entries/number-field.ts",
+    "./slider-row": "./src/entries/slider-row.ts",
+    "./property-panel": "./src/entries/property-panel.ts",
+    "./color-picker": "./src/entries/color-picker.ts"
   },
   "sideEffects": [
     "*.css"
@@ -184,6 +193,42 @@
       "./viewport": {
         "types": "./dist/types/entries/viewport.d.ts",
         "import": "./dist/entries/viewport.js"
+      },
+      "./icons": {
+        "types": "./dist/types/entries/icons.d.ts",
+        "import": "./dist/entries/icons.js"
+      },
+      "./toast": {
+        "types": "./dist/types/entries/toast.d.ts",
+        "import": "./dist/entries/toast.js"
+      },
+      "./popover": {
+        "types": "./dist/types/entries/popover.d.ts",
+        "import": "./dist/entries/popover.js"
+      },
+      "./popup-menu": {
+        "types": "./dist/types/entries/popup-menu.d.ts",
+        "import": "./dist/entries/popup-menu.js"
+      },
+      "./modal": {
+        "types": "./dist/types/entries/modal.d.ts",
+        "import": "./dist/entries/modal.js"
+      },
+      "./number-field": {
+        "types": "./dist/types/entries/number-field.d.ts",
+        "import": "./dist/entries/number-field.js"
+      },
+      "./slider-row": {
+        "types": "./dist/types/entries/slider-row.d.ts",
+        "import": "./dist/entries/slider-row.js"
+      },
+      "./property-panel": {
+        "types": "./dist/types/entries/property-panel.d.ts",
+        "import": "./dist/entries/property-panel.js"
+      },
+      "./color-picker": {
+        "types": "./dist/types/entries/color-picker.d.ts",
+        "import": "./dist/entries/color-picker.js"
       }
     },
     "unpkg": "./dist/index.umd.cjs",

@@ -61,6 +61,20 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - ESM 外置 core（单一实例），UMD 保持自包含单文件
   - ESLint flat config、Typedoc API、size / verify-umd / verify-pack / pages:build 脚本
   - CI：lint → typecheck → test → coverage → build → size → verify → e2e → docs，master 通过后发布 gh-pages
+- [x] **Phase 5（2026-11-29）**：App 反哺的通用 UI 原语（P0）
+  - 盘点 18 个示例应用（TS 124k + CSS 43k 行）：仅 `HeaderBar`（14/18）、`StatusBar`（7/18）被广泛采用，`Inspector`/`Table`/`Menu`/`Split`/`List` 等 0 使用
+  - 重复实现：15 个应用各自写弹出菜单、11 个各写模态框、11 个各写 toast、17 份 `icons.ts`（1,977 行）、12 份 `ui.ts` 工具层
+  - P0 新增：`Toast`、`Popover`、`PopupMenu`、`Modal`（含 `confirm`/`prompt`）、`NumberField`、`SliderRow`、`Icon` 注册表、`HistoryStore`
+  - P0 扩展：`StatusBar` items API、`Split` 可拖拽分栏（原有百分比布局保持兼容）
+  - 每个新组件带 Vitest 用例与独立文档页；详见 [§10](#10-app-反哺与通用-ui-原语p0p2)
+
+- [x] **Phase 6（2026-11-30）**：P1 起步 —— `PropertyPanel`
+  - schema 驱动属性面板：Section/Field 模型，number/slider/color/select/toggle/text/textarea/vector/readonly/custom 十类字段
+  - 折叠分组、条件显示、过滤、双列布局、字段复位、change/commit 两段式、`setValues`/`updateField`
+  - 18 个单元测试、独立文档页与 live demo；画廊 26 个入口
+- [x] **Phase 7（2026-11-30）**：P1 —— `ColorPicker` / `SwatchGrid`
+  - 取色浮层（hex/最近使用/分组色板/系统取色器入口）+ 独立色板网格
+  - 只输出 `#rrggbb`，CMYK/专色模型留在应用；13 个单元测试；画廊 27 个入口
 
 ---
 
@@ -119,12 +133,12 @@ shells/                    # build.sh、gh-pages.sh
 
 | 领域 | 组件 |
 | --- | --- |
-| 布局 | `Area`、`Panel`、`Split`、`Tabs` |
-| 窗口/导航 | `Dialog`、`Menu`、`ContextMenu`、`Tree` |
-| 数据展示 | `Table`、`List`、`ComplexList` |
-| 表单/输入 | `Inspector`、`Button`、`Checkbox`、`Dragger`、`Slider`、`LineEditor`、`SearchBox` |
-| 反馈 | `Console` |
-| 基础设施 | `LiteGUI`、`EventMitter`、`Widget`、`Box`、`utils` |
+| 布局 | `Area`、`Panel`、`Split`（可拖拽）、`Tabs` |
+| 窗口/导航 | `Dialog`（窗口式）、`Modal`（模态）、`Menu`、`ContextMenu`、`PopupMenu`、`Popover`、`Tree` |
+| 数据展示 | `Table`、`List`、`ComplexList`、`StatusBar`（items）、`Toolbar` |
+| 表单/输入 | `Inspector`、`Button`、`Checkbox`、`Dragger`、`Slider`、`SliderRow`、`NumberField`、`LineEditor`、`SearchBox` |
+| 反馈 | `Console`、`Toast`、`Icons` |
+| 基础设施 | `LiteGUI`、`EventMitter`、`HistoryStore`、`Widget`、`Box`、`utils` |
 
 `LiteGUI` 通过静态属性暴露 20 个组件（`LiteGUI.Area`、`LiteGUI.Dialog`、`LiteGUI.Inspector` 等），这是对上游 litegui.js 使用方式的兼容层。
 
@@ -373,11 +387,12 @@ shells/                    # build.sh、gh-pages.sh
 
 ### 4.1 1.0 之后（Backlog，不排期）
 
-- 新组件：Toolbar、StatusBar、Tooltip、Popover、Select/Combobox、DatePicker、ColorPicker、Toast、DockLayout、VirtualTable/VirtualTree。
+- 通用 UI 原语的后续批次（P1/P2）：见 [§10 App 反哺与通用 UI 原语](#10-app-反哺与通用-ui-原语p0p2)。
+- Select/Combobox、DatePicker、ColorPicker、DockLayout、VirtualTable/VirtualTree 顺延到 P1/P2。
 - `editor/` 从手工示例升级为真正的可视化编辑器 showcase。
 - 框架 wrapper（React/Vue）——只在有明确需求时做。
 - i18n/RTL、SSR 安全、Web Components 封装。
-- 设计 token 包/图标包。
+- 设计 token 包/图标包（P1 的 `Icon` 注册表是第一步）。
 
 ---
 
@@ -442,4 +457,71 @@ shells/                    # build.sh、gh-pages.sh
 
 ## 9. 一句话路线图
 
-> **第 1 周把灯点亮（构建/类型/核心回归/CI），第 2–4 周把核心 12 个组件做扎实并发布 0.1，第 5–8 周做主题/可访问性/文档并发布 0.2，第 9–12 周冻结 API、补齐性能与安全，发布 1.0。**
+> **先救活基线 → 把核心 12 个组件做扎实并发布 1.x → 用 18 个 demo 应用反哺通用 UI 原语：P0 已落地轻量浮层/表单/历史栈（行为进库、皮肤进 app），P1 补属性面板与颜色/布局容器，P2 做多轨时间轴与节点图。**
+
+---
+
+## 10. App 反哺与通用 UI 原语（P0/P1/P2）
+
+> 依据：2026-11-29 对 18 个示例应用的 UI 复用盘点。结论是“组件不少，但可用原语不够轻”：
+> 应用作者宁可复制 12 份 `ui.ts`，也不愿接入旧式 `Inspector`/`Menu`/`Dialog`/`Split`。
+
+### 10.1 盘点结论
+
+| 指标 | 数值 |
+| --- | --- |
+| 示例应用 | 18 个，TS 124,091 行 + CSS 43,416 行 |
+| 组件采用 | `HeaderBar` 14/18、`StatusBar` 7/18、`Toolbar` 4/18，其余 ≤2，`Inspector`/`Table`/`Menu`/`Split`/`List` 为 0 |
+| 重复实现 | 15 份弹出菜单、11 份模态框、11 份 toast、17 份图标集（1,977 行）、12 份 UI 工具层 |
+| 主题接入 | 仅 vscode（111 处）与 blender（67 处）使用 `var(--lg-*)`，其余 16 个应用为 0 |
+| 硬伤示例 | `Split` 无拖拽、`StatusBar` 只有 left/right 文本、`Timeline` 单轨、`Dialog` 是桌面窗口、`Inspector` 3,051 行 prototype API + `@ts-nocheck` + jscolor 依赖 |
+
+### 10.2 设计原则
+
+1. **行为进库，皮肤进 app**：新组件只提供行为、布局、ARIA 与 BEM 插槽；视觉由 `--lg-*` token + app 覆写类完成。
+2. **一律向后兼容**：`StatusBar`/`Split` 通过新增 API 扩展，旧签名与默认行为不变。
+3. **不做第三套同类组件**：`Modal` 与 `Dialog`（窗口式）并存但定位不同；`PopupMenu` 复用 `ContextMenu` 的条目语义，后续由 `ContextMenu` 内部改用 `Popover`。
+4. **领域逻辑不进库**：画布命中、色彩管理、WebAudio、材质求值、文档模型、缩略图渲染等留在 app。
+
+### 10.3 P0（已完成）
+
+| 组件 | 入口 | 解决的问题 | 状态 |
+| --- | --- | --- | --- |
+| `Toast` | `@gausszhou/litegui-components/toast` | 11 份各自实现的 toast；tone/时长/队列/去重 | ✅ |
+| `Popover` | `.../popover` | 12 份锚定浮层定位、外点关闭、Esc、碰撞翻转 | ✅ |
+| `PopupMenu` | `.../popup-menu` | 15 份弹出菜单；checked/shortcut/danger/disabled/分隔/子菜单/键盘导航 | ✅ |
+| `Modal` | `.../modal` | 11 份模态框；遮罩、焦点陷阱、栈式 Esc、`confirm`/`prompt` | ✅ |
+| `NumberField` | `.../number-field` | 数值拖拽（scrub）、方向键、精度、单位、live/commit 两段式 | ✅ |
+| `SliderRow` | `.../slider-row` | 标签 + 滑块 + 数值 + 默认值复位的组合行 | ✅ |
+| `Icon` | `.../icons` | 17 份图标集；命名注册表 + 应用覆盖 | ✅ |
+| `HistoryStore` | `@gausszhou/litegui-core` | 至少 10 个应用手写快照栈；泛型 undo/redo/合并/跳转 | ✅ |
+| `StatusBar` items API | `.../status-bar` | 仅 left/right 文本；新增 item 增删改、点击、排序、overflow | ✅ |
+| `Split` 可拖拽 | `.../split` | 无拖拽分栏；新增 splitbar、min/max、`onResize` | ✅ |
+
+### 10.4 P1（下一批，需要先统一 token）
+
+- [x] `PropertyPanel`（schema 驱动 + `Section`/`NumberField`/`ColorField`，替代旧 `Inspector` 路径）——2026-11-30 完成首版，`ColorField` 暂用原生取色 + hex
+- [x] `ColorPicker` / `SwatchGrid`（14 个应用有色板需求；设计类 app 的 CMYK/专色模型留在 app）——2026-11-30 完成
+- `Toolbar` v2（分组、溢出、下拉画廊）与 `RibbonGroup`
+- `DockPanel`（Tabs + Panel 组合扩展），`TreeView` 行模板 + 行内动作
+- `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）
+- `CurveEditor`、`Split` 完成拖拽后的布局模板
+
+### 10.5 P2
+
+- `TrackTimeline`（多轨 + 区间 + 缩放，`Timeline` 成为单轨特例）
+- `NodeGraph`（`NodeEditor` v2：pan/zoom/grid + 节点渲染器 + 右键/搜索）
+- `ScopeView`（直方图/波形/矢量示波器）、`MediaGrid`/`ThumbnailStrip`
+- `CommandPalette`、`MenuBar`（条目每次打开现算）
+- `Viewport` overlay 插槽、`Ruler`
+
+### 10.6 验收标准
+
+- 每个新组件：单元测试覆盖核心交互；类型 0 错误；独立文档页（含 live demo）。
+- P0 实测：新增 10 个测试文件 / 85 个用例（全仓 286 passed），覆盖率 82.97% statements；130 个 Chrome e2e 全绿；`pnpm verify-pack` 4 个包通过。
+- 向后兼容：`pnpm test`、`pnpm test:e2e`、`pnpm build` 全绿；旧 `StatusBar`/`Split` 用法不受影响。
+- [x] 迁移试点（2026-11-29）：vscode 的 `.app-toast` 手写实现改为 `ToastHost`（保留 `.app-toast` 类做皮肤）；
+  anicraft 的 `openMenu/closeMenu/isMenuOpen` 与 `toast()` 改为委托 `PopupMenu` / `ToastHost`，调用点零改动，
+  仅用 `.ac-popup-menu` / `.ac-toast` 覆盖皮肤。两个应用 20 个 e2e 通过，并补了菜单位置/关闭移除、toast 右下角等断言。
+- 试点结论：行为层替换成本低；**皮肤桥接**是主要成本——无 token 的应用需要几十行类名覆盖，
+  因此 P1 应先做设计 token 接入，再推广 PropertyPanel 等大组件。

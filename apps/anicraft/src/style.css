@@ -1462,70 +1462,64 @@ button {
   color: #4a4952;
 }
 
-/* ------------------------------------------------------------------ 弹出菜单 */
+/* ------------------------------------------------------------------ 弹出菜单（组件皮肤） */
 
-.ac-menu {
-  position: fixed;
-  z-index: 100;
-  min-width: 198px;
+.lg-popup-menu-popover {
   padding: 4px;
   background: #232228;
-  border: 1px solid #3a3942;
+  border-color: #3a3942;
   border-radius: 3px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
 
-.ac-menu__item {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 23px;
-  padding: 0 8px 0 2px;
-  border: 0;
-  border-radius: 2px;
-  background: transparent;
-  color: #d2d1d8;
-  font-size: 11px;
-  text-align: left;
+.ac-popup-menu.lg-popup-menu {
+  min-width: 198px;
+  padding: 0;
 }
 
-.ac-menu__item:hover:not(:disabled) {
+.ac-popup-menu .lg-popup-menu__item {
+  height: 23px;
+  min-height: 23px;
+  padding: 0 8px 0 2px;
+  border-radius: 2px;
+  color: #d2d1d8;
+  font-size: 11px;
+}
+
+.ac-popup-menu .lg-popup-menu__item--active {
   background: var(--ac-accent);
   color: #fff;
 }
 
-.ac-menu__item:disabled {
+.ac-popup-menu .lg-popup-menu__item--disabled {
   color: var(--ac-dim);
-  cursor: default;
 }
 
-.ac-menu__item.is-danger {
+.ac-popup-menu .lg-popup-menu__item--danger {
   color: var(--ac-danger);
 }
 
-.ac-menu__mark {
-  display: grid;
-  place-items: center;
+.ac-popup-menu .lg-popup-menu__item--danger.lg-popup-menu__item--active {
+  background: var(--ac-accent);
+  color: #fff;
+}
+
+.ac-popup-menu .lg-popup-menu__check {
   width: 16px;
-  flex: 0 0 16px;
+  flex-basis: 16px;
 }
 
-.ac-menu__label {
-  flex: 1 1 auto;
-  white-space: nowrap;
-}
-
-.ac-menu__key {
+.ac-popup-menu .lg-popup-menu__shortcut {
   margin-left: 18px;
   color: var(--ac-muted);
   font-size: 10px;
 }
 
-.ac-menu__item:hover:not(:disabled) .ac-menu__key {
+.ac-popup-menu .lg-popup-menu__item--active .lg-popup-menu__shortcut {
   color: rgba(255, 255, 255, 0.75);
 }
 
-.ac-menu__sep {
+.ac-popup-menu .lg-popup-menu__separator {
   height: 1px;
   margin: 4px 6px;
   background: #35343d;
@@ -1720,14 +1714,13 @@ button {
   font-size: 10.5px;
 }
 
-/* ------------------------------------------------------------------ 消息条 */
+/* ------------------------------------------------------------------ 消息条（组件皮肤） */
+
+.ac-toast-host {
+  bottom: 40px;
+}
 
 .ac-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 44px;
-  z-index: 200;
-  transform: translate(-50%, 12px);
   max-width: min(560px, calc(100vw - 40px));
   padding: 8px 14px;
   border-radius: 4px;
@@ -1735,22 +1728,14 @@ button {
   border: 1px solid #45444e;
   color: #e8e7ec;
   font-size: 11.5px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
-.ac-toast.is-visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.ac-toast[data-kind="warn"] {
+.ac-toast.lg-toast--warning {
   border-color: #7a5a2e;
   color: #ffd79a;
 }
 
-.ac-toast[data-kind="good"] {
+.ac-toast.lg-toast--success {
   border-color: #2e6a4f;
   color: #a9f0cd;
 }

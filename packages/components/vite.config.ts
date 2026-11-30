@@ -30,7 +30,16 @@ const entry = {
   "node-editor": resolve(__dirname, "src/entries/node-editor.ts"),
   "text-editor": resolve(__dirname, "src/entries/text-editor.ts"),
   "image-editor": resolve(__dirname, "src/entries/image-editor.ts"),
-  viewport: resolve(__dirname, "src/entries/viewport.ts")
+  viewport: resolve(__dirname, "src/entries/viewport.ts"),
+  icons: resolve(__dirname, "src/entries/icons.ts"),
+  toast: resolve(__dirname, "src/entries/toast.ts"),
+  popover: resolve(__dirname, "src/entries/popover.ts"),
+  "popup-menu": resolve(__dirname, "src/entries/popup-menu.ts"),
+  modal: resolve(__dirname, "src/entries/modal.ts"),
+  "number-field": resolve(__dirname, "src/entries/number-field.ts"),
+  "slider-row": resolve(__dirname, "src/entries/slider-row.ts"),
+  "property-panel": resolve(__dirname, "src/entries/property-panel.ts"),
+  "color-picker": resolve(__dirname, "src/entries/color-picker.ts")
 };
 
 // ESM 构建：core / lodash-es / mitt 外置，保证 core 只有一份实例。

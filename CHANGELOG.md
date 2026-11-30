@@ -1,5 +1,51 @@
 # Changelog
 
+## Unreleased（P1：PropertyPanel）
+
+### Added
+
+- `PropertyPanel`：schema 驱动的属性面板。`sections[].fields[]` 支持 number（NumberField 拖拽）、slider（SliderRow）、color（色块 + hex）、select、toggle、text、textarea、vector、readonly、custom 十类字段；提供折叠分组、`visible(values)` 条件显示、过滤、双列布局、字段复位、change/commit 两段式、`setValues` / `updateField` / `setDisabled` / `setSectionCollapsed`。
+- 新增 `./property-panel` 子路径入口、文档页与 live demo；组件画廊 26 个入口。
+
+### Added（ColorPicker）
+
+- `ColorPicker`：取色浮层（hex 输入、最近使用、分组色板、系统取色器入口），基于 `Popover`，只输出 `#rrggbb`；`openColorPicker()` 便捷函数。
+- `SwatchGrid`：独立色板网格（选中态、列数、点击回调），可单独嵌入面板。
+- 新增 `./color-picker` 子路径入口与文档页；组件画廊 27 个入口。
+
+
+## Unreleased（通用 UI 原语 P0）
+
+基于 18 个示例应用的 UI 复用盘点（`ROADMAP.md` §10）新增一批轻量原语，行为进库、皮肤由 `--lg-*` token 覆写。
+
+### Added
+
+- `Toast` / `ToastHost`：语气（info/success/warning/danger）、自动消失、同 id 去重、最大可见数、关闭按钮、默认单例（`toast()`）。
+- `Popover`：锚定浮层基础件，碰撞翻转、视口夹取、外点/Esc 关闭、滚动/缩放跟随。
+- `PopupMenu`：声明式条目（图标/勾选/快捷键/禁用/危险/分组标题/分隔/子菜单），↑↓/Home/End/Enter/←→/Esc 键盘导航，嵌套菜单统一关闭。
+- `Modal`：轻量模态框（遮罩、栈式 Esc、焦点陷阱、页脚 actions），并提供 `confirm()` / `prompt()` Promise 形式。
+- `NumberField`：可拖拽数值输入（scrub 实时预览 + 松手提交、方向键步进、精度/单位/范围）。
+- `SliderRow`：标签 + 滑块 + 数值框 + 复位，滑块与数值框双向同步。
+- `Icons`：约 50 个 24×24 内置图标 + `registerIcons()` 覆盖机制，输出 SVG 字符串或元素。
+- `HistoryStore`（`@gausszhou/litegui-core`）：泛型快照式 undo/redo，支持 limit、合并当前条目（`replaceTop`）与跳转。
+- 新增 7 个按组件入口与 `package.json` 子路径：`/toast`、`/popover`、`/popup-menu`、`/modal`、`/number-field`、`/slider-row`、`/icons`。
+
+### Changed
+
+- `StatusBar` 新增 items API：`addItem` / `updateItem` / `removeItem` / `getItem` / `itemIds`，支持图标、排序、左右对齐与点击；`setLeft` / `setRight` 等旧用法不变。
+- `Split` 默认开启可拖拽分栏：相邻栏之间插入 `.lg-split__bar`（0 宽、4px 命中区），拖动/方向键（Shift ×5）/双击均分，新增 `resizable`、`barSize`、`minSectionSize`、`onResize`、`setSizes` / `getSizes`；`resizable: false` 恢复旧布局。
+- 文档站新增 7 个组件页与对应 live demo，组件画廊 25 个入口。
+
+### Changed（迁移试点）
+
+- `apps/vscode`：`.app-toast` 手写实现改为 `ToastHost`（保留 `.app-toast` 类名做皮肤，e2e 不变）。
+- `apps/anicraft`：`openMenu` / `closeMenu` / `isMenuOpen` 委托 `PopupMenu`，`toast()` 委托 `ToastHost`；调用点零改动，旧 `.ac-menu*` / `.ac-toast` 规则替换为组件类名覆盖，删除约 200 行重复实现。
+- `PopupMenu` 关闭后从 DOM 移除，避免反复打开残留隐藏节点。
+
+### Fixed
+
+- ESLint 忽略历史构建产物 `lib/`。
+
 ## Unreleased（AniCraft 示例）
 
 ### Added

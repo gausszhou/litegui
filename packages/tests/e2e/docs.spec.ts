@@ -20,7 +20,16 @@ const COMPONENT_PAGES = [
   "list",
   "complex-list",
   "table",
-  "console"
+  "console",
+  "popover",
+  "popup-menu",
+  "modal",
+  "toast",
+  "number-field",
+  "slider-row",
+  "icons",
+  "property-panel",
+  "color-picker"
 ];
 
 test("every component page renders a live demo", async ({ page }) => {

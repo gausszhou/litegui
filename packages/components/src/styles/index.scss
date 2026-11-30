@@ -3,6 +3,7 @@
 @use "../components/ContextMenu";
 @use "../components/Checkbox";
 @use "../components/Dialog";
+@use "../components/ColorPicker";
 @use "../components/ComplexList";
 @use "../components/Console";
 @use "../components/HeaderBar";
@@ -10,6 +11,14 @@
 @use "../components/Inspector";
 @use "../components/List";
 @use "../components/Menu";
+@use "../components/Modal";
+@use "../components/NumberField";
+@use "../components/Popover";
+@use "../components/PropertyPanel";
+@use "../components/PopupMenu";
+@use "../components/SliderRow";
+@use "../components/Toast";
+@use "../components/Icons";
 @use "../components/NodeEditor";
 @use "../components/Panel";
 @use "../components/SearchBox";

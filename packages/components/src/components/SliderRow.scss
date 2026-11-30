@@ -1,0 +1,61 @@
+/* SliderRow — label + range + numeric field + reset.
+ * BEM: .lg-slider-row [--disabled], __label, __range, __field, __reset
+ */
+
+.lg-slider-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 22px;
+	color: var(--lg-color-text, #ddd);
+	font-family: var(--lg-font);
+	font-size: var(--lg-font-size-sm, 12px);
+}
+
+.lg-slider-row--disabled {
+	opacity: 0.5;
+}
+
+.lg-slider-row__label {
+	flex: 0 1 42%;
+	min-width: 54px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--lg-color-text-muted, #a8a8a8);
+}
+
+.lg-slider-row__range {
+	flex: 1 1 auto;
+	min-width: 40px;
+	height: 16px;
+	margin: 0;
+	padding: 0;
+	accent-color: var(--lg-color-accent, #4772b3);
+	background: transparent;
+	cursor: pointer;
+}
+
+.lg-slider-row__field {
+	flex: 0 0 auto;
+}
+
+.lg-slider-row__reset {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--lg-radius-sm, 3px);
+	background: transparent;
+	color: var(--lg-color-text-muted, #8f8f8f);
+	cursor: pointer;
+}
+
+.lg-slider-row__reset:hover {
+	background: var(--lg-color-surface-raised, #333);
+	color: var(--lg-color-text, #ddd);
+}

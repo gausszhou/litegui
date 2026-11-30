@@ -8,8 +8,9 @@ const groups = [
       { name: "Area", slug: "area", desc: "可分割、可拖拽的布局容器" },
       { name: "Box", slug: "box", desc: "极简 div 容器" },
       { name: "Panel", slug: "panel", desc: "带标题与关闭按钮的面板" },
-      { name: "Split", slug: "split", desc: "固定比例分栏" },
       { name: "Tabs", slug: "tabs", desc: "标签页" },
+      { name: "Split", slug: "split", desc: "可拖拽分栏" },
+      { name: "PropertyPanel", slug: "property-panel", desc: "schema 驱动属性面板" },
     ],
   },
   {
@@ -18,7 +19,14 @@ const groups = [
       { name: "Dialog", slug: "dialog", desc: "浮动 / 模态对话框" },
       { name: "Menu", slug: "menu", desc: "菜单栏与多级子菜单" },
       { name: "ContextMenu", slug: "context-menu", desc: "右键菜单" },
+      { name: "Popover", slug: "popover", desc: "锚定浮层" },
+      { name: "PopupMenu", slug: "popup-menu", desc: "声明式弹出菜单" },
+      { name: "Modal", slug: "modal", desc: "轻量模态框" },
     ],
+  },
+  {
+    title: "反馈",
+    items: [{ name: "Toast", slug: "toast", desc: "轻量消息条" }],
   },
   {
     title: "表单",
@@ -27,8 +35,11 @@ const groups = [
       { name: "Checkbox", slug: "checkbox", desc: "复选框" },
       { name: "Slider", slug: "slider", desc: "滑块" },
       { name: "SearchBox", slug: "searchbox", desc: "搜索输入框" },
-      { name: "Dragger", slug: "dragger", desc: "可拖拽数值输入" },
+      { name: "Dragger", slug: "dragger", desc: "旧版拖拽数值输入" },
       { name: "LineEditor", slug: "line-editor", desc: "曲线 / 关键点编辑器" },
+      { name: "NumberField", slug: "number-field", desc: "拖拽 + 键盘步进数值框" },
+      { name: "SliderRow", slug: "slider-row", desc: "标签 + 滑块 + 数值行" },
+      { name: "ColorPicker", slug: "color-picker", desc: "取色浮层与色板网格" },
     ],
   },
   {
@@ -39,6 +50,10 @@ const groups = [
       { name: "Table", slug: "table", desc: "数据表格" },
       { name: "Console", slug: "console", desc: "控制台输出" },
     ],
+  },
+  {
+    title: "基础",
+    items: [{ name: "Icons", slug: "icons", desc: "共享 SVG 图标注册表" }],
   },
 ];
 </script>
