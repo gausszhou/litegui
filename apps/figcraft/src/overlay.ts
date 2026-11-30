@@ -3,6 +3,7 @@
  * 全部挂到 body，避免被画布/面板的 overflow 裁切。
  */
 
+import { PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 
 export interface MenuItem {
@@ -22,108 +23,42 @@ export interface MenuOptions {
   width?: number;
 }
 
-let activeMenu: HTMLElement | null = null;
-let activeMenuCleanup: (() => void) | null = null;
+let activeMenu: PopupMenu | null = null;
 
 export function closeMenus(): void {
-  if (activeMenuCleanup) activeMenuCleanup();
-  activeMenu?.remove();
+  activeMenu?.close();
   activeMenu = null;
-  activeMenuCleanup = null;
 }
 
+export function isMenuOpen(): boolean {
+  return Boolean(activeMenu?.isOpen);
+}
+
+/** 弹出菜单：委托组件的 PopupMenu（保留 app 侧 MenuItem / MenuOptions 签名） */
 export function openMenu(anchor: HTMLElement | { x: number; y: number }, items: MenuItem[], options: MenuOptions = {}): void {
   closeMenus();
-  const menu = document.createElement("div");
-  menu.className = "fc-menu";
-  menu.setAttribute("role", "menu");
-
-  for (const item of items) {
-    if (item.separator) {
-      const separator = document.createElement("div");
-      separator.className = "fc-menu__separator";
-      menu.appendChild(separator);
-      continue;
-    }
-    if (item.header) {
-      const header = document.createElement("div");
-      header.className = "fc-menu__header";
-      header.textContent = item.header;
-      menu.appendChild(header);
-      continue;
-    }
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `fc-menu__item${item.checked ? " is-checked" : ""}${item.danger ? " is-danger" : ""}`;
-    button.disabled = !!item.disabled;
-    button.setAttribute("role", "menuitem");
-
-    const check = document.createElement("span");
-    check.className = "fc-menu__check";
-    if (item.checked) check.innerHTML = icon("check", 12);
-    button.appendChild(check);
-
-    if (item.icon) {
-      const glyph = document.createElement("span");
-      glyph.className = "fc-menu__icon";
-      glyph.innerHTML = icon(item.icon, 14);
-      button.appendChild(glyph);
-    }
-
-    const label = document.createElement("span");
-    label.className = "fc-menu__label";
-    label.textContent = item.label ?? "";
-    button.appendChild(label);
-
-    if (item.shortcut) {
-      const shortcut = document.createElement("span");
-      shortcut.className = "fc-menu__shortcut";
-      shortcut.textContent = item.shortcut;
-      button.appendChild(shortcut);
-    }
-
-    button.addEventListener("click", event => {
-      event.stopPropagation();
-      if (item.disabled) return;
-      closeMenus();
-      item.action?.();
-    });
-    menu.appendChild(button);
-  }
-
-  const rect = anchor instanceof HTMLElement ? anchor.getBoundingClientRect() : null;
-  const x = rect ? (options.align === "right" ? rect.right : rect.left) : (anchor as { x: number; y: number }).x;
-  const y = rect ? rect.bottom + 6 : (anchor as { x: number; y: number }).y;
-  menu.style.left = `${x}px`;
-  menu.style.top = `${y}px`;
-  if (options.width) menu.style.width = `${options.width}px`;
-
-  document.body.appendChild(menu);
-  const menuRect = menu.getBoundingClientRect();
-  if (menuRect.right > window.innerWidth - 8) {
-    menu.style.left = `${Math.max(8, (rect ? rect.right : x) - menuRect.width)}px`;
-  }
-  if (menuRect.bottom > window.innerHeight - 8) {
-    menu.style.top = `${Math.max(8, (rect ? rect.top : y) - menuRect.height - 6)}px`;
-  }
-
+  const mapped: PopupMenuItem[] = items.map(item => ({
+    label: item.label,
+    shortcut: item.shortcut,
+    icon: item.icon,
+    checked: item.checked,
+    disabled: item.disabled,
+    danger: item.danger,
+    separator: item.separator,
+    header: item.header,
+    action: item.action
+  }));
+  const menu = new PopupMenu(mapped, {
+    className: "fc-popup-menu",
+    width: options.width,
+    minWidth: 210,
+    placement: options.align === "right" ? "bottom-end" : "bottom-start"
+  });
+  menu.on("close", () => {
+    if (activeMenu === menu) activeMenu = null;
+  });
+  menu.open(anchor);
   activeMenu = menu;
-  const onPointerDown = (event: PointerEvent) => {
-    if (!menu.contains(event.target as Node)) closeMenus();
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeMenus();
-    }
-  };
-  window.addEventListener("pointerdown", onPointerDown, true);
-  window.addEventListener("keydown", onKeyDown, true);
-  activeMenuCleanup = () => {
-    window.removeEventListener("pointerdown", onPointerDown, true);
-    window.removeEventListener("keydown", onKeyDown, true);
-  };
-  requestAnimationFrame(() => menu.classList.add("is-open"));
 }
 
 /* ------------------------------------------------------------------ */
@@ -293,24 +228,23 @@ export function promptText(options: {
 /* Toast                                                               */
 /* ------------------------------------------------------------------ */
 
-let toastStack: HTMLElement | null = null;
+const fcToasts = new ToastHost({ placement: "bottom", duration: 2600, className: "fc-toasts" });
 
 export function showToast(message: string, tone: "info" | "success" | "error" = "info"): void {
-  if (!toastStack) {
-    toastStack = document.createElement("div");
-    toastStack.className = "fc-toasts";
-    document.body.appendChild(toastStack);
-  }
-  const toast = document.createElement("div");
-  toast.className = `fc-toast is-${tone}`;
-  const glyph = tone === "success" ? "checkCircle" : tone === "error" ? "alert" : "info";
-  toast.innerHTML = `${icon(glyph, 14)}<span>${message}</span>`;
-  toastStack.appendChild(toast);
-  requestAnimationFrame(() => toast.classList.add("is-visible"));
-  window.setTimeout(() => {
-    toast.classList.remove("is-visible");
-    window.setTimeout(() => toast.remove(), 220);
-  }, 2600);
+  const glyphName = tone === "success" ? "checkCircle" : tone === "error" ? "alert" : "info";
+  const row = document.createElement("span");
+  row.className = "fc-toast-body";
+  const glyph = document.createElement("span");
+  glyph.className = "fc-icon";
+  glyph.innerHTML = icon(glyphName, 14);
+  const text = document.createElement("span");
+  text.textContent = message;
+  row.append(glyph, text);
+  fcToasts.show(row, {
+    tone: tone === "success" ? "success" : tone === "error" ? "danger" : "info",
+    duration: 2600,
+    className: "fc-toast"
+  });
 }
 
 /* ------------------------------------------------------------------ */

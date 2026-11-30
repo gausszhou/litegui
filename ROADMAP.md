@@ -89,6 +89,11 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - `PopupMenu` 的 `className` 现在同时作用于浮层与菜单根，便于一次性接管外框 + 条目皮肤
   - 顺带删除 texturecraft 里永远匹配不到的浅色菜单覆盖
   - 19 个应用 e2e 全部通过；materialcraft / texturecraft 的菜单选择器同步更新
+- [x] **Phase 11（2026-12-01）**：应用迁移第三批（pdfcraft / figcraft / deckcraft）
+  - 三个应用的弹出菜单与 toast 全部切到 `PopupMenu` / `ToastHost`
+  - `PopupMenuItem` 新增 `hint`（标签后的次要说明），承接 pdfcraft 与 deckcraft 的 hint/sublabel
+  - deckcraft 的 `closeSurface()` / `isSurfaceOpen()` 现在同时管理菜单与弹出面板
+  - 累计 8 个应用在用新组件（vscode / anicraft / lightcraft / materialcraft / texturecraft / pdfcraft / figcraft / deckcraft）
 
 ---
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased（应用迁移第三批）
+
+### Added
+
+- `PopupMenuItem.hint`：标签后的次要说明文本（`.lg-popup-menu__hint`），供 pdfcraft 的 `hint` 与 deckcraft 的 `sublabel` 承接。
+
+### Changed
+
+- `apps/pdfcraft` / `apps/figcraft` / `apps/deckcraft`：弹出菜单改为 `PopupMenu`，`toast()` 改为 `ToastHost`；保留各应用原签名（`PopupItem` / `MenuItem` / `MenuItemSpec`），调用点零改动。
+- deckcraft：`closeSurface()` / `isSurfaceOpen()` 现在同时覆盖菜单与弹出面板，Esc 与外部点击行为保持一致。
+
 ## Unreleased（应用迁移第二批）
 
 ### Changed

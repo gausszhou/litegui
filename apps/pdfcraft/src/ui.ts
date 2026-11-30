@@ -1,3 +1,4 @@
+import { PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon, type IconName } from "./icons";
 
 /* ------------------------------------------------------------------ helpers */
@@ -73,79 +74,64 @@ export interface PopupItem {
   action?: () => void;
 }
 
-let popup: HTMLElement | null = null;
+let activePopup: PopupMenu | null = null;
 let popupAnchor: HTMLElement | null = null;
-let popupDismiss: ((event: MouseEvent) => void) | null = null;
 
 export function closePopups(): void {
-  if (popupDismiss) {
-    document.removeEventListener("mousedown", popupDismiss, true);
-    popupDismiss = null;
-  }
-  popup?.remove();
-  popup = null;
+  activePopup?.close();
+  activePopup = null;
   popupAnchor?.classList.remove("is-open");
   popupAnchor = null;
-  document.querySelectorAll(".pf-popup-open").forEach(node => node.classList.remove("pf-popup-open"));
+}
+
+export function isPopupOpen(): boolean {
+  return Boolean(activePopup?.isOpen);
+}
+
+function toPopupItems(items: PopupItem[]): PopupMenuItem[] {
+  return items.map(item => ({
+    label: item.label,
+    shortcut: item.shortcut,
+    hint: item.hint,
+    checked: item.checked,
+    disabled: item.disabled,
+    separator: item.separator,
+    icon: item.icon,
+    action: item.action
+  }));
 }
 
 export function openPopup(x: number, y: number, items: PopupItem[], anchor?: HTMLElement): void {
   closePopups();
-  const menu = document.createElement("div");
-  menu.className = "pf-popup";
-  menu.setAttribute("role", "menu");
-
-  for (const item of items) {
-    if (item.separator) {
-      const rule = document.createElement("div");
-      rule.className = "pf-popup-sep";
-      menu.appendChild(rule);
-      continue;
-    }
-    const row = document.createElement("button");
-    row.type = "button";
-    row.className = "pf-popup-item";
-    if (item.disabled) row.disabled = true;
-    if (item.checked) row.classList.add("is-checked");
-    row.setAttribute("role", "menuitem");
-    row.innerHTML = `
-      <span class="pf-popup-check">${item.checked ? icon("check", 12) : ""}</span>
-      ${item.icon ? `<span class="pf-popup-icon">${icon(item.icon, 15)}</span>` : ""}
-      <span class="pf-popup-label">${escapeHTML(item.label ?? "")}</span>
-      ${item.hint ? `<span class="pf-popup-hint">${escapeHTML(item.hint)}</span>` : ""}
-      ${item.shortcut ? `<span class="pf-popup-shortcut">${escapeHTML(item.shortcut)}</span>` : ""}
-    `;
-    row.addEventListener("click", event => {
-      event.stopPropagation();
-      if (item.disabled) return;
-      closePopups();
-      item.action?.();
-    });
-    menu.appendChild(row);
-  }
-
-  document.body.appendChild(menu);
-  const rect = menu.getBoundingClientRect();
-  const left = clamp(x, 8, Math.max(8, window.innerWidth - rect.width - 8));
-  const top = clamp(y, 8, Math.max(8, window.innerHeight - rect.height - 8));
-  menu.style.left = `${left}px`;
-  menu.style.top = `${top}px`;
-  popup = menu;
+  const menu = new PopupMenu(toPopupItems(items), { className: "pf-popup-menu", placement: "bottom-start" });
+  menu.on("close", () => {
+    if (activePopup === menu) activePopup = null;
+    popupAnchor?.classList.remove("is-open");
+    popupAnchor = null;
+  });
+  menu.open({ x, y });
+  activePopup = menu;
   popupAnchor = anchor ?? null;
   popupAnchor?.classList.add("is-open");
-
-  popupDismiss = (event: MouseEvent) => {
-    const target = event.target as Node;
-    if (popup?.contains(target)) return;
-    if (popupAnchor?.contains(target)) return;
-    closePopups();
-  };
-  document.addEventListener("mousedown", popupDismiss, true);
 }
 
 export function openPopupAt(anchor: HTMLElement, items: PopupItem[], align: "left" | "right" = "left"): void {
   const rect = anchor.getBoundingClientRect();
-  openPopup(align === "left" ? rect.left : rect.right, rect.bottom + 4, items, anchor);
+  closePopups();
+  const menu = new PopupMenu(toPopupItems(items), {
+    className: "pf-popup-menu",
+    placement: align === "left" ? "bottom-start" : "bottom-end"
+  });
+  menu.on("close", () => {
+    if (activePopup === menu) activePopup = null;
+    popupAnchor?.classList.remove("is-open");
+    popupAnchor = null;
+  });
+  menu.open(anchor);
+  activePopup = menu;
+  popupAnchor = anchor;
+  popupAnchor.classList.add("is-open");
+  void rect;
 }
 
 /* ------------------------------------------------------------------ dialogs */
@@ -209,20 +195,15 @@ export function openDialog(options: DialogOptions): { root: HTMLElement; close: 
 
 /* ------------------------------------------------------------------ toasts */
 
-let toastLayer: HTMLElement | null = null;
+const pfToasts = new ToastHost({ placement: "bottom", duration: 2600, className: "pf-toasts" });
 
 export function toast(message: string, tone: "info" | "success" | "warning" = "info"): void {
-  if (!toastLayer) {
-    toastLayer = document.createElement("div");
-    toastLayer.className = "pf-toasts";
-    document.body.appendChild(toastLayer);
-  }
-  const node = document.createElement("div");
-  node.className = `pf-toast pf-toast-${tone}`;
-  node.innerHTML = `<span class="pf-toast-dot"></span><span>${escapeHTML(message)}</span>`;
-  toastLayer.appendChild(node);
-  window.setTimeout(() => {
-    node.classList.add("is-leaving");
-    window.setTimeout(() => node.remove(), 220);
-  }, 2600);
+  const body = document.createElement("span");
+  body.className = "pf-toast-body";
+  const dot = document.createElement("span");
+  dot.className = "pf-toast-dot";
+  const text = document.createElement("span");
+  text.textContent = message;
+  body.append(dot, text);
+  pfToasts.show(body, { tone, duration: 2600, className: "pf-toast" });
 }

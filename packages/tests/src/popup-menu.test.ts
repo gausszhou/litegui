@@ -133,6 +133,14 @@ describe("PopupMenu", () => {
     expect(menu.isOpen).toBe(false);
   });
 
+  it("renders an optional hint next to the label", () => {
+    const menu = new PopupMenu([{ label: "导出", hint: "PDF" }]);
+    menu.open(anchor());
+    const hint = menu.root.querySelector(".lg-popup-menu__hint")!;
+    expect(hint.textContent).toBe("PDF");
+    menu.close();
+  });
+
   it("applies the app className to both popover and menu root", () => {
     const menu = new PopupMenu([{ label: "a" }], { className: "app-menu" });
     menu.open(anchor());

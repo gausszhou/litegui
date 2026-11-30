@@ -2017,7 +2017,6 @@ svg {
   }
 }
 
-.dc-menu,
 .dc-popover {
   padding: 5px;
   border: 1px solid var(--dc-border-strong);
@@ -2030,72 +2029,65 @@ svg {
   overflow-y: auto;
 }
 
-.dc-menu {
-  min-width: 190px;
-}
+/* 弹出菜单（组件皮肤） */
 
-.dc-menu__item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: 100%;
-  min-height: 25px;
-  padding: 0 8px;
-  border: none;
-  border-radius: 3px;
-  background: transparent;
+.dc-popup-menu.lg-popup-menu-popover {
+  min-width: 190px;
+  padding: 5px;
+  border: 1px solid var(--dc-border-strong);
+  border-radius: 6px;
+  background: var(--dc-surface);
+  box-shadow: var(--dc-shadow);
   color: var(--dc-text);
   font-size: 11px;
-  text-align: left;
 }
 
-.dc-menu__item:hover {
+.dc-popup-menu.lg-popup-menu {
+  padding: 0;
+}
+
+.dc-popup-menu .lg-popup-menu__item {
+  min-height: 25px;
+  padding: 0 8px;
+  border-radius: 3px;
+  color: var(--dc-text);
+  font-size: 11px;
+}
+
+.dc-popup-menu .lg-popup-menu__item--active {
   background: var(--dc-hover-strong);
 }
 
-.dc-menu__item:disabled {
+.dc-popup-menu .lg-popup-menu__item--disabled {
   opacity: 0.4;
-  cursor: default;
 }
 
-.dc-menu__item.is-danger {
+.dc-popup-menu .lg-popup-menu__item--danger {
   color: #d33b2c;
 }
 
-.dc-menu__icon {
-  display: grid;
-  place-items: center;
+.dc-popup-menu .lg-popup-menu__icon {
   width: 15px;
+  flex-basis: 15px;
   color: var(--dc-text-2);
-  flex: 0 0 auto;
 }
 
-.dc-menu__label {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dc-menu__sublabel {
+.dc-popup-menu .lg-popup-menu__hint {
+  margin-left: 8px;
   color: var(--dc-text-3);
   font-size: 9px;
 }
 
-.dc-menu__key {
+.dc-popup-menu .lg-popup-menu__shortcut {
+  margin-left: 10px;
   color: var(--dc-text-3);
   font-size: 9.5px;
-  margin-left: 10px;
 }
 
-.dc-menu__separator {
+.dc-popup-menu .lg-popup-menu__separator {
   height: 1px;
   margin: 4px 6px;
   background: var(--dc-border);
-}
-
-.dc-menu__block {
-  padding: 2px;
 }
 
 .dc-popover__title {
@@ -2804,36 +2796,24 @@ svg {
 /* ------------------------------------------------------------------ 提示条 */
 
 .dc-toast-host {
-  position: fixed;
-  left: 50%;
-  bottom: 44px;
-  z-index: 120;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
+  bottom: 40px;
 }
 
 .dc-toast {
-  display: flex;
-  align-items: center;
   gap: 8px;
   padding: 8px 14px;
   border-radius: 6px;
   background: rgba(22, 24, 29, 0.94);
+  border: 0;
   color: #f2f2f4;
   font-size: 11.5px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
-.dc-toast.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+.dc-toast-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .dc-toast__dot {
@@ -2843,11 +2823,11 @@ svg {
   background: #6ea8fe;
 }
 
-.dc-toast--good .dc-toast__dot {
+.dc-toast.lg-toast--success .dc-toast__dot {
   background: #54c08a;
 }
 
-.dc-toast--warn .dc-toast__dot {
+.dc-toast.lg-toast--warning .dc-toast__dot {
   background: #f2b03d;
 }
 

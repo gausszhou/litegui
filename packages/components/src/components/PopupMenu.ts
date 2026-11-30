@@ -9,6 +9,8 @@ export interface PopupMenuItem {
   icon?: string;
   /** 右侧快捷键提示，例如 `Ctrl+C` */
   shortcut?: string;
+  /** 标签后的次要说明（短文本，单行省略） */
+  hint?: string;
   checked?: boolean;
   disabled?: boolean;
   danger?: boolean;
@@ -238,6 +240,13 @@ export class PopupMenu extends EventMitter {
       label.className = "lg-popup-menu__label";
       label.textContent = item.label ?? "";
       row.appendChild(label);
+
+      if (item.hint) {
+        const hint = document.createElement("span");
+        hint.className = "lg-popup-menu__hint";
+        hint.textContent = item.hint;
+        row.appendChild(hint);
+      }
 
       if (item.shortcut) {
         const shortcut = document.createElement("span");
