@@ -2,6 +2,7 @@
  * LightCraft 轻量交互层：弹出菜单、模态框、消息条、评分/旗标控件。
  * 与 vectorcraft 的做法保持一致：不依赖框架，直接操作 DOM，弹层统一挂在 body 上。
  */
+import { PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 
 /* ------------------------------------------------------------------ DOM 小工具 */
@@ -49,91 +50,38 @@ export interface MenuItemSpec {
   action?: () => void;
 }
 
-let openPopup: HTMLElement | null = null;
-let popupCleanup: (() => void) | null = null;
+let activeMenu: PopupMenu | null = null;
 
 export function closeMenu(): void {
-  popupCleanup?.();
-  openPopup?.remove();
-  openPopup = null;
-  popupCleanup = null;
+  activeMenu?.close();
+  activeMenu = null;
 }
 
 export function isMenuOpen(): boolean {
-  return openPopup !== null;
+  return Boolean(activeMenu?.isOpen);
 }
 
-function positionFloating(node: HTMLElement, x: number, y: number): void {
-  node.style.left = `${x}px`;
-  node.style.top = `${y}px`;
-  const rect = node.getBoundingClientRect();
-  const maxX = window.innerWidth - rect.width - 8;
-  const maxY = window.innerHeight - rect.height - 8;
-  if (rect.left > maxX) node.style.left = `${Math.max(8, maxX)}px`;
-  if (rect.top > maxY) node.style.top = `${Math.max(8, maxY - 4)}px`;
-}
-
+/**
+ * 弹出菜单：委托组件的 PopupMenu（条目模型、定位、键盘导航、嵌套关闭统一处理）。
+ * 保留 app 侧 `MenuItemSpec` 签名，调用点无需改动。
+ */
 export function openMenu(items: MenuItemSpec[], anchor: { x: number; y: number } | HTMLElement): void {
   closeMenu();
-  const menu = el("div", "lc-menu");
-  menu.setAttribute("role", "menu");
-
-  for (const item of items) {
-    if (item.separator) {
-      menu.appendChild(el("div", "lc-menu__sep"));
-      continue;
-    }
-    const row = el("button", "lc-menu__item");
-    row.type = "button";
-    row.setAttribute("role", "menuitem");
-    if (item.disabled) row.disabled = true;
-    if (item.danger) row.classList.add("is-danger");
-    if (item.checked) row.classList.add("is-checked");
-
-    const mark = el("span", "lc-menu__mark");
-    mark.innerHTML = item.checked ? icon("check", 13) : "";
-    const label = el("span", "lc-menu__label", item.label ?? "");
-    row.append(mark, label);
-    if (item.key) {
-      const key = el("span", "lc-menu__key", item.key);
-      row.appendChild(key);
-    }
-    row.addEventListener("click", () => {
-      if (item.disabled) return;
-      closeMenu();
-      item.action?.();
-    });
-    menu.appendChild(row);
-  }
-
-  document.body.appendChild(menu);
-  openPopup = menu;
-
-  if (anchor instanceof HTMLElement) {
-    const rect = anchor.getBoundingClientRect();
-    positionFloating(menu, rect.left, rect.bottom + 4);
-  } else {
-    positionFloating(menu, anchor.x, anchor.y);
-  }
-
-  const onPointerDown = (event: PointerEvent) => {
-    if (!menu.contains(event.target as Node)) closeMenu();
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      closeMenu();
-    }
-  };
-  const timer = window.setTimeout(() => {
-    document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("keydown", onKeyDown, true);
-  }, 0);
-  popupCleanup = () => {
-    window.clearTimeout(timer);
-    document.removeEventListener("pointerdown", onPointerDown, true);
-    document.removeEventListener("keydown", onKeyDown, true);
-  };
+  const mapped: PopupMenuItem[] = items.map(item => ({
+    label: item.label,
+    shortcut: item.key,
+    checked: item.checked,
+    disabled: item.disabled,
+    separator: item.separator,
+    danger: item.danger,
+    action: item.action
+  }));
+  const menu = new PopupMenu(mapped, { className: "lc-popup-menu" });
+  menu.on("close", () => {
+    if (activeMenu === menu) activeMenu = null;
+  });
+  menu.open(anchor);
+  activeMenu = menu;
 }
 
 /* ------------------------------------------------------------------ 模态框 */
@@ -224,21 +172,11 @@ export function openModal(options: ModalOptions): HTMLElement {
 
 /* ------------------------------------------------------------------ 消息条 */
 
-let toastNode: HTMLElement | null = null;
-let toastTimer = 0;
+const lcToasts = new ToastHost({ placement: "bottom", duration: 2400, className: "lc-toast-host" });
 
 export function toast(message: string, kind: "info" | "good" | "warn" = "info"): void {
-  if (!toastNode) {
-    toastNode = el("div", "lc-toast");
-    toastNode.setAttribute("role", "status");
-    toastNode.setAttribute("aria-live", "polite");
-    document.body.appendChild(toastNode);
-  }
-  toastNode.textContent = message;
-  toastNode.dataset["kind"] = kind;
-  toastNode.classList.add("is-visible");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toastNode?.classList.remove("is-visible"), 2400);
+  const tone = kind === "good" ? "success" : kind === "warn" ? "warning" : "info";
+  lcToasts.show(message, { id: "lc-toast", tone, className: "lc-toast" });
 }
 
 /* ------------------------------------------------------------------ 评分 / 旗标 */

@@ -1592,9 +1592,7 @@ body.mc-resizing-y * {
 /* Menus (ui.ts)                                                      */
 /* ------------------------------------------------------------------ */
 
-.mc-menu {
-  position: fixed;
-  z-index: 400;
+.mc-popup-menu.lg-popup-menu-popover {
   min-width: 190px;
   max-width: 320px;
   padding: 4px;
@@ -1604,69 +1602,58 @@ body.mc-resizing-y * {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
-.mc-menu__item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  height: 24px;
-  padding: 0 7px;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: var(--mc-text);
-  font-size: 11.5px;
-  text-align: left;
+.mc-popup-menu.lg-popup-menu {
+  padding: 0;
 }
 
-.mc-menu__item:hover:not(:disabled) {
+.mc-popup-menu .lg-popup-menu__item {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 7px;
+  border-radius: 3px;
+  color: var(--mc-text);
+  font-size: 11.5px;
+}
+
+.mc-popup-menu .lg-popup-menu__item--active {
   background: var(--mc-accent);
   color: #fff;
 }
 
-.mc-menu__item:disabled {
+.mc-popup-menu .lg-popup-menu__item--disabled {
   opacity: 0.4;
-  cursor: default;
 }
 
-.mc-menu__item.is-danger {
+.mc-popup-menu .lg-popup-menu__item--danger {
   color: #ee9a8c;
 }
 
-.mc-menu__item.is-danger:hover:not(:disabled) {
+.mc-popup-menu .lg-popup-menu__item--danger.lg-popup-menu__item--active {
   background: #a34436;
   color: #fff;
 }
 
-.mc-menu__mark {
-  display: inline-grid;
-  place-items: center;
+.mc-popup-menu .lg-popup-menu__check {
   width: 13px;
+  flex-basis: 13px;
   color: var(--mc-accent-hover);
 }
 
-.mc-menu__item:hover .mc-menu__mark {
+.mc-popup-menu .lg-popup-menu__item--active .lg-popup-menu__check {
   color: #fff;
 }
 
-.mc-menu__label {
-  flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mc-menu__key {
+.mc-popup-menu .lg-popup-menu__shortcut {
+  margin-left: 12px;
   color: var(--mc-text-dim);
   font-size: 10px;
-  white-space: nowrap;
 }
 
-.mc-menu__item:hover .mc-menu__key {
+.mc-popup-menu .lg-popup-menu__item--active .lg-popup-menu__shortcut {
   color: rgba(255, 255, 255, 0.75);
 }
 
-.mc-menu__sep {
+.mc-popup-menu .lg-popup-menu__separator {
   height: 1px;
   margin: 4px 6px;
   background: #3a3b3f;
@@ -2118,17 +2105,10 @@ body.mc-resizing-y * {
 /* ------------------------------------------------------------------ */
 
 .mc-toast-host {
-  position: fixed;
-  left: 50%;
-  bottom: 34px;
-  z-index: 600;
-  transform: translateX(-50%);
-  pointer-events: none;
+  bottom: 30px;
 }
 
 .mc-toast {
-  display: flex;
-  align-items: center;
   gap: 7px;
   padding: 7px 12px;
   border: 1px solid #1e1f21;
@@ -2137,27 +2117,6 @@ body.mc-resizing-y * {
   color: var(--mc-text-strong);
   font-size: 11px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-  animation: mc-toast-in 140ms ease;
-}
-
-.mc-toast.is-leaving {
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 160ms ease, transform 160ms ease;
-}
-
-.mc-toast__mark {
-  display: inline-grid;
-  place-items: center;
-  color: var(--mc-accent-hover);
-}
-
-.mc-toast--success .mc-toast__mark {
-  color: #7fc679;
-}
-
-.mc-toast--error .mc-toast__mark {
-  color: #e0705e;
 }
 
 @keyframes mc-toast-in {

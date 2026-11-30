@@ -133,6 +133,15 @@ describe("PopupMenu", () => {
     expect(menu.isOpen).toBe(false);
   });
 
+  it("applies the app className to both popover and menu root", () => {
+    const menu = new PopupMenu([{ label: "a" }], { className: "app-menu" });
+    menu.open(anchor());
+    expect(menu.root.classList.contains("app-menu")).toBe(true);
+    expect(menu.popover.root.classList.contains("app-menu")).toBe(true);
+    expect(menu.popover.root.classList.contains("lg-popup-menu-popover")).toBe(true);
+    menu.close();
+  });
+
   it("replaces items and exposes openPopupMenu", () => {
     const menu = new PopupMenu([{ label: "one" }]);
     menu.open(anchor());

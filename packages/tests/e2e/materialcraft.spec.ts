@@ -64,7 +64,7 @@ test("new graph dialog creates a material from a template", async ({ page }) => 
   const before = await graphs.count();
 
   await page.locator(".mc-menubar__item", { hasText: "File" }).click();
-  await page.locator(".mc-menu__item", { hasText: "New graph" }).click();
+  await page.locator(".lg-popup-menu__item", { hasText: "New graph" }).click();
   await expect(page.locator(".mc-modal")).toBeVisible();
   await expect(page.locator(".mc-template")).toHaveCount(12);
   await page.locator('.mc-template[data-template="lava"]').click();

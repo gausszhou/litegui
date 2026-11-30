@@ -122,7 +122,8 @@ export class PopupMenu extends EventMitter {
 
     this.popover = new Popover({
       id: options.id,
-      className: "lg-popup-menu-popover",
+      // 应用传入的 className 同时作用于浮层与菜单根，便于一次性接管外框与条目皮肤
+      className: ["lg-popup-menu-popover", options.className || ""].filter(Boolean).join(" "),
       content: this.root,
       width: options.width,
       minWidth: options.minWidth,

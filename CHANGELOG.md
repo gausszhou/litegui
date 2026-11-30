@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased（应用迁移第二批）
+
+### Changed
+
+- `apps/lightcraft` / `apps/materialcraft` / `apps/texturecraft`：弹出菜单改为 `PopupMenu`，`toast()` 改为 `ToastHost`。保留各应用原有的 `MenuItemSpec` / `MenuEntry` / `toast()` 签名，调用点零改动；皮肤改为对 `.lg-popup-menu*` / `.lg-toast*` 的类名覆盖。
+- `PopupMenu` 的 `className` 现在同时作用于浮层与菜单根，应用可一次接管外框与条目样式。
+- 移除 texturecraft 中永远匹配不到的 `[data-theme="light"] .tc-menu-pop` 覆盖（菜单挂载在 `body`，祖先选择器不成立）。
+
+
 ## Unreleased（P1：Outliner）
 
 ### Added

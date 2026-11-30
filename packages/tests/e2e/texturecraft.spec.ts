@@ -148,7 +148,7 @@ test("bake, render and export modes open their panels", async ({ page }) => {
 test("theme and panel toggles update the workbench", async ({ page }) => {
   await openApp(page);
   await page.locator('[data-menu="window"]').click();
-  await page.getByRole("menuitem", { name: "Light theme" }).click();
+  await page.locator(".lg-popup-menu__item", { hasText: "Light theme" }).click();
   await expect(page.locator(".tc-app")).toHaveAttribute("data-theme", "light");
 
   await page.locator('[data-panel-toggle="assets"]').first().click();

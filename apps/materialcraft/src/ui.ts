@@ -2,6 +2,7 @@
  * MaterialCraft 轻量交互层：DOM 小工具、弹出菜单、模态框、消息条。
  * 与 vectorcraft / lightcraft 的写法保持一致：不依赖框架，弹层统一挂在 body 上。
  */
+import { PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 
 /* ------------------------------------------------------------------ DOM 小工具 */
@@ -67,85 +68,37 @@ export interface MenuItemSpec {
   action?: () => void;
 }
 
-let openPopup: HTMLElement | null = null;
-let popupCleanup: (() => void) | null = null;
+let activeMenu: PopupMenu | null = null;
 
 export function closeMenu(): void {
-  popupCleanup?.();
-  openPopup?.remove();
-  openPopup = null;
-  popupCleanup = null;
+  activeMenu?.close();
+  activeMenu = null;
 }
 
 export function isMenuOpen(): boolean {
-  return openPopup !== null;
+  return Boolean(activeMenu?.isOpen);
 }
 
-function positionFloating(node: HTMLElement, x: number, y: number): void {
-  node.style.left = "0px";
-  node.style.top = "0px";
-  const rect = node.getBoundingClientRect();
-  const maxX = window.innerWidth - rect.width - 8;
-  const maxY = window.innerHeight - rect.height - 8;
-  node.style.left = `${Math.min(Math.max(8, x), Math.max(8, maxX))}px`;
-  node.style.top = `${Math.min(Math.max(8, y), Math.max(8, maxY))}px`;
-}
-
+/**
+ * 弹出菜单：委托组件的 PopupMenu。保留 app 侧 `MenuItemSpec` 签名。
+ */
 export function openMenu(items: MenuItemSpec[], anchor: { x: number; y: number } | HTMLElement): void {
   closeMenu();
-  const menu = el("div", "mc-menu");
-  menu.setAttribute("role", "menu");
-
-  for (const item of items) {
-    if (item.separator) {
-      menu.appendChild(el("div", "mc-menu__sep"));
-      continue;
-    }
-    const row = el("button", "mc-menu__item");
-    row.type = "button";
-    row.setAttribute("role", "menuitem");
-    if (item.disabled) row.disabled = true;
-    if (item.danger) row.classList.add("is-danger");
-    if (item.checked) row.classList.add("is-checked");
-
-    const mark = el("span", "mc-menu__mark");
-    mark.innerHTML = item.checked ? icon("check", 13) : "";
-    const label = el("span", "mc-menu__label", item.label ?? "");
-    row.append(mark, label);
-    if (item.key) row.appendChild(el("span", "mc-menu__key", item.key));
-    row.addEventListener("click", () => {
-      if (item.disabled) return;
-      closeMenu();
-      item.action?.();
-    });
-    menu.appendChild(row);
-  }
-
-  document.body.appendChild(menu);
-  openPopup = menu;
-
-  if (anchor instanceof HTMLElement) {
-    const rect = anchor.getBoundingClientRect();
-    positionFloating(menu, rect.left, rect.bottom + 4);
-  } else {
-    positionFloating(menu, anchor.x, anchor.y);
-  }
-
-  const onPointerDown = (event: PointerEvent) => {
-    if (!menu.contains(event.target as Node)) closeMenu();
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") closeMenu();
-  };
-  const onResize = () => closeMenu();
-  window.addEventListener("pointerdown", onPointerDown, true);
-  window.addEventListener("keydown", onKeyDown, true);
-  window.addEventListener("resize", onResize);
-  popupCleanup = () => {
-    window.removeEventListener("pointerdown", onPointerDown, true);
-    window.removeEventListener("keydown", onKeyDown, true);
-    window.removeEventListener("resize", onResize);
-  };
+  const mapped: PopupMenuItem[] = items.map(item => ({
+    label: item.label,
+    shortcut: item.key,
+    checked: item.checked,
+    disabled: item.disabled,
+    separator: item.separator,
+    danger: item.danger,
+    action: item.action
+  }));
+  const menu = new PopupMenu(mapped, { className: "mc-popup-menu" });
+  menu.on("close", () => {
+    if (activeMenu === menu) activeMenu = null;
+  });
+  menu.open(anchor);
+  activeMenu = menu;
 }
 
 /* ------------------------------------------------------------------ 模态框 */
@@ -223,26 +176,11 @@ export function openModal(options: ModalOptions): { root: HTMLElement; close: ()
 
 /* ------------------------------------------------------------------ 消息条 */
 
-let toastTimer = 0;
+const mcToasts = new ToastHost({ placement: "bottom", duration: 2600, className: "mc-toast-host" });
 
 export function toast(message: string, tone: "info" | "success" | "error" = "info", ms = 2600): void {
-  let host = document.querySelector<HTMLElement>(".mc-toast-host");
-  if (!host) {
-    host = el("div", "mc-toast-host");
-    document.body.appendChild(host);
-  }
-  host.innerHTML = "";
-  const item = el("div", `mc-toast mc-toast--${tone}`);
-  item.innerHTML = `<span class="mc-toast__mark">${icon(
-    tone === "error" ? "info" : tone === "success" ? "check" : "info",
-    13
-  )}</span><span class="mc-toast__text">${escapeHtml(message)}</span>`;
-  host.appendChild(item);
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    item.classList.add("is-leaving");
-    window.setTimeout(() => item.remove(), 180);
-  }, ms);
+  const mapped = tone === "success" ? "success" : tone === "error" ? "danger" : "info";
+  mcToasts.show(message, { id: "mc-toast", tone: mapped, duration: ms, className: "mc-toast" });
 }
 
 /* ------------------------------------------------------------------ 表单控件 */

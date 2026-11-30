@@ -83,6 +83,12 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - 缩进层级、展开折叠、图标或 20×20 缩略图、行内开关（可见/锁定可配）、单选/多选/无选择
   - 双击重命名、过滤（保留祖先链）、可选拖拽重排、完整键盘导航
   - 21 个单元测试；文档页 + live demo；画廊 29 个入口
+- [x] **Phase 10（2026-11-30）**：应用迁移第二批（lightcraft / materialcraft / texturecraft）
+  - 三个应用的弹出菜单改为 `PopupMenu`（保留 app 侧 `MenuItemSpec`/`MenuEntry` 签名，调用点零改动）
+  - `toast()` 改为 `ToastHost`（保留 app 类名做皮肤）
+  - `PopupMenu` 的 `className` 现在同时作用于浮层与菜单根，便于一次性接管外框 + 条目皮肤
+  - 顺带删除 texturecraft 里永远匹配不到的浅色菜单覆盖
+  - 19 个应用 e2e 全部通过；materialcraft / texturecraft 的菜单选择器同步更新
 
 ---
 
