@@ -11,6 +11,8 @@ export interface PopupMenuItem {
   shortcut?: string;
   /** 标签后的次要说明（短文本，单行省略） */
   hint?: string;
+  /** 附加到菜单行元素上的属性，便于测试钩子或自动化标记 */
+  attrs?: Record<string, string>;
   checked?: boolean;
   disabled?: boolean;
   danger?: boolean;
@@ -207,6 +209,9 @@ export class PopupMenu extends EventMitter {
       row.dataset.index = String(index);
       row.setAttribute("role", "menuitem");
       if (item.id) row.dataset.id = item.id;
+      if (item.attrs) {
+        for (const [name, value] of Object.entries(item.attrs)) row.setAttribute(name, value);
+      }
       if (item.checked !== undefined) {
         row.classList.toggle("lg-popup-menu__item--checked", item.checked);
         row.setAttribute("role", "menuitemcheckbox");

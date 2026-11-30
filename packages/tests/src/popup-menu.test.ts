@@ -141,6 +141,13 @@ describe("PopupMenu", () => {
     menu.close();
   });
 
+  it("applies extra attributes to the row for automation hooks", () => {
+    const menu = new PopupMenu([{ label: "显示标尺", attrs: { "data-command": "show-rulers" } }]);
+    menu.open(anchor());
+    expect(menu.root.querySelector('[data-command="show-rulers"]')).toBeTruthy();
+    menu.close();
+  });
+
   it("applies the app className to both popover and menu root", () => {
     const menu = new PopupMenu([{ label: "a" }], { className: "app-menu" });
     menu.open(anchor());

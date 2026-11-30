@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased（应用迁移第四批）
+
+### Added
+
+- `PopupMenuItem.attrs`：把附加属性写到菜单行元素上，便于测试钩子/自动化标记（vectorcraft 用它保留 `data-command`）。
+
+### Changed
+
+- `apps/vectorcraft`：`buildMenu` / `positionMenu` 换成返回 `PopupMenu` 的 `createMenu`；菜单关闭事件回写锚点高亮状态。
+- `apps/designcraft`：`openPopover` → `PopupMenu`，`toast()` → `ToastHost`。
+- 两个应用的 e2e 菜单选择器改用组件类名。
+
 ## Unreleased（应用迁移第三批）
 
 ### Added

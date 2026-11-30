@@ -94,6 +94,12 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - `PopupMenuItem` 新增 `hint`（标签后的次要说明），承接 pdfcraft 与 deckcraft 的 hint/sublabel
   - deckcraft 的 `closeSurface()` / `isSurfaceOpen()` 现在同时管理菜单与弹出面板
   - 累计 8 个应用在用新组件（vscode / anicraft / lightcraft / materialcraft / texturecraft / pdfcraft / figcraft / deckcraft）
+- [x] **Phase 12（2026-12-01）**：应用迁移第四批（vectorcraft / designcraft）
+  - vectorcraft：`buildMenu` / `positionMenu` 换成 `createMenu`（返回 `PopupMenu`），
+    外点/Esc 关闭后通过 `menu.on("close")` 回写 app 侧锚点高亮状态
+  - designcraft：`openPopover` → `PopupMenu`，`toast` → `ToastHost`
+  - `PopupMenuItem` 新增 `attrs`（透传到菜单行元素），vectorcraft 用它保留 `data-command` 测试钩子
+  - 累计 10 个应用在用新组件
 
 ---
 

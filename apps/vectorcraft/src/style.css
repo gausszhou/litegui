@@ -1928,9 +1928,7 @@ button {
 /* 菜单 / 弹层 / 模态                                                   */
 /* ------------------------------------------------------------------ */
 
-.vc-menu {
-  position: fixed;
-  z-index: 120;
+.vc-popup-menu.lg-popup-menu-popover {
   min-width: 238px;
   padding: 4px;
   border: 1px solid #10141b;
@@ -1939,50 +1937,47 @@ button {
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
 }
 
-.vc-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  width: 100%;
-  height: 26px;
-  padding: 0 8px 0 4px;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: #d5dbe6;
-  font-size: 11.5px;
-  text-align: left;
+.vc-popup-menu.lg-popup-menu {
+  padding: 0;
 }
 
-.vc-menu-item:hover {
+.vc-popup-menu .lg-popup-menu__item {
+  height: 26px;
+  min-height: 26px;
+  padding: 0 8px 0 4px;
+  border-radius: 3px;
+  color: #d5dbe6;
+  font-size: 11.5px;
+}
+
+.vc-popup-menu .lg-popup-menu__item--active {
   background: #3a4554;
   color: #fff;
 }
 
-.vc-menu-item.is-disabled {
+.vc-popup-menu .lg-popup-menu__item--disabled {
   color: #6f7887;
-  pointer-events: none;
+  opacity: 1;
 }
 
-.vc-menu-check {
+.vc-popup-menu .lg-popup-menu__check {
   width: 16px;
+  flex-basis: 16px;
   color: #7fa2ff;
-  font-size: 11px;
-  text-align: center;
 }
 
-.vc-menu-label {
-  flex: 1 1 auto;
-  white-space: nowrap;
-}
-
-.vc-menu-shortcut {
+.vc-popup-menu .lg-popup-menu__shortcut {
+  margin-left: 10px;
   color: #8b93a2;
   font-size: 10px;
   letter-spacing: 0.2px;
 }
 
-.vc-menu-sep {
+.vc-popup-menu .lg-popup-menu__item--active .lg-popup-menu__shortcut {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.vc-popup-menu .lg-popup-menu__separator {
   height: 1px;
   margin: 4px 6px;
   background: #3a424f;

@@ -112,8 +112,8 @@ test("agent console answers JSON commands", async ({ page }) => {
 test("menus and preview mode are wired", async ({ page }) => {
   await page.goto(DESIGNCRAFT_URL);
   await page.locator('[data-menu="file"]').click();
-  await expect(page.locator(".dc-menu")).toBeVisible();
-  await expect(page.locator(".dc-menu-item", { hasText: "Export…" })).toBeVisible();
+  await expect(page.locator(".lg-popup-menu")).toBeVisible();
+  await expect(page.locator(".lg-popup-menu__item", { hasText: "Export…" })).toBeVisible();
   await page.keyboard.press("Escape");
 
   await page.keyboard.press("w");
