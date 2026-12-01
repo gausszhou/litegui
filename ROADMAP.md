@@ -105,6 +105,11 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - wordcraft：`openPopup` → `PopupMenu`（保留 `data-command`/`data-value` 与锚点高亮），`toast` → `ToastHost`
   - `PopupMenuItem` 新增 `swatch`（行首色块）与 `checkPosition`（勾选标记前置/后置）
   - 累计 12 个应用在用新组件（18 个应用中的 2/3）
+- [x] **Phase 14（2026-12-02）**：应用迁移第六批（gridcraft）
+  - `menu.ts`（205 行，含表头/色板/子菜单/sticky）整体改为委托 `PopupMenu`；
+    `initMenus()` 变空实现（外点/Esc/resize 由组件负责）
+  - `PopupMenuItem` 新增 `swatchGrid`（多列色块网格 + onSelect），承接 GridCraft 的填充/边框色板
+  - **菜单/浮层迁移至此全部完成**：13 个应用（含改造前的 vscode / anicraft 试点）
 
 ---
 

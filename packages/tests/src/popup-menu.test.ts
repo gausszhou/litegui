@@ -154,6 +154,22 @@ describe("PopupMenu", () => {
     menu.close();
   });
 
+  it("renders a swatch grid block and reports the picked color", () => {
+    const picked: string[] = [];
+    const menu = new PopupMenu([
+      { label: "填充", swatchGrid: { colors: ["#ff0000", "#00ff00", "transparent"], columns: 3, onSelect: c => picked.push(c) } }
+    ]);
+    menu.open(anchor());
+
+    const cells = menu.root.querySelectorAll<HTMLElement>(".lg-popup-menu__swatch-cell");
+    expect(cells).toHaveLength(3);
+    expect(cells[2].title).toBe("No fill");
+
+    cells[1].click();
+    expect(picked).toEqual(["#00ff00"]);
+    expect(menu.isOpen).toBe(false);
+  });
+
   it("applies extra attributes to the row for automation hooks", () => {
     const menu = new PopupMenu([{ label: "显示标尺", attrs: { "data-command": "show-rulers" } }]);
     menu.open(anchor());

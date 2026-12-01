@@ -149,6 +149,28 @@
 	letter-spacing: 0.06em;
 }
 
+.lg-popup-menu__swatches {
+	display: grid;
+	grid-template-columns: repeat(var(--lg-swatch-grid-columns, 8), 20px);
+	gap: 3px;
+	justify-content: start;
+	padding: 4px 6px;
+}
+
+.lg-popup-menu__swatch-cell {
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 1px solid var(--lg-color-border-subtle, rgba(255, 255, 255, 0.18));
+	border-radius: 2px;
+	cursor: pointer;
+}
+
+.lg-popup-menu__swatch-cell:hover {
+	border-color: var(--lg-color-accent, #4772b3);
+	box-shadow: 0 0 0 1px var(--lg-color-accent, #4772b3);
+}
+
 .lg-popup-menu__separator {
 	height: 1px;
 	margin: 4px 6px;

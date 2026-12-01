@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased（应用迁移第六批）
+
+### Added
+
+- `PopupMenuItem.swatchGrid`：多列色块网格块（`colors` / `columns` / `onSelect`），用于填充、边框等颜色菜单。
+
+### Changed
+
+- `apps/gridcraft`：`menu.ts` 整体改为委托 `PopupMenu`（表头、色板、子菜单、`sticky`→`keepOpen` 全部映射）；`initMenus()` 变为空实现，外点/Esc/resize 由组件统一处理；e2e 选择器改用组件类名。
+
 ## Unreleased（应用迁移第五批）
 
 ### Added

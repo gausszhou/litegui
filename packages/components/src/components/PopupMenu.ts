@@ -17,6 +17,12 @@ export interface PopupMenuItem {
   swatch?: string;
   /** 勾选标记位置，默认 start */
   checkPosition?: "start" | "end";
+  /** 色板块（颜色菜单用），渲染成多列色块网格；与 label 互斥 */
+  swatchGrid?: {
+    colors: string[];
+    columns?: number;
+    onSelect?: (color: string) => void;
+  };
   checked?: boolean;
   disabled?: boolean;
   danger?: boolean;
@@ -204,6 +210,27 @@ export class PopupMenu extends EventMitter {
         header.className = "lg-popup-menu__header";
         header.textContent = item.header;
         this.root.appendChild(header);
+        return;
+      }
+      if (item.swatchGrid) {
+        const grid = document.createElement("div");
+        grid.className = "lg-popup-menu__swatches";
+        grid.style.setProperty("--lg-swatch-grid-columns", String(item.swatchGrid.columns ?? 8));
+        for (const color of item.swatchGrid.colors) {
+          const swatch = document.createElement("button");
+          swatch.type = "button";
+          swatch.className = "lg-popup-menu__swatch-cell";
+          swatch.style.background = color === "transparent" ? "#ffffff" : color;
+          swatch.title = color === "transparent" ? "No fill" : color;
+          swatch.setAttribute("aria-label", swatch.title);
+          swatch.addEventListener("click", () => {
+            item.swatchGrid?.onSelect?.(color);
+            item.action?.(item);
+            if (!item.keepOpen) closeAllMenus();
+          });
+          grid.appendChild(swatch);
+        }
+        this.root.appendChild(grid);
         return;
       }
 
