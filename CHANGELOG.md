@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased（应用迁移第五批）
+
+### Added
+
+- `PopupMenuItem.swatch`：行首色块（颜色菜单）。
+- `PopupMenuItem.checkPosition`：勾选标记放在行首或行尾，默认行首。
+
+### Changed
+
+- `apps/effectcraft`：`toggleMenu` / `openAddLayerPop` 改为 `PopupMenu`，并移除与组件 action 重复的委托点击分支（原先会重复执行菜单命令）；`toast()` → `ToastHost`。
+- `apps/wordcraft`：`openPopup` → `PopupMenu`，保留 `data-command` / `data-value` 与锚点高亮状态；`toast()` → `ToastHost`，删除不再使用的 `#toast` 容器。
+- 两个应用的 e2e 菜单选择器改用组件类名。
+
 ## Unreleased（应用迁移第四批）
 
 ### Added

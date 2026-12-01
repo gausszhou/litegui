@@ -64,6 +64,14 @@
 	color: currentColor;
 }
 
+.lg-popup-menu__swatch {
+	flex: 0 0 14px;
+	width: 14px;
+	height: 14px;
+	border: 1px solid var(--lg-color-border-subtle, rgba(255, 255, 255, 0.18));
+	border-radius: 2px;
+}
+
 .lg-popup-menu__icon {
 	display: inline-flex;
 	align-items: center;

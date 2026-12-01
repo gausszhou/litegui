@@ -13,6 +13,10 @@ export interface PopupMenuItem {
   hint?: string;
   /** 附加到菜单行元素上的属性，便于测试钩子或自动化标记 */
   attrs?: Record<string, string>;
+  /** 行首色块（CSS 颜色），与 icon 互斥时可同时显示 */
+  swatch?: string;
+  /** 勾选标记位置，默认 start */
+  checkPosition?: "start" | "end";
   checked?: boolean;
   disabled?: boolean;
   danger?: boolean;
@@ -229,10 +233,19 @@ export class PopupMenu extends EventMitter {
         row.setAttribute("aria-expanded", "false");
       }
 
+      const checkAtEnd = item.checkPosition === "end";
       const check = document.createElement("span");
       check.className = "lg-popup-menu__check";
       if (item.checked) check.innerHTML = icon("check", { size: 12 });
-      row.appendChild(check);
+      if (!checkAtEnd) row.appendChild(check);
+
+      if (item.swatch) {
+        const swatch = document.createElement("span");
+        swatch.className = "lg-popup-menu__swatch";
+        swatch.style.background = item.swatch;
+        swatch.setAttribute("aria-hidden", "true");
+        row.appendChild(swatch);
+      }
 
       if (item.icon && icon(item.icon)) {
         const iconEl = document.createElement("span");
@@ -259,6 +272,8 @@ export class PopupMenu extends EventMitter {
         shortcut.textContent = item.shortcut;
         row.appendChild(shortcut);
       }
+
+      if (checkAtEnd) row.appendChild(check);
 
       if (item.submenu?.length) {
         const arrow = document.createElement("span");

@@ -141,6 +141,19 @@ describe("PopupMenu", () => {
     menu.close();
   });
 
+  it("renders swatches and can place the check at the end", () => {
+    const menu = new PopupMenu([
+      { label: "红色", swatch: "#ff0000", checked: true, checkPosition: "end" }
+    ]);
+    menu.open(anchor());
+    const row = menu.root.querySelector<HTMLElement>(".lg-popup-menu__item")!;
+    const swatch = row.querySelector<HTMLElement>(".lg-popup-menu__swatch")!;
+    expect(swatch.style.background).toContain("255, 0, 0");
+    const children = [...row.children];
+    expect(children.at(-1)!.classList.contains("lg-popup-menu__check")).toBe(true);
+    menu.close();
+  });
+
   it("applies extra attributes to the row for automation hooks", () => {
     const menu = new PopupMenu([{ label: "显示标尺", attrs: { "data-command": "show-rulers" } }]);
     menu.open(anchor());

@@ -223,63 +223,55 @@ kbd {
   color: var(--ec-text-strong);
 }
 
-.ec-menu-pop {
-  position: absolute;
+.ec-popup-menu.lg-popup-menu-popover {
   min-width: 232px;
   padding: 5px;
   border-radius: 7px;
   background: #1d1827;
   border: 1px solid #33294a;
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
-  z-index: 200;
 }
 
-.ec-menu-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
+.ec-popup-menu--add.lg-popup-menu-popover {
+  min-width: 186px;
+}
+
+.ec-popup-menu.lg-popup-menu {
+  padding: 0;
+}
+
+.ec-popup-menu .lg-popup-menu__item {
+  min-height: 28px;
   padding: 6px 9px;
-  font-size: 11px;
-  color: var(--ec-text);
   border-radius: 5px;
+  color: var(--ec-text);
+  font-size: 11px;
 }
 
-.ec-menu-item:hover {
+.ec-popup-menu .lg-popup-menu__item--active {
   background: var(--ec-accent);
   color: #fff;
 }
 
-.ec-menu-item span {
-  flex: 1;
+.ec-popup-menu .lg-popup-menu__icon {
+  width: 14px;
+  flex-basis: 14px;
 }
 
-.ec-menu-item em {
-  font-style: normal;
-  font-size: 9.5px;
+.ec-popup-menu .lg-popup-menu__shortcut {
+  margin-left: 10px;
   color: var(--ec-dim);
+  font-size: 9.5px;
 }
 
-.ec-menu-item:hover em {
+.ec-popup-menu .lg-popup-menu__item--active .lg-popup-menu__shortcut {
   color: rgba(255, 255, 255, 0.72);
 }
 
-.ec-menu-sep {
+.ec-popup-menu .lg-popup-menu__separator {
   height: 1px;
   margin: 5px 6px;
   background: #302745;
-}
-
-.ec-add-pop {
-  position: fixed;
-  min-width: 186px;
-  padding: 5px;
-  background: #1d1827;
-  border: 1px solid #33294a;
-  border-radius: 7px;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
-  z-index: 220;
 }
 
 .ec-comp-chip {
@@ -2666,12 +2658,11 @@ kbd {
 
 /* --------------------------------- toast ---------------------------------- */
 
+.ec-toast-host {
+  bottom: 38px;
+}
+
 .ec-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 42px;
-  z-index: 500;
-  transform: translate(-50%, 12px);
   padding: 8px 15px;
   border-radius: 999px;
   font-size: 10.5px;
@@ -2679,14 +2670,6 @@ kbd {
   background: rgba(32, 25, 45, 0.96);
   border: 1px solid #453560;
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.ec-toast.is-visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
 }
 
 /* ------------------------------- responsive ------------------------------- */

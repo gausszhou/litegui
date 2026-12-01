@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar } from "@gausszhou/litegui-components";
+import { HeaderBar, PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import {
   EFFECTS,
   EFFECT_CATEGORY_ORDER,
@@ -284,6 +284,7 @@ const MOUNT = `<div class="ec-app" id="ec-app">
 </div>`;
 
 class EffectCraft {
+  private toasts = new ToastHost({ placement: "bottom", duration: 2200, className: "ec-toast-host" });
   private project: Project = structuredClone(PROJECT);
   private compId = "comp-title";
   private time = 1.6;
@@ -314,7 +315,6 @@ class EffectCraft {
   private thumbQueue: string[] = [];
   private thumbBusy = false;
   private lastStats = { ms: 0, layers: 0, effects: 0, threeD: 0 };
-  private toastTimer = 0;
   private lastTick = 0;
   private layout: { left: number; right: number; lower: number } = { left: 286, right: 322, lower: 330 };
   private drag: DragState = {
@@ -722,16 +722,7 @@ class EffectCraft {
   }
 
   private toast(message: string): void {
-    let node = maybe<HTMLElement>(".ec-toast");
-    if (!node) {
-      node = document.createElement("div");
-      node.className = "ec-toast";
-      document.body.appendChild(node);
-    }
-    node.textContent = message;
-    node.classList.add("is-visible");
-    window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => node?.classList.remove("is-visible"), 2200);
+    this.toasts.show(message, { id: "ec-toast", className: "ec-toast" });
   }
 
   private pushHistory(): void {
@@ -1769,22 +1760,8 @@ class EffectCraft {
       this.toggleMenu(menuButton.dataset.menu ?? "");
       return;
     }
-    const menuItem = target.closest<HTMLElement>("[data-menu-action]");
-    if (menuItem) {
-      const action = menuItem.dataset.menuAction ?? "";
-      this.closeMenus();
-      this.runAction(action, menuItem);
-      return;
-    }
     if (!target.closest(".ec-menu-pop") && !target.closest(".ec-add-pop")) this.closeMenus();
     if (target.closest("input, select, textarea")) return;
-
-    const addPop = target.closest<HTMLElement>(".ec-add-pop [data-kind]");
-    if (addPop) {
-      this.closeMenus();
-      this.addLayer(addPop.dataset.kind as LayerKind);
-      return;
-    }
 
     const ltab = target.closest<HTMLElement>("[data-ltab]");
     if (ltab?.dataset.ltab) {
@@ -2965,51 +2942,59 @@ class EffectCraft {
 
   /* --------------------------------- menus --------------------------------- */
 
+  private menu: PopupMenu | null = null;
+
   private toggleMenu(id: string): void {
-    const existing = maybe<HTMLElement>(`.ec-menu-pop[data-menu-pop="${id}"]`);
-    this.closeMenus();
-    if (existing) return;
     const menu = MENUS.find(item => item.id === id);
     if (!menu) return;
-    const pop = document.createElement("div");
-    pop.className = "ec-menu-pop";
-    pop.dataset.menuPop = id;
-    pop.innerHTML = menu.items
-      .map(item =>
-        item.separator
-          ? `<div class="ec-menu-sep"></div>`
-          : `<button class="ec-menu-item" data-menu-action="${item.action}"><span>${item.label}</span>${
-              item.shortcut ? `<em>${item.shortcut}</em>` : ""
-            }</button>`
-      )
-      .join("");
-    const slot = el("#ec-topbar-slot");
     const button = maybe<HTMLElement>(`[data-menu="${id}"]`);
-    const rect = button?.getBoundingClientRect();
-    const slotRect = slot.getBoundingClientRect();
-    pop.style.left = `${(rect?.left ?? 0) - slotRect.left}px`;
-    pop.style.top = `${(rect?.bottom ?? 0) - slotRect.top + 2}px`;
-    slot.appendChild(pop);
+    if (!button) return;
+    // 再次点击同一个菜单按钮时收起
+    if (this.menu && this.menuButton === button) {
+      this.closeMenus();
+      return;
+    }
+    this.closeMenus();
+    const items: PopupMenuItem[] = menu.items.map(item => ({
+      label: item.label,
+      shortcut: item.shortcut,
+      separator: item.separator,
+      action: item.action ? () => this.runAction(item.action!, button) : undefined
+    }));
+    const popup = new PopupMenu(items, { className: "ec-popup-menu", minWidth: 232, placement: "bottom-start" });
+    popup.on("close", () => {
+      if (this.menu === popup) this.menu = null;
+    });
+    popup.open(button);
+    this.menu = popup;
+    this.menuButton = button;
   }
 
+  private menuButton: HTMLElement | null = null;
+
   private closeMenus(): void {
+    this.menu?.close();
+    this.menu = null;
+    this.menuButton = null;
     document.querySelectorAll(".ec-menu-pop, .ec-add-pop").forEach(node => node.remove());
   }
 
   private openAddLayerPop(anchor: HTMLElement): void {
     this.closeMenus();
-    const pop = document.createElement("div");
-    pop.className = "ec-add-pop";
     const kinds: LayerKind[] = ["text", "shape", "solid", "footage", "comp", "null", "adjustment", "camera", "light"];
-    pop.innerHTML = kinds
-      .map(kind => `<button class="ec-menu-item" data-kind="${kind}">${icon(this.kindIcon(kind), 12)}<span>${this.kindLabel(
-        kind
-      )}</span></button>`)
-      .join("");
-    const rect = anchor.getBoundingClientRect();
-    pop.style.left = `${rect.left}px`;
-    pop.style.top = `${rect.bottom + 4}px`;
-    document.body.appendChild(pop);
+    const items: PopupMenuItem[] = kinds.map(kind => ({
+      label: this.kindLabel(kind),
+      icon: this.kindIcon(kind),
+      attrs: { "data-kind": kind },
+      action: () => this.addLayer(kind)
+    }));
+    const popup = new PopupMenu(items, { className: "ec-popup-menu ec-popup-menu--add", minWidth: 186, placement: "bottom-start" });
+    popup.on("close", () => {
+      if (this.menu === popup) this.menu = null;
+    });
+    popup.open(anchor);
+    this.menu = popup;
+    this.menuButton = anchor;
   }
 
   /* -------------------------------- dialogs -------------------------------- */

@@ -100,6 +100,11 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - designcraft：`openPopover` → `PopupMenu`，`toast` → `ToastHost`
   - `PopupMenuItem` 新增 `attrs`（透传到菜单行元素），vectorcraft 用它保留 `data-command` 测试钩子
   - 累计 10 个应用在用新组件
+- [x] **Phase 13（2026-12-01）**：应用迁移第五批（effectcraft / wordcraft）
+  - effectcraft：`toggleMenu` / `openAddLayerPop` → `PopupMenu`（移除重复的委托点击分支），`toast` → `ToastHost`
+  - wordcraft：`openPopup` → `PopupMenu`（保留 `data-command`/`data-value` 与锚点高亮），`toast` → `ToastHost`
+  - `PopupMenuItem` 新增 `swatch`（行首色块）与 `checkPosition`（勾选标记前置/后置）
+  - 累计 12 个应用在用新组件（18 个应用中的 2/3）
 
 ---
 
