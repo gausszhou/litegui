@@ -23,6 +23,7 @@ import { downloadPng, downloadText, documentSvg, Stage } from "./stage";
 import { buildFontCss, textToOutlinePath } from "./display-font";
 import { createMenu, openModal, type MenuItem } from "./overlay";
 import type { PopupMenu } from "@gausszhou/litegui-components";
+import { ToastHost } from "@gausszhou/litegui-components";
 import { showAboutDialog, showHistoryDialog, showSearchDialog, showShortcutsDialog } from "./dialogs";
 import { nearestPointIndex, nearestSegment, pointInPolygon, simplifyPoints, smoothPoints } from "./path-tools";
 import { round } from "./number";
@@ -281,7 +282,6 @@ class Editor implements EditorContext {
   private frames = 0;
   private fps = 60;
   private fpsStamp = performance.now();
-  private toastTimer = 0;
   private measureMode = false;
   private defaultHint = "单击以选择对象 | Shift+单击以选择多个对象 | Alt+拖动以复制对象";
 
@@ -987,17 +987,10 @@ class Editor implements EditorContext {
     }
   }
 
+  private toasts = new ToastHost({ placement: "bottom", duration: 2000, className: "vc-toast-host" });
+
   toast(message: string) {
-    let element = document.querySelector<HTMLElement>(".vc-toast");
-    if (!element) {
-      element = document.createElement("div");
-      element.className = "vc-toast";
-      document.body.appendChild(element);
-    }
-    element.textContent = message;
-    element.classList.add("is-visible");
-    if (this.toastTimer) window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => element?.classList.remove("is-visible"), 2000);
+    this.toasts.show(message, { id: "vc-toast", className: "vc-toast" });
   }
 
   private tickFps() {

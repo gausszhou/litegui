@@ -8,6 +8,7 @@
 
 ### Changed
 
+- `apps/vectorcraft`：`toast()` → `ToastHost`（第四批遗漏的 toast，随菜单一起收口）。
 - `apps/gridcraft`：`menu.ts` 整体改为委托 `PopupMenu`（表头、色板、子菜单、`sticky`→`keepOpen` 全部映射）；`initMenus()` 变为空实现，外点/Esc/resize 由组件统一处理；e2e 选择器改用组件类名。
 
 ## Unreleased（应用迁移第五批）
