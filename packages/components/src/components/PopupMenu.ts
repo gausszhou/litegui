@@ -46,6 +46,8 @@ export interface PopupMenuOptions {
   ariaLabel?: string;
   /** 点击任意可执行条目后关闭，默认 true */
   closeOnSelect?: boolean;
+  /** 子菜单展开方式：`click`（默认）或 `hover`（桌面应用惯例，带 120ms 延迟） */
+  submenuTrigger?: "click" | "hover";
   onSelect?: (item: PopupMenuItem) => void;
 }
 
@@ -167,12 +169,21 @@ export class PopupMenu extends EventMitter {
     if (!openMenus.includes(this)) openMenus.push(this);
     const first = this.enabledIndexes()[0];
     if (first !== undefined) this.setActive(first);
+    // 用鼠标点开时，浏览器会在 click 的默认动作里把焦点还给触发按钮，
+    // 导致方向键失效；下一轮事件循环再把焦点抢回菜单。
+    if (first !== undefined) {
+      this.focusTimer = window.setTimeout(() => {
+        if (this.isOpen && !this.root.contains(document.activeElement)) this.setActive(this.activeIndex);
+      }, 0);
+    }
     this.emit("open", this);
     return this;
   }
 
   /** 关闭菜单（含子菜单） */
   close(): this {
+    if (this.focusTimer) window.clearTimeout(this.focusTimer);
+    this.focusTimer = 0;
     if (!this.popover.isOpen && !openMenus.includes(this)) return this;
     this.closeSubmenu();
     this.popover.close("menu");
@@ -309,7 +320,11 @@ export class PopupMenu extends EventMitter {
         row.appendChild(arrow);
       }
 
-      row.addEventListener("pointerenter", () => this.setActive(index));
+      row.addEventListener("pointerenter", () => {
+        this.setActive(index);
+        if (this.options.submenuTrigger === "hover") this.scheduleHoverSubmenu(item, index);
+      });
+      row.addEventListener("pointerleave", () => this.cancelHoverSubmenu());
       row.addEventListener("click", () => this.activate(index));
       this.root.appendChild(row);
     });
@@ -349,6 +364,24 @@ export class PopupMenu extends EventMitter {
     this.setActive(indexes[next]);
   }
 
+  private hoverTimer = 0;
+  private focusTimer = 0;
+
+  private scheduleHoverSubmenu(item: PopupMenuItem, index: number): void {
+    this.cancelHoverSubmenu();
+    if (!item.submenu?.length) {
+      // 悬停到无子菜单的行时收起已展开的子菜单，避免残留在旁边
+      this.closeSubmenu();
+      return;
+    }
+    this.hoverTimer = window.setTimeout(() => this.openSubmenu(item, index), 120);
+  }
+
+  private cancelHoverSubmenu(): void {
+    if (this.hoverTimer) window.clearTimeout(this.hoverTimer);
+    this.hoverTimer = 0;
+  }
+
   private activate(index: number): void {
     const item = this.items[index];
     if (!item || item.disabled) return;
@@ -372,8 +405,12 @@ export class PopupMenu extends EventMitter {
     if (this.submenu && this.submenuFor === row) return;
 
     this.closeSubmenu();
+    // 子菜单继承父菜单的皮肤与交互配置，避免与父菜单样式不一致
     this.submenu = new PopupMenu(item.submenu!, {
       container: this.options.container,
+      className: this.options.className,
+      minWidth: this.options.minWidth,
+      submenuTrigger: this.options.submenuTrigger,
       closeOnSelect: this.options.closeOnSelect,
       onSelect: selected => {
         this.options.onSelect?.(selected);
@@ -391,6 +428,7 @@ export class PopupMenu extends EventMitter {
   }
 
   private closeSubmenu(): void {
+    this.cancelHoverSubmenu();
     if (!this.submenu) return;
     this.submenu.close();
     this.submenu = null;

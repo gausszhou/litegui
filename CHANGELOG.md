@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased（应用迁移第八批 · 菜单收口）
+
+### Added
+
+- `PopupMenuOptions.submenuTrigger`：`click`（默认）/ `hover`，桌面应用常见的悬停展开子菜单（120ms 延迟）。
+- `PopupMenu` 子菜单继承父菜单的 `className` / `minWidth` / `submenuTrigger`，皮肤不再需要重复声明。
+- `PopupMenu` 打开后若焦点被 click 默认动作还给触发按钮，会在下一轮事件循环抢回菜单，修复「点开菜单后方向键无响应」。
+
+### Changed
+
+- `apps/vscode`：`.app-menu-flyout`（200+ 行，自研键盘导航 + 5 种锚点定位）→ `PopupMenu`；
+  定位改为 `placement` + `.app-flyout--{titlebar,app,sidebar,status,default}` 皮肤类，
+  键盘导航/Esc/子菜单收起交给组件。
+- **`PopupMenu` 至此覆盖 18 / 18 个应用中全部有菜单的 16 个**（其余 2 个无菜单）。
+
 ## Unreleased（应用迁移第七批）
 
 ### Changed

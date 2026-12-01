@@ -170,6 +170,45 @@ describe("PopupMenu", () => {
     expect(menu.isOpen).toBe(false);
   });
 
+  it("re-claims focus after the click that opened it moves focus to the trigger", async () => {
+    const trigger = anchor();
+    const menu = new PopupMenu([{ label: "一" }, { label: "二" }]);
+    menu.open(trigger);
+    // 模拟浏览器在 click 默认动作里把焦点还给触发按钮
+    trigger.focus();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(menu.root.contains(document.activeElement)).toBe(true);
+    menu.close();
+  });
+
+  it("opens submenus on hover when submenuTrigger is hover", async () => {
+    const menu = new PopupMenu([{ label: "文件", submenu: [{ label: "新建" }] }], { submenuTrigger: "hover" });
+    menu.open(anchor());
+    const row = menu.root.querySelector<HTMLElement>(".lg-popup-menu__item")!;
+    row.dispatchEvent(new MouseEvent("pointerenter", { bubbles: false }));
+    await new Promise(resolve => setTimeout(resolve, 160));
+    expect(document.querySelector(".lg-popover--submenu")).not.toBeNull();
+    menu.close();
+  });
+
+  it("submenus inherit the parent skin class", () => {
+    const menu = new PopupMenu([{ label: "文件", submenu: [{ label: "新建" }] }], { className: "app-flyout" });
+    menu.open(anchor());
+    menu.root.querySelector<HTMLElement>(".lg-popup-menu__item")!.click();
+    const submenu = document.querySelector<HTMLElement>(".lg-popover--submenu .lg-popup-menu");
+    expect(submenu?.classList.contains("app-flyout")).toBe(true);
+    menu.close();
+  });
+
+  it("keeps click as the default submenu trigger", () => {
+    const menu = new PopupMenu([{ label: "文件", submenu: [{ label: "新建" }] }]);
+    menu.open(anchor());
+    const row = menu.root.querySelector<HTMLElement>(".lg-popup-menu__item")!;
+    row.dispatchEvent(new MouseEvent("pointerenter", { bubbles: false }));
+    expect(document.querySelector(".lg-popover--submenu")).toBeNull();
+    menu.close();
+  });
+
   it("applies extra attributes to the row for automation hooks", () => {
     const menu = new PopupMenu([{ label: "显示标尺", attrs: { "data-command": "show-rulers" } }]);
     menu.open(anchor());

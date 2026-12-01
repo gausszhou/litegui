@@ -14,12 +14,15 @@ import {
   Dialog,
   HeaderBar,
   Panel,
+  PopupMenu,
   SearchBox,
   StatusBar,
   Tabs,
   ToastHost,
   Toolbar,
-  Tree
+  Tree,
+  type PopoverPlacement,
+  type PopupMenuItem
 } from "@gausszhou/litegui-components";
 
 self.MonacoEnvironment = {
@@ -2022,12 +2025,8 @@ interface FlyoutItem {
   action?: () => void;
 }
 
-let flyoutRoot: HTMLElement | null = null;
+let launcher: PopupMenu | null = null;
 let flyoutSource: string | null = null;
-let flyoutSubmenu: HTMLElement | null = null;
-let flyoutCleanup: (() => void) | null = null;
-let flyoutRowSeq = 0;
-let submenuTimer = 0;
 
 const CHEVRON_ICON =
   '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 4 4-4 4"/></svg>';
@@ -2397,120 +2396,31 @@ function buildAccountMenu(): FlyoutItem[] {
   ];
 }
 
-function buildFlyout(items: FlyoutItem[], level: number): HTMLElement {
-  const menu = document.createElement("div");
-  menu.className = "app-menu-flyout" + (level === 1 ? " app-menu-flyout--root" : " app-menu-flyout--submenu");
-  menu.setAttribute("role", "menu");
-
-  for (const item of items) {
-    if (item.separator) {
-      const separator = document.createElement("div");
-      separator.className = "app-menu-flyout__separator";
-      separator.setAttribute("role", "separator");
-      menu.appendChild(separator);
-      continue;
-    }
-
-    const row = document.createElement("div");
-    row.className = "app-menu-flyout__item";
-    row.dataset.rowId = String(++flyoutRowSeq);
-    row.tabIndex = -1;
-    row.setAttribute("role", "menuitem");
-    if (item.disabled) row.classList.add("app-menu-flyout__item--disabled");
-    if (item.checked) row.classList.add("app-menu-flyout__item--checked");
-    if (item.submenu?.length) row.classList.add("app-menu-flyout__item--submenu");
-
-    const check = document.createElement("span");
-    check.className = "app-menu-flyout__check";
-    check.textContent = item.checked ? "✓" : "";
-    const label = document.createElement("span");
-    label.className = "app-menu-flyout__label";
-    label.textContent = item.label ?? "";
-    row.append(check, label);
-
-    if (item.shortcut) {
-      const shortcut = document.createElement("span");
-      shortcut.className = "app-menu-flyout__shortcut";
-      shortcut.textContent = item.shortcut;
-      row.appendChild(shortcut);
-    }
-    if (item.submenu?.length) {
-      const more = document.createElement("span");
-      more.className = "app-menu-flyout__more";
-      more.innerHTML = CHEVRON_ICON;
-      row.appendChild(more);
-    }
-
-    row.addEventListener("mouseenter", () => {
-      const rowMenu = row.closest<HTMLElement>(".app-menu-flyout");
-      const insideOpenSubmenu = !!rowMenu && rowMenu === flyoutSubmenu;
-      if (item.submenu?.length) {
-        if (flyoutSubmenu?.dataset.owner !== row.dataset.rowId) {
-          openFlyoutSubmenu(row, item.submenu, level + 1);
-        }
-      } else if (!insideOpenSubmenu) {
-        closeFlyoutSubmenu();
-      }
-    });
-
-    row.addEventListener("click", () => {
-      if (item.disabled) return;
-      if (item.submenu?.length) {
-        if (flyoutSubmenu?.dataset.owner !== row.dataset.rowId) {
-          openFlyoutSubmenu(row, item.submenu, level + 1);
-        }
-        return;
-      }
-      closeLauncherMenu();
-      item.action?.();
-    });
-
-    menu.appendChild(row);
-  }
-
-  return menu;
+function toPopupItems(items: FlyoutItem[]): PopupMenuItem[] {
+  return items.map(item => ({
+    label: item.label,
+    shortcut: item.shortcut,
+    checked: item.checked,
+    disabled: item.disabled,
+    separator: item.separator,
+    submenu: item.submenu?.length ? toPopupItems(item.submenu) : undefined,
+    action: item.action
+  }));
 }
 
-function openFlyoutSubmenu(row: HTMLElement, items: FlyoutItem[], level: number): void {
-  window.clearTimeout(submenuTimer);
-  closeFlyoutSubmenu();
-
-  const submenu = buildFlyout(items, level);
-  submenu.dataset.owner = row.dataset.rowId ?? "";
-  document.body.appendChild(submenu);
-
-  const rowRect = row.getBoundingClientRect();
-  const rect = submenu.getBoundingClientRect();
-  let left = rowRect.right - 2;
-  if (left + rect.width > window.innerWidth - 8) left = rowRect.left - rect.width + 2;
-  const top = Math.max(8, Math.min(rowRect.top - 4, window.innerHeight - rect.height - 8));
-  submenu.style.left = `${Math.round(left)}px`;
-  submenu.style.top = `${Math.round(top)}px`;
-
-  submenu.addEventListener("mouseenter", () => window.clearTimeout(submenuTimer));
-  submenu.addEventListener("mouseleave", event => {
-    const next = event.relatedTarget as Node | null;
-    if (next && submenu.contains(next)) return;
-    submenuTimer = window.setTimeout(closeFlyoutSubmenu, 200);
-  });
-
-  flyoutSubmenu = submenu;
-}
-
-function closeFlyoutSubmenu(): void {
-  window.clearTimeout(submenuTimer);
-  flyoutSubmenu?.remove();
-  flyoutSubmenu = null;
+/** 各触发点的定位策略：标题栏/侧栏贴右，活动栏与状态栏贴边 */
+function placementFor(anchor: HTMLElement): { placement: PopoverPlacement; className: string } {
+  if (anchor.closest(".app-activity__menu")) return { placement: "right-start", className: "app-flyout--app" };
+  if (anchor.closest(".app-status")) return { placement: "top-start", className: "app-flyout--status" };
+  if (anchor.closest(".app-sidebar")) return { placement: "bottom-end", className: "app-flyout--sidebar" };
+  if (anchor.closest(".app-titlebar")) return { placement: "bottom-end", className: "app-flyout--titlebar" };
+  return { placement: "bottom-start", className: "app-flyout--default" };
 }
 
 function closeLauncherMenu(): void {
-  window.clearTimeout(submenuTimer);
-  closeFlyoutSubmenu();
-  flyoutRoot?.remove();
-  flyoutRoot = null;
+  launcher?.close();
+  launcher = null;
   flyoutSource = null;
-  flyoutCleanup?.();
-  flyoutCleanup = null;
   document.querySelectorAll<HTMLElement>("[data-menu-anchor]").forEach(element => {
     element.setAttribute("aria-expanded", "false");
   });
@@ -2518,113 +2428,29 @@ function closeLauncherMenu(): void {
 
 function openLauncherMenu(source: string, anchor: HTMLButtonElement, items: FlyoutItem[]): void {
   closeLauncherMenu();
-
-  const menu = buildFlyout(items, 1);
-  document.body.appendChild(menu);
-
-  if (anchor.closest(".app-titlebar")) {
-    menu.classList.add("app-menu-flyout--titlebar");
-    const anchorRect = anchor.getBoundingClientRect();
-    const menuRect = menu.getBoundingClientRect();
-    const left = Math.min(Math.max(8, anchorRect.right - menuRect.width), window.innerWidth - menuRect.width - 8);
-    menu.style.left = `${Math.round(left)}px`;
-    menu.style.top = `${Math.round(anchorRect.bottom + 4)}px`;
-  } else if (anchor.closest(".app-activity__menu")) {
-    menu.classList.add("app-menu-flyout--titlebar", "app-menu-flyout--app");
-    const anchorRect = anchor.getBoundingClientRect();
-    const activity = document.querySelector<HTMLElement>(".app-activity");
-    menu.style.left = `${Math.round((activity ? activity.getBoundingClientRect().right : 48) + 4)}px`;
-    menu.style.top = `${Math.round(anchorRect.top)}px`;
-  } else if (anchor.closest(".app-sidebar")) {
-    menu.classList.add("app-menu-flyout--titlebar");
-    const anchorRect = anchor.getBoundingClientRect();
-    const menuRect = menu.getBoundingClientRect();
-    const left = Math.min(Math.max(8, anchorRect.right - menuRect.width), window.innerWidth - menuRect.width - 8);
-    menu.style.left = `${Math.round(left)}px`;
-    menu.style.top = `${Math.round(anchorRect.bottom + 4)}px`;
-  } else if (anchor.closest(".app-status")) {
-    menu.classList.add("app-menu-flyout--titlebar");
-    const anchorRect = anchor.getBoundingClientRect();
-    const menuRect = menu.getBoundingClientRect();
-    const left = Math.min(Math.max(8, anchorRect.left), window.innerWidth - menuRect.width - 8);
-    menu.style.left = `${Math.round(left)}px`;
-    menu.style.bottom = `${Math.round(window.innerHeight - anchorRect.top + 4)}px`;
-  } else {
-    const activity = document.querySelector<HTMLElement>(".app-activity");
-    const status = document.querySelector<HTMLElement>(".app-status");
-    const left = activity ? activity.getBoundingClientRect().right : 48;
-    const bottom = status ? window.innerHeight - status.getBoundingClientRect().top : 26;
-    menu.style.left = `${Math.round(left)}px`;
-    menu.style.bottom = `${Math.round(bottom)}px`;
-  }
-
-  flyoutRoot = menu;
+  const { placement, className } = placementFor(anchor);
+  const menu = new PopupMenu(toPopupItems(items), {
+    className: `app-flyout ${className}`,
+    minWidth: 220,
+    placement,
+    submenuTrigger: "hover"
+  });
+  menu.on("close", () => {
+    if (launcher !== menu) return;
+    launcher = null;
+    flyoutSource = null;
+    document.querySelectorAll<HTMLElement>("[data-menu-anchor]").forEach(element => {
+      element.setAttribute("aria-expanded", "false");
+    });
+  });
+  menu.open(anchor);
+  launcher = menu;
   flyoutSource = source;
   anchor.setAttribute("aria-expanded", "true");
-  if (source === "app-menu") {
-    menu.querySelector<HTMLElement>(".app-menu-flyout__item:not(.app-menu-flyout__item--disabled)")?.focus();
-  }
-
-  const dismiss = (event: MouseEvent) => {
-    const target = event.target as HTMLElement | null;
-    if (!target) return;
-    if (target.closest(".app-menu-flyout")) return;
-    if (target.closest("[data-menu-anchor]")) return;
-    closeLauncherMenu();
-  };
-
-  const keydown = (event: KeyboardEvent) => {
-    if (!flyoutRoot) return;
-    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const insideSubmenu = !!active && !!flyoutSubmenu && flyoutSubmenu.contains(active);
-    const current = insideSubmenu && flyoutSubmenu ? flyoutSubmenu : flyoutRoot;
-    const rows = Array.from(
-      current.querySelectorAll<HTMLElement>(".app-menu-flyout__item:not(.app-menu-flyout__item--disabled)")
-    );
-
-    if (event.key === "Escape" || event.key === "Esc") {
-      event.preventDefault();
-      event.stopPropagation();
-      closeLauncherMenu();
-      return;
-    }
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      if (!rows.length) return;
-      const index = active ? rows.indexOf(active) : -1;
-      const delta = event.key === "ArrowDown" ? 1 : -1;
-      rows[(index + delta + rows.length) % rows.length].focus();
-      return;
-    }
-    if (event.key === "ArrowRight" && active?.classList.contains("app-menu-flyout__item--submenu")) {
-      event.preventDefault();
-      active.click();
-      return;
-    }
-    if (event.key === "ArrowLeft" && insideSubmenu && flyoutSubmenu) {
-      event.preventDefault();
-      const ownerId = flyoutSubmenu.dataset.owner;
-      closeFlyoutSubmenu();
-      const owner = ownerId ? flyoutRoot?.querySelector<HTMLElement>(`[data-row-id="${ownerId}"]`) : null;
-      owner?.focus();
-      return;
-    }
-    if (event.key === "Enter" && active?.classList.contains("app-menu-flyout__item")) {
-      event.preventDefault();
-      active.click();
-    }
-  };
-
-  document.addEventListener("mousedown", dismiss, true);
-  document.addEventListener("keydown", keydown, true);
-  flyoutCleanup = () => {
-    document.removeEventListener("mousedown", dismiss, true);
-    document.removeEventListener("keydown", keydown, true);
-  };
 }
 
 function toggleLauncherMenu(source: string, anchor: HTMLButtonElement, items: FlyoutItem[]): void {
-  if (flyoutRoot && flyoutSource === source) {
+  if (launcher && flyoutSource === source) {
     closeLauncherMenu();
     return;
   }

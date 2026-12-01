@@ -18,7 +18,7 @@ test("vscode boots the VS Code-style shell without errors", async ({ page }) => 
   await expect(page).toHaveTitle("VS Code");
   await expect(page.locator("#activity-menu")).toBeVisible();
   await page.locator("#activity-menu").click();
-  await expect(page.locator(".app-menu-flyout--root .app-menu-flyout__label")).toHaveText([
+  await expect(page.locator(".lg-popup-menu-popover.app-flyout .lg-popup-menu__label")).toHaveText([
     "File",
     "Edit",
     "Selection",
@@ -105,10 +105,10 @@ test("activity menu opens the File submenu", async ({ page }) => {
   await page.goto(VSCODE_URL, { waitUntil: "networkidle" });
 
   await page.locator("#activity-menu").click();
-  const root = page.locator(".app-menu-flyout--root");
+  const root = page.locator(".lg-popup-menu-popover.app-flyout");
   await expect(root).toBeVisible();
-  await expect(root.locator(".app-menu-flyout__item").first()).toBeFocused();
-  await expect(root.locator(".app-menu-flyout__label")).toHaveText([
+  await expect(root.locator(".lg-popup-menu__item").first()).toBeFocused();
+  await expect(root.locator(".lg-popup-menu__label")).toHaveText([
     "File",
     "Edit",
     "Selection",
@@ -124,10 +124,10 @@ test("activity menu opens the File submenu", async ({ page }) => {
   expect(menuBox && headerBox).toBeTruthy();
   expect(Math.abs((menuBox?.y ?? 0) - (headerBox?.y ?? 0))).toBeLessThanOrEqual(1);
 
-  await root.locator(".app-menu-flyout__item", { hasText: "File" }).hover();
-  const submenu = page.locator(".app-menu-flyout--submenu");
+  await root.locator(".lg-popup-menu__item", { hasText: "File" }).hover();
+  const submenu = page.locator(".lg-popover--submenu .lg-popup-menu");
   await expect(submenu).toBeVisible();
-  await expect(submenu.locator(".app-menu-flyout__label")).toHaveText([
+  await expect(submenu.locator(".lg-popup-menu__label")).toHaveText([
     "New Text File",
     "New File…",
     "Open File…",
@@ -200,9 +200,9 @@ test("the bottom-left Manage menu mirrors the VS Code manage flyout", async ({ p
   await expect(page.locator("#manage-button")).toBeVisible();
   await page.locator("#manage-button").click();
 
-  const menu = page.locator(".app-menu-flyout--root");
+  const menu = page.locator(".lg-popup-menu-popover.app-flyout");
   await expect(menu).toBeVisible();
-  await expect(menu.locator(".app-menu-flyout__label")).toHaveText([
+  await expect(menu.locator(".lg-popup-menu__label")).toHaveText([
     "Command Palette…",
     "Profile (Default)",
     "Settings",
@@ -215,42 +215,48 @@ test("the bottom-left Manage menu mirrors the VS Code manage flyout", async ({ p
     "Backup and Sync Settings…",
     "Check for Updates…"
   ]);
-  await expect(menu.locator(".app-menu-flyout__shortcut")).toHaveText([
+  await expect(menu.locator(".lg-popup-menu__shortcut")).toHaveText([
     "Ctrl+Shift+P",
     "Ctrl+,",
     "Ctrl+Shift+X",
     "Ctrl+K Ctrl+S"
   ]);
-  await expect(menu.locator(".app-menu-flyout__more")).toHaveCount(3);
+  await expect(menu.locator(".lg-popup-menu__submenu-arrow")).toHaveCount(3);
 
-  await menu.locator(".app-menu-flyout__item", { hasText: "Themes" }).hover();
-  const submenu = page.locator(".app-menu-flyout--submenu");
+  await menu.locator(".lg-popup-menu__item", { hasText: "Themes" }).hover();
+  const submenu = page.locator(".lg-popover--submenu .lg-popup-menu");
   await expect(submenu).toBeVisible();
-  await expect(submenu.locator(".app-menu-flyout__label")).toHaveText(["Dark Modern", "Light Modern", "Browse Themes…"]);
-  await expect(submenu.locator(".app-menu-flyout__item--checked")).toContainText("Dark Modern");
+  await expect(submenu.locator(".lg-popup-menu__label")).toHaveText(["Dark Modern", "Light Modern", "Browse Themes…"]);
+  await expect(submenu.locator(".lg-popup-menu__item--checked")).toContainText("Dark Modern");
 
-  await submenu.locator(".app-menu-flyout__item", { hasText: "Light Modern" }).click();
+  await submenu.locator(".lg-popup-menu__item", { hasText: "Light Modern" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-lg-theme", "light");
-  await expect(page.locator(".app-menu-flyout")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu-popover.app-flyout")).toHaveCount(0);
 
   await page.locator("#manage-button").click();
-  await page.locator(".app-menu-flyout__item", { hasText: "Layout Density" }).hover();
+  await page.locator(".lg-popup-menu__item", { hasText: "Layout Density" }).hover();
   await page
-    .locator(".app-menu-flyout--submenu .app-menu-flyout__item", { hasText: "Compact" })
+    .locator(".lg-popover--submenu .lg-popup-menu .lg-popup-menu__item", { hasText: "Compact" })
     .click();
   await expect(page.locator("#app-shell")).toHaveClass(/density-compact/);
-  await expect(page.locator(".app-menu-flyout")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu-popover.app-flyout")).toHaveCount(0);
 
   await page.locator("#manage-button").click();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".app-menu-flyout")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu-popover.app-flyout")).toHaveCount(0);
 
   await page.locator("#account-button").click();
-  await expect(page.locator(".app-menu-flyout__item", { hasText: "You are not signed in" })).toBeVisible();
+  await expect(page.locator(".lg-popup-menu__item", { hasText: "You are not signed in" })).toBeVisible();
   await page.keyboard.press("Escape");
 
+  // 键盘导航：先让指针落在首项（菜单会开在触发按钮上方，避免依赖鼠标残留位置）
   await page.locator("#manage-button").click();
+  const firstItem = page.locator(".lg-popup-menu-popover.app-flyout .lg-popup-menu__item").first();
+  await firstItem.hover();
+  await expect(firstItem).toBeFocused();
   await page.keyboard.press("ArrowDown");
+  await expect(menu.locator(".lg-popup-menu__item").nth(1)).toBeFocused();
+  await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
   await expect(page.locator("#command-palette")).toBeVisible();
   expect(errors).toEqual([]);
@@ -297,9 +303,9 @@ test("title bar history and layout controls work", async ({ page }) => {
   expect(await page.locator("#layout-activity").innerHTML()).toBe(activityIcon);
 
   await page.locator("#titlebar-account").click();
-  await expect(page.locator(".app-menu-flyout__item", { hasText: "You are not signed in" })).toBeVisible();
+  await expect(page.locator(".lg-popup-menu__item", { hasText: "You are not signed in" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".app-menu-flyout")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu-popover.app-flyout")).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });
@@ -317,8 +323,8 @@ test("status bar language and layout menus work", async ({ page }) => {
   await expect(page.locator("#customize-layout")).toBeHidden();
 
   await page.locator("#status-language").click();
-  await expect(page.locator(".app-menu-flyout__item", { hasText: "JSON" })).toBeVisible();
-  await page.locator(".app-menu-flyout__item", { hasText: "JSON" }).click();
+  await expect(page.locator(".lg-popup-menu__item", { hasText: "JSON" })).toBeVisible();
+  await page.locator(".lg-popup-menu__item", { hasText: "JSON" }).click();
   await expect(page.locator("#status-language")).toContainText("JSON");
 
   expect(errors).toEqual([]);
@@ -338,7 +344,7 @@ test("explorer mirrors VS Code file tree chrome", async ({ page }) => {
   await expect(page.locator(".app-timeline__header")).toContainText("Timeline");
 
   await page.locator(".app-sidebar__menu").click();
-  await expect(page.locator(".app-menu-flyout__item", { hasText: "Collapse Folders in Explorer" })).toBeVisible();
+  await expect(page.locator(".lg-popup-menu__item", { hasText: "Collapse Folders in Explorer" })).toBeVisible();
   await page.keyboard.press("Escape");
 
   await page.locator(".app-timeline__header").click();

@@ -113,6 +113,10 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
 - [x] **Phase 15（2026-12-02）**：应用迁移第七批（blender / photocraft / cadcraft / filmcraft / soundcraft）
   - 五个应用的 popup 菜单全部改为 `PopupMenu`；filmcraft 的 toast 同时迁移到 `ToastHost`
   - **菜单迁移收口**：`PopupMenu` 覆盖 15 / 18 个应用；剩余 vscode 的 flyout（自研键盘导航 + 多锚点定位，200+ 行）留作独立改造
+- [x] **Phase 16（2026-12-02）**：vscode flyout 迁移，菜单迁移全部完成
+  - `.app-menu-flyout` → `PopupMenu`：5 种锚点定位改为 `placement` 映射 + `.app-flyout--*` 皮肤类
+  - 组件新增 `submenuTrigger: "hover"`、子菜单继承父菜单皮肤、打开后焦点抢回
+  - **18 个应用里 16 个有菜单，全部走 `PopupMenu`**；菜单层迁移彻底收口
 
 ---
 
