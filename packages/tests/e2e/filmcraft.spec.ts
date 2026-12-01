@@ -81,7 +81,7 @@ test("color workspace exposes scopes and lumetri controls", async ({ page }) => 
   await page.goto(FILMCRAFT_URL);
 
   await page.locator(".fc-workspace-btn").click();
-  await page.locator(".fc-menu-item", { hasText: "Color" }).click();
+  await page.locator(".lg-popup-menu__item", { hasText: "Color" }).click();
 
   await expect(page.locator("#fc-left-tabs")).toContainText("Lumetri Scopes");
   await expect(page.locator("#fc-waveform")).toBeVisible();

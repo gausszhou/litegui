@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased（应用迁移第七批）
+
+### Changed
+
+- `apps/blender`：`.be-popup` → `PopupMenu`，菜单项键盘可达，`data-menu` 触发点不变。
+- `apps/photocraft`：`.pc-popup` → `PopupMenu`，勾选项与锚点 active 态由组件 close 事件回写。
+- `apps/cadcraft`：`.cad-popup`（含 11 项菜单栏）→ `PopupMenu`，移除自维护的外点关闭监听。
+- `apps/filmcraft`：`.fc-menu` → `PopupMenu`；`toast()` → `ToastHost`。
+- `apps/soundcraft`：`.sc-menu` → `PopupMenu`，`divider` → `separator`、快捷键右对齐保持。
+- `PopupMenu` 至此覆盖 15 / 18 个应用，仅 vscode 的 flyout 仍是自研实现。
+
 ## Unreleased（应用迁移第六批）
 
 ### Added

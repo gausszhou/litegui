@@ -3,6 +3,7 @@ import "@gausszhou/litegui-components/style.css";
 import "./editor.css";
 import {
   HeaderBar,
+  PopupMenu,
   StatusBar,
   Timeline,
   Toolbar,
@@ -10,6 +11,7 @@ import {
   TextEditor,
   ImageEditor,
   Viewport,
+  type PopupMenuItem,
   type ViewportObject
 } from "@gausszhou/litegui-components";
 
@@ -175,8 +177,6 @@ let frame = 1;
 let playing = false;
 let statusTimer = 0;
 let statusText = "Select with Left Mouse";
-let popup: HTMLElement | null = null;
-let popupAnchor: HTMLElement | null = null;
 let viewport: Viewport;
 let timeline: Timeline;
 let statusBar: StatusBar;
@@ -318,59 +318,56 @@ interface MenuItem {
   disabled?: boolean;
 }
 
+let activeMenu: PopupMenu | null = null;
+let menuAnchor: HTMLElement | null = null;
+
 function closePopup() {
-  popup?.remove();
-  popup = null;
-  if (popupAnchor) popupAnchor.classList.remove("active");
-  popupAnchor = null;
+  activeMenu?.close();
+  activeMenu = null;
+  menuAnchor?.classList.remove("active");
+  menuAnchor = null;
+}
+
+function toPopupItems(items: MenuItem[]): PopupMenuItem[] {
+  return items.map(item => ({
+    label: item.label,
+    shortcut: item.shortcut,
+    separator: item.separator,
+    disabled: item.disabled,
+    action: item.action
+  }));
+}
+
+function showMenu(items: MenuItem[], target: HTMLElement | { x: number; y: number }, anchor: HTMLElement | null) {
+  closePopup();
+  const menu = new PopupMenu(toPopupItems(items), {
+    className: "be-popup-menu",
+    minWidth: 190,
+    placement: "bottom-start"
+  });
+  menu.on("close", () => {
+    if (activeMenu !== menu) return;
+    activeMenu = null;
+    menuAnchor?.classList.remove("active");
+    menuAnchor = null;
+  });
+  menu.open(target);
+  activeMenu = menu;
+  menuAnchor = anchor;
+  anchor?.classList.add("active");
 }
 
 function openMenuAt(x: number, y: number, items: MenuItem[]) {
-  closePopup();
-  const menu = document.createElement("div");
-  menu.className = "be-popup";
-  for (const item of items) {
-    if (item.separator) {
-      const sep = document.createElement("div");
-      sep.className = "be-popup-sep";
-      menu.appendChild(sep);
-      continue;
-    }
-    const row = document.createElement("div");
-    row.className = "be-popup-item" + (item.disabled ? " disabled" : "");
-    row.innerHTML = `<span>${item.label ?? ""}</span>${item.shortcut ? `<span class="be-shortcut">${item.shortcut}</span>` : ""}`;
-    row.addEventListener("click", () => {
-      closePopup();
-      item.action?.();
-    });
-    menu.appendChild(row);
-  }
-  document.body.appendChild(menu);
-  const rect = menu.getBoundingClientRect();
-  menu.style.left = `${Math.max(4, Math.min(x, window.innerWidth - rect.width - 6))}px`;
-  menu.style.top = `${Math.max(4, Math.min(y, window.innerHeight - rect.height - 6))}px`;
-  popup = menu;
+  showMenu(items, { x, y }, null);
 }
 
 function openMenuFrom(anchor: HTMLElement, items: MenuItem[]) {
-  if (popup && popupAnchor === anchor) {
+  if (activeMenu && menuAnchor === anchor) {
     closePopup();
     return;
   }
-  closePopup();
-  const rect = anchor.getBoundingClientRect();
-  openMenuAt(rect.left, rect.bottom + 1, items);
-  popupAnchor = anchor;
-  anchor.classList.add("active");
+  showMenu(items, anchor, anchor);
 }
-
-document.addEventListener("mousedown", (event) => {
-  if (!popup) return;
-  const target = event.target as Node;
-  if (popup.contains(target)) return;
-  if (popupAnchor && popupAnchor.contains(target)) return;
-  closePopup();
-});
 
 /* ------------------------------------------------------------------ */
 /* top bar                                                             */

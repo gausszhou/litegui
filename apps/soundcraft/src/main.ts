@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, StatusBar } from "@gausszhou/litegui-components";
+import { HeaderBar, PopupMenu, StatusBar, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { AudioEngine, amplitudeToMeter, bounceWav, clipPeaks, trackAmplitude } from "./engine";
 import {
@@ -1009,40 +1009,31 @@ class SoundCraft {
     return items;
   }
 
+  private menu: PopupMenu | null = null;
+
   private openMenuAt(x: number, y: number, items: MenuItem[]): void {
     this.closeMenus();
-    const menu = document.createElement("div");
-    menu.className = "sc-menu";
-    menu.style.left = `${x}px`;
-    menu.style.top = `${y}px`;
-    menu.innerHTML = items
-      .map((item, index) =>
-        item.divider
-          ? `<span class="sc-menu-sep"></span>`
-          : `<button class="sc-menu-item${item.disabled ? " is-disabled" : ""}" data-index="${index}">
-              <span class="sc-menu-check">${item.checked ? "✓" : ""}</span>
-              <span class="sc-menu-label">${item.label}</span>
-              <span class="sc-menu-shortcut">${item.shortcut ?? ""}</span>
-            </button>`
-      )
-      .join("");
-    menu.addEventListener("click", event => {
-      const target = event.target as HTMLElement;
-      const index = Number(target.closest<HTMLElement>("[data-index]")?.dataset.index);
-      const item = items[index];
-      if (!item || item.disabled || item.divider) return;
-      menu.remove();
+    const popupItems: PopupMenuItem[] = items.map(item => ({
+      label: item.label,
+      shortcut: item.shortcut,
+      checked: item.checked,
+      disabled: item.disabled,
+      separator: item.divider,
+      action: item.action
+    }));
+    const popup = new PopupMenu(popupItems, { className: "sc-popup-menu", minWidth: 226, placement: "bottom-start" });
+    popup.on("close", () => {
+      if (this.menu !== popup) return;
+      this.menu = null;
       document.querySelectorAll(".sc-menu-btn.is-open").forEach(button => button.classList.remove("is-open"));
-      item.action?.();
     });
-    document.body.appendChild(menu);
-    const rect = menu.getBoundingClientRect();
-    if (rect.right > window.innerWidth - 8) menu.style.left = `${window.innerWidth - rect.width - 8}px`;
-    if (rect.bottom > window.innerHeight - 8) menu.style.top = `${Math.max(8, window.innerHeight - rect.height - 8)}px`;
+    popup.open({ x, y });
+    this.menu = popup;
   }
 
   private closeMenus(): void {
-    document.querySelectorAll(".sc-menu").forEach(menu => menu.remove());
+    this.menu?.close();
+    this.menu = null;
     document.querySelectorAll(".sc-menu-btn.is-open").forEach(button => button.classList.remove("is-open"));
   }
 

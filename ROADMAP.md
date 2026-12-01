@@ -110,6 +110,9 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
     `initMenus()` 变空实现（外点/Esc/resize 由组件负责）
   - `PopupMenuItem` 新增 `swatchGrid`（多列色块网格 + onSelect），承接 GridCraft 的填充/边框色板
   - **菜单/浮层迁移至此全部完成**：13 个应用（含改造前的 vscode / anicraft 试点）
+- [x] **Phase 15（2026-12-02）**：应用迁移第七批（blender / photocraft / cadcraft / filmcraft / soundcraft）
+  - 五个应用的 popup 菜单全部改为 `PopupMenu`；filmcraft 的 toast 同时迁移到 `ToastHost`
+  - **菜单迁移收口**：`PopupMenu` 覆盖 15 / 18 个应用；剩余 vscode 的 flyout（自研键盘导航 + 多锚点定位，200+ 行）留作独立改造
 
 ---
 
