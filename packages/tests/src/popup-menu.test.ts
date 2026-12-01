@@ -133,6 +133,59 @@ describe("PopupMenu", () => {
     expect(menu.isOpen).toBe(false);
   });
 
+  it("renders an optional hint next to the label", () => {
+    const menu = new PopupMenu([{ label: "导出", hint: "PDF" }]);
+    menu.open(anchor());
+    const hint = menu.root.querySelector(".lg-popup-menu__hint")!;
+    expect(hint.textContent).toBe("PDF");
+    menu.close();
+  });
+
+  it("renders swatches and can place the check at the end", () => {
+    const menu = new PopupMenu([
+      { label: "红色", swatch: "#ff0000", checked: true, checkPosition: "end" }
+    ]);
+    menu.open(anchor());
+    const row = menu.root.querySelector<HTMLElement>(".lg-popup-menu__item")!;
+    const swatch = row.querySelector<HTMLElement>(".lg-popup-menu__swatch")!;
+    expect(swatch.style.background).toContain("255, 0, 0");
+    const children = [...row.children];
+    expect(children.at(-1)!.classList.contains("lg-popup-menu__check")).toBe(true);
+    menu.close();
+  });
+
+  it("renders a swatch grid block and reports the picked color", () => {
+    const picked: string[] = [];
+    const menu = new PopupMenu([
+      { label: "填充", swatchGrid: { colors: ["#ff0000", "#00ff00", "transparent"], columns: 3, onSelect: c => picked.push(c) } }
+    ]);
+    menu.open(anchor());
+
+    const cells = menu.root.querySelectorAll<HTMLElement>(".lg-popup-menu__swatch-cell");
+    expect(cells).toHaveLength(3);
+    expect(cells[2].title).toBe("No fill");
+
+    cells[1].click();
+    expect(picked).toEqual(["#00ff00"]);
+    expect(menu.isOpen).toBe(false);
+  });
+
+  it("applies extra attributes to the row for automation hooks", () => {
+    const menu = new PopupMenu([{ label: "显示标尺", attrs: { "data-command": "show-rulers" } }]);
+    menu.open(anchor());
+    expect(menu.root.querySelector('[data-command="show-rulers"]')).toBeTruthy();
+    menu.close();
+  });
+
+  it("applies the app className to both popover and menu root", () => {
+    const menu = new PopupMenu([{ label: "a" }], { className: "app-menu" });
+    menu.open(anchor());
+    expect(menu.root.classList.contains("app-menu")).toBe(true);
+    expect(menu.popover.root.classList.contains("app-menu")).toBe(true);
+    expect(menu.popover.root.classList.contains("lg-popup-menu-popover")).toBe(true);
+    menu.close();
+  });
+
   it("replaces items and exposes openPopupMenu", () => {
     const menu = new PopupMenu([{ label: "one" }]);
     menu.open(anchor());

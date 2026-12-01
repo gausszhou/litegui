@@ -1901,9 +1901,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* ---------------------------------------------------------------- menus */
 
-.tc-menu-pop {
-  position: fixed;
-  z-index: 3000;
+.tc-popup-menu.lg-popup-menu-popover {
   min-width: 228px;
   padding: 4px;
   background: #262d36;
@@ -1914,75 +1912,53 @@ input[type="number"]::-webkit-outer-spin-button {
   font-size: 11.5px;
 }
 
-.tc-menu-pop__item {
-  display: grid;
-  grid-template-columns: 16px 18px 1fr auto;
-  align-items: center;
-  gap: 2px;
-  width: 100%;
-  height: 26px;
-  padding: 0 6px 0 4px;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: inherit;
-  font-size: 11.5px;
-  text-align: left;
+.tc-popup-menu.lg-popup-menu {
+  padding: 0;
 }
 
-.tc-menu-pop__item:hover:not(:disabled) {
+.tc-popup-menu--context.lg-popup-menu-popover {
+  min-width: 236px;
+}
+
+.tc-popup-menu .lg-popup-menu__item {
+  height: 26px;
+  min-height: 26px;
+  padding: 0 6px 0 4px;
+  border-radius: 3px;
+  color: inherit;
+  font-size: 11.5px;
+}
+
+.tc-popup-menu .lg-popup-menu__item--active {
   background: #38424f;
   color: #f1f4f8;
 }
 
-.tc-menu-pop__item:disabled {
+.tc-popup-menu .lg-popup-menu__item--disabled {
   opacity: 0.4;
 }
 
-.tc-menu-pop__check {
-  display: inline-grid;
-  place-items: center;
+.tc-popup-menu .lg-popup-menu__check {
   color: var(--tc-accent-strong);
 }
 
-.tc-menu-pop__icon-gap {
-  display: block;
-  width: 14px;
+.tc-popup-menu .lg-popup-menu__icon {
+  width: 18px;
+  flex-basis: 18px;
 }
 
-.tc-menu-pop__label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tc-menu-pop__shortcut {
+.tc-popup-menu .lg-popup-menu__shortcut {
+  margin-left: 18px;
   color: #7d8896;
   font-size: 10px;
-  margin-left: 18px;
 }
 
-.tc-menu-pop__sep {
+.tc-popup-menu .lg-popup-menu__separator {
   height: 1px;
-  background: #39424f;
   margin: 4px 6px;
+  background: #39424f;
 }
 
-.tc-menu-pop--context {
-  min-width: 236px;
-}
-
-[data-theme="light"] .tc-menu-pop {
-  background: #ffffff;
-  border-color: #ced5de;
-  color: #2c3540;
-  box-shadow: 0 10px 30px rgba(20, 30, 45, 0.18);
-}
-
-[data-theme="light"] .tc-menu-pop__item:hover:not(:disabled) {
-  background: #e9eef4;
-  color: #11161c;
-}
 
 [data-theme="light"] .tc-menu-pop__sep {
   background: #e3e8ee;
@@ -2318,22 +2294,11 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* ---------------------------------------------------------------- toasts */
 
-.tc-toasts {
-  position: fixed;
-  left: 50%;
-  bottom: 40px;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  z-index: 4000;
-  pointer-events: none;
+.tc-toast-host {
+  bottom: 36px;
 }
 
 .tc-toast {
-  display: flex;
-  align-items: center;
   gap: 8px;
   padding: 7px 13px;
   background: rgba(20, 24, 30, 0.96);
@@ -2342,9 +2307,12 @@ input[type="number"]::-webkit-outer-spin-button {
   color: #dde3ea;
   font-size: 11px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.tc-toast__body {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .tc-toast.is-visible {

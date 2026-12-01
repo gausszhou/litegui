@@ -1,5 +1,6 @@
 import type { Document, Frame, Swatch } from "./types";
 import { cmykLabel, swatchById, swatchHex } from "./color";
+import { PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 
 export function escapeHtml(text: string): string {
@@ -121,63 +122,40 @@ export interface MenuItem {
   action?: () => void;
 }
 
+let activeMenu: PopupMenu | null = null;
+
+/** 关闭当前弹出菜单（遮罩/外点由组件处理，这里只清引用） */
+export function closePopovers(): void {
+  activeMenu?.close();
+  activeMenu = null;
+}
+
+/** 弹出菜单：委托组件的 PopupMenu，保留 app 侧 MenuItem 与定位语义 */
 export function openPopover(
   x: number,
   y: number,
   items: MenuItem[],
   options: { alignRight?: boolean; minWidth?: number } = {}
 ): void {
-  document.querySelectorAll(".dc-menu").forEach(menu => menu.remove());
-  const menu = document.createElement("div");
-  menu.className = "dc-menu";
-  menu.style.minWidth = `${options.minWidth ?? 208}px`;
-  menu.innerHTML = items
-    .map((item, index) => {
-      if (item.separator) return '<div class="dc-menu-separator"></div>';
-      return `<button class="dc-menu-item${item.disabled ? " is-disabled" : ""}" data-menu-index="${index}" ${
-        item.disabled ? "disabled" : ""
-      }><span class="dc-menu-check">${item.checked ? "✓" : ""}</span><span class="dc-menu-label">${escapeHtml(
-        item.label ?? ""
-      )}</span>${item.shortcut ? `<span class="dc-menu-shortcut">${escapeHtml(item.shortcut)}</span>` : ""}</button>`;
-    })
-    .join("");
-  menu.addEventListener("click", event => {
-    if ((event.target as HTMLElement).closest(".dc-menu-item")) return;
-    event.stopPropagation();
+  closePopovers();
+  const mapped: PopupMenuItem[] = items.map(item => ({
+    label: item.label,
+    shortcut: item.shortcut,
+    checked: item.checked,
+    disabled: item.disabled,
+    separator: item.separator,
+    action: item.action
+  }));
+  const menu = new PopupMenu(mapped, {
+    className: "dc-popup-menu",
+    minWidth: options.minWidth ?? 208,
+    placement: options.alignRight ? "bottom-end" : "bottom-start"
   });
-  document.body.appendChild(menu);
-  const rect = menu.getBoundingClientRect();
-  const left = options.alignRight ? Math.max(8, x - rect.width) : x;
-  const top = Math.min(y, window.innerHeight - rect.height - 8);
-  menu.style.left = `${Math.min(left, window.innerWidth - rect.width - 8)}px`;
-  menu.style.top = `${Math.max(8, top)}px`;
-  menu.querySelectorAll<HTMLElement>("[data-menu-index]").forEach(item => {
-    item.addEventListener("click", () => {
-      const index = Number(item.dataset.menuIndex);
-      const entry = items[index];
-      menu.remove();
-      if (entry && !entry.disabled) entry.action?.();
-    });
+  menu.on("close", () => {
+    if (activeMenu === menu) activeMenu = null;
   });
-  const cleanup = () => {
-    document.removeEventListener("pointerdown", close, true);
-    document.removeEventListener("keydown", onKey, true);
-  };
-  const close = (event: PointerEvent) => {
-    if (!menu.contains(event.target as Node)) {
-      cleanup();
-      menu.remove();
-    }
-  };
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      cleanup();
-      menu.remove();
-    }
-  };
-  document.addEventListener("pointerdown", close, true);
-  document.addEventListener("keydown", onKey, true);
+  menu.open({ x, y });
+  activeMenu = menu;
 }
 
 /* ------------------------------------------------------------------ */
@@ -247,17 +225,9 @@ export function closeModals(): void {
 /* Toast                                                               */
 /* ------------------------------------------------------------------ */
 
-let toastTimer = 0;
+const dcToasts = new ToastHost({ placement: "bottom", duration: 2200, className: "dc-toast-host" });
 
 export function toast(message: string): void {
-  let element = document.querySelector<HTMLElement>(".dc-toast");
-  if (!element) {
-    element = document.createElement("div");
-    element.className = "dc-toast";
-    document.body.appendChild(element);
-  }
-  element.textContent = message;
-  element.classList.add("is-visible");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => element?.classList.remove("is-visible"), 2200);
+  dcToasts.show(message, { id: "dc-toast", className: "dc-toast" });
 }
+

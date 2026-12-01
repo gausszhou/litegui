@@ -21,7 +21,9 @@ import {
 } from "./scene";
 import { downloadPng, downloadText, documentSvg, Stage } from "./stage";
 import { buildFontCss, textToOutlinePath } from "./display-font";
-import { buildMenu, openModal, positionMenu, type MenuItem } from "./overlay";
+import { createMenu, openModal, type MenuItem } from "./overlay";
+import type { PopupMenu } from "@gausszhou/litegui-components";
+import { ToastHost } from "@gausszhou/litegui-components";
 import { showAboutDialog, showHistoryDialog, showSearchDialog, showShortcutsDialog } from "./dialogs";
 import { nearestPointIndex, nearestSegment, pointInPolygon, simplifyPoints, smoothPoints } from "./path-tools";
 import { round } from "./number";
@@ -268,7 +270,7 @@ class Editor implements EditorContext {
   private future: Snapshot[] = [];
   private clipboard: VecObject[] | null = null;
   private fileInput!: HTMLInputElement;
-  private menu: HTMLElement | null = null;
+  private menu: PopupMenu | null = null;
   private menuAnchor: HTMLElement | null = null;
   private drag: DragState | null = null;
   private spaceDown = false;
@@ -280,7 +282,6 @@ class Editor implements EditorContext {
   private frames = 0;
   private fps = 60;
   private fpsStamp = performance.now();
-  private toastTimer = 0;
   private measureMode = false;
   private defaultHint = "单击以选择对象 | Shift+单击以选择多个对象 | Alt+拖动以复制对象";
 
@@ -339,7 +340,7 @@ class Editor implements EditorContext {
       event => {
         if (!this.menu) return;
         const target = event.target as Node;
-        if (this.menu.contains(target)) return;
+        if (this.menu.popover.root.contains(target)) return;
         if (this.menuAnchor && this.menuAnchor.contains(target)) return;
         this.closeMenu();
       },
@@ -764,21 +765,28 @@ class Editor implements EditorContext {
       return;
     }
     this.closeMenu();
-    const menu = buildMenu(items, () => this.closeMenu());
-    document.body.appendChild(menu);
-    const rect = anchor.getBoundingClientRect();
-    positionMenu(menu, rect.left, rect.bottom + 4);
+    const menu = createMenu(items, () => this.closeMenu());
+    // 组件自己处理外点/Esc，关闭时把 app 侧状态（锚点高亮、引用）同步回来
+    menu.on("close", () => {
+      if (this.menu === menu) this.resetMenuState();
+    });
+    menu.open(anchor);
     this.menu = menu;
     this.menuAnchor = anchor;
     anchor.classList.add("is-open");
   }
 
-  private closeMenu() {
-    this.menu?.remove();
+  private resetMenuState() {
     this.menu = null;
     this.menuAnchor?.classList.remove("is-open");
     this.menuAnchor = null;
     document.querySelectorAll(".vc-menu-btn.is-open").forEach(button => button.classList.remove("is-open"));
+  }
+
+  private closeMenu() {
+    const menu = this.menu;
+    menu?.close();
+    this.resetMenuState();
   }
 
   /* ------------------------- 选择 / 数据 ------------------------- */
@@ -979,17 +987,10 @@ class Editor implements EditorContext {
     }
   }
 
+  private toasts = new ToastHost({ placement: "bottom", duration: 2000, className: "vc-toast-host" });
+
   toast(message: string) {
-    let element = document.querySelector<HTMLElement>(".vc-toast");
-    if (!element) {
-      element = document.createElement("div");
-      element.className = "vc-toast";
-      document.body.appendChild(element);
-    }
-    element.textContent = message;
-    element.classList.add("is-visible");
-    if (this.toastTimer) window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => element?.classList.remove("is-visible"), 2000);
+    this.toasts.show(message, { id: "vc-toast", className: "vc-toast" });
   }
 
   private tickFps() {
@@ -2503,9 +2504,11 @@ class Editor implements EditorContext {
 
   private openMenuAt(x: number, y: number, items: MenuItem[]) {
     this.closeMenu();
-    const menu = buildMenu(items, () => this.closeMenu());
-    document.body.appendChild(menu);
-    positionMenu(menu, x, y);
+    const menu = createMenu(items, () => this.closeMenu());
+    menu.on("close", () => {
+      if (this.menu === menu) this.resetMenuState();
+    });
+    menu.open({ x, y });
     this.menu = menu;
   }
 

@@ -1832,9 +1832,7 @@ kbd {
 
 /* ------------------------------------------------------------------ popup menus */
 
-.pf-popup {
-  position: fixed;
-  z-index: 1000;
+.pf-popup-menu.lg-popup-menu-popover {
   min-width: 216px;
   padding: 5px;
   border: 1px solid var(--pf-border);
@@ -1843,69 +1841,56 @@ kbd {
   box-shadow: 0 14px 40px rgba(40, 30, 15, 0.24);
 }
 
-.pf-popup-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: 100%;
-  height: 28px;
-  padding: 0 7px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--pf-text);
-  font-size: 12px;
-  text-align: left;
+.pf-popup-menu.lg-popup-menu {
+  padding: 0;
 }
 
-.pf-popup-item:hover:not(:disabled) {
+.pf-popup-menu .lg-popup-menu__item {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 7px;
+  border-radius: 5px;
+  color: var(--pf-text);
+  font-size: 12px;
+}
+
+.pf-popup-menu .lg-popup-menu__item--active {
   background: var(--pf-accent);
   color: #fff;
 }
 
-.pf-popup-item:disabled {
+.pf-popup-menu .lg-popup-menu__item--disabled {
   opacity: 0.42;
-  cursor: default;
 }
 
-.pf-popup-check {
-  display: grid;
-  place-items: center;
+.pf-popup-menu .lg-popup-menu__check {
   width: 15px;
-  flex: 0 0 15px;
-  color: inherit;
+  flex-basis: 15px;
 }
 
-.pf-popup-icon {
-  display: grid;
-  place-items: center;
+.pf-popup-menu .lg-popup-menu__icon {
   width: 16px;
-  flex: 0 0 16px;
+  flex-basis: 16px;
   color: var(--pf-muted);
 }
 
-.pf-popup-item:hover:not(:disabled) .pf-popup-icon {
+.pf-popup-menu .lg-popup-menu__item--active .lg-popup-menu__icon {
   color: #fff;
 }
 
-.pf-popup-label {
-  flex: 1;
-  white-space: nowrap;
-}
-
-.pf-popup-hint,
-.pf-popup-shortcut {
+.pf-popup-menu .lg-popup-menu__hint,
+.pf-popup-menu .lg-popup-menu__shortcut {
+  margin-left: 10px;
   color: var(--pf-dim);
   font-size: 10px;
-  white-space: nowrap;
 }
 
-.pf-popup-item:hover:not(:disabled) .pf-popup-hint,
-.pf-popup-item:hover:not(:disabled) .pf-popup-shortcut {
+.pf-popup-menu .lg-popup-menu__item--active .lg-popup-menu__hint,
+.pf-popup-menu .lg-popup-menu__item--active .lg-popup-menu__shortcut {
   color: rgba(255, 255, 255, 0.78);
 }
 
-.pf-popup-sep {
+.pf-popup-menu .lg-popup-menu__separator {
   height: 1px;
   margin: 4px 6px;
   background: var(--pf-border);
@@ -2571,36 +2556,30 @@ kbd {
 
 /* ------------------------------------------------------------------ toasts */
 
-.pf-toasts {
-  position: fixed;
+.pf-toasts.lg-toast-host {
+  left: auto;
   right: 22px;
   bottom: 42px;
-  z-index: 1300;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  pointer-events: none;
+  transform: none;
+  align-items: flex-end;
 }
 
 .pf-toast {
-  display: flex;
-  align-items: center;
   gap: 8px;
   max-width: 360px;
   padding: 9px 13px;
   border-radius: 8px;
   background: #26221c;
+  border: 0;
   color: #f4efe4;
   box-shadow: 0 10px 30px rgba(20, 14, 6, 0.35);
   font-size: 11.5px;
-  line-height: 1.4;
-  animation: pf-toast-in 0.18s ease-out;
 }
 
-.pf-toast.is-leaving {
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+.pf-toast-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .pf-toast-dot {
@@ -2611,11 +2590,15 @@ kbd {
   background: #e0b35e;
 }
 
-.pf-toast-success .pf-toast-dot {
+.pf-toast.lg-toast--success .pf-toast-dot {
   background: #79b98a;
 }
 
-.pf-toast-warning .pf-toast-dot {
+.pf-toast.lg-toast--danger .pf-toast-dot {
+  background: #e07a5f;
+}
+
+.pf-toast.lg-toast--warning .pf-toast-dot {
   background: #e07a5f;
 }
 

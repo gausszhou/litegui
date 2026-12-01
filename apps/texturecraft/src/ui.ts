@@ -1,3 +1,4 @@
+import { PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 
 export function el<K extends keyof HTMLElementTagNameMap>(
@@ -122,110 +123,49 @@ export interface MenuEntry {
   action?: () => void;
 }
 
-let activeMenu: { root: HTMLElement; cleanup: () => void } | null = null;
+let activeMenu: PopupMenu | null = null;
 
 export function closeMenus(): void {
-  activeMenu?.cleanup();
+  activeMenu?.close();
   activeMenu = null;
 }
 
-export function openMenu(anchor: HTMLElement, entries: MenuEntry[], align: "left" | "right" = "left"): void {
-  closeMenus();
-  const root = el("div", "tc-menu-pop");
-  root.setAttribute("role", "menu");
-  for (const entry of entries) {
-    if (entry.separator) {
-      root.appendChild(el("div", "tc-menu-pop__sep"));
-      continue;
-    }
-    const item = el("button", "tc-menu-pop__item");
-    item.type = "button";
-    item.setAttribute("role", "menuitem");
-    if (entry.disabled) item.disabled = true;
-    item.innerHTML = `
-      <span class="tc-menu-pop__check">${entry.checked ? icon("check", 12) : ""}</span>
-      ${entry.icon ? icon(entry.icon, 14) : '<span class="tc-menu-pop__icon-gap"></span>'}
-      <span class="tc-menu-pop__label">${entry.label ?? ""}</span>
-      ${entry.shortcut ? `<span class="tc-menu-pop__shortcut">${entry.shortcut}</span>` : ""}`;
-    item.addEventListener("click", () => {
-      closeMenus();
-      entry.action?.();
-    });
-    root.appendChild(item);
-  }
-  document.body.appendChild(root);
-  const rect = anchor.getBoundingClientRect();
-  root.style.top = `${Math.round(rect.bottom + 3)}px`;
-  if (align === "right") root.style.left = `${Math.round(rect.right - root.offsetWidth)}px`;
-  else root.style.left = `${Math.round(rect.left)}px`;
-  // keep the popup on screen
-  const bounds = root.getBoundingClientRect();
-  if (bounds.right > window.innerWidth - 8) {
-    root.style.left = `${Math.max(8, window.innerWidth - bounds.width - 8)}px`;
-  }
+export function isMenuOpen(): boolean {
+  return Boolean(activeMenu?.isOpen);
+}
 
-  const onPointerDown = (event: PointerEvent) => {
-    if (!root.contains(event.target as Node) && event.target !== anchor) closeMenus();
-  };
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeMenus();
-    }
-  };
-  document.addEventListener("pointerdown", onPointerDown, true);
-  document.addEventListener("keydown", onKey);
-  const cleanup = () => {
-    document.removeEventListener("pointerdown", onPointerDown, true);
-    document.removeEventListener("keydown", onKey);
-    root.remove();
-  };
-  activeMenu = { root, cleanup };
+/** 把 app 的 MenuEntry 映射成组件条目 */
+function toPopupItems(entries: MenuEntry[]): PopupMenuItem[] {
+  return entries.map(entry => ({
+    label: entry.label,
+    shortcut: entry.shortcut,
+    icon: entry.icon,
+    checked: entry.checked,
+    disabled: entry.disabled,
+    separator: entry.separator,
+    action: entry.action
+  }));
+}
+
+function showMenu(anchor: { x: number; y: number } | HTMLElement, entries: MenuEntry[], placement: "bottom-start" | "bottom-end", extraClass = ""): void {
+  closeMenus();
+  const menu = new PopupMenu(toPopupItems(entries), {
+    className: ["tc-popup-menu", extraClass].filter(Boolean).join(" "),
+    placement
+  });
+  menu.on("close", () => {
+    if (activeMenu === menu) activeMenu = null;
+  });
+  menu.open(anchor);
+  activeMenu = menu;
+}
+
+export function openMenu(anchor: HTMLElement, entries: MenuEntry[], align: "left" | "right" = "left"): void {
+  showMenu(anchor, entries, align === "right" ? "bottom-end" : "bottom-start");
 }
 
 export function contextMenu(x: number, y: number, entries: MenuEntry[]): void {
-  closeMenus();
-  const root = el("div", "tc-menu-pop tc-menu-pop--context");
-  root.setAttribute("role", "menu");
-  for (const entry of entries) {
-    if (entry.separator) {
-      root.appendChild(el("div", "tc-menu-pop__sep"));
-      continue;
-    }
-    const item = el("button", "tc-menu-pop__item");
-    item.type = "button";
-    item.disabled = Boolean(entry.disabled);
-    item.innerHTML = `
-      <span class="tc-menu-pop__check">${entry.checked ? icon("check", 12) : ""}</span>
-      ${entry.icon ? icon(entry.icon, 14) : '<span class="tc-menu-pop__icon-gap"></span>'}
-      <span class="tc-menu-pop__label">${entry.label ?? ""}</span>
-      ${entry.shortcut ? `<span class="tc-menu-pop__shortcut">${entry.shortcut}</span>` : ""}`;
-    item.addEventListener("click", () => {
-      closeMenus();
-      entry.action?.();
-    });
-    root.appendChild(item);
-  }
-  document.body.appendChild(root);
-  const bounds = root.getBoundingClientRect();
-  root.style.top = `${Math.min(y, window.innerHeight - bounds.height - 8)}px`;
-  root.style.left = `${Math.min(x, window.innerWidth - bounds.width - 8)}px`;
-  const onPointerDown = (event: PointerEvent) => {
-    if (!root.contains(event.target as Node)) closeMenus();
-  };
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === "Escape") closeMenus();
-  };
-  document.addEventListener("pointerdown", onPointerDown, true);
-  document.addEventListener("keydown", onKey);
-  activeMenu = {
-    root,
-    cleanup: () => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("keydown", onKey);
-      root.remove();
-    }
-  };
+  showMenu({ x, y }, entries, "bottom-start", "tc-popup-menu--context");
 }
 
 export interface ModalOptions {
@@ -302,16 +242,12 @@ export function button(label: string, className = "tc-btn", action?: () => void)
   return element;
 }
 
+const tcToasts = new ToastHost({ placement: "bottom", duration: 2800, className: "tc-toast-host" });
+
 export function toast(message: string, timeout = 2800): void {
-  const container = document.querySelector<HTMLElement>("#tc-toasts");
-  if (!container) return;
-  const item = el("div", "tc-toast", `<span class="tc-toast__dot"></span><span>${message}</span>`);
-  container.appendChild(item);
-  requestAnimationFrame(() => item.classList.add("is-visible"));
-  window.setTimeout(() => {
-    item.classList.remove("is-visible");
-    window.setTimeout(() => item.remove(), 240);
-  }, timeout);
+  const body = el("span", "tc-toast__body");
+  body.append(el("span", "tc-toast__dot"), el("span", "", message));
+  tcToasts.show(body, { tone: "info", duration: timeout, className: "tc-toast" });
 }
 
 export function section(title: string, content: HTMLElement | string, collapsed = false): HTMLElement {

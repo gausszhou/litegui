@@ -274,3 +274,16 @@
   border-radius: var(--lg-radius-sm);
   vertical-align: middle;
 }
+
+.doc-demo-toolbar-host {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.doc-demo-outliner-host {
+  width: 300px;
+  height: 230px;
+  overflow: hidden;
+  border: 1px solid var(--lg-color-border);
+  border-radius: var(--lg-radius-sm);
+}

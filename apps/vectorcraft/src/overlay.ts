@@ -1,3 +1,5 @@
+import { PopupMenu, type PopupMenuItem } from "@gausszhou/litegui-components";
+
 export interface MenuItem {
   label?: string;
   shortcut?: string;
@@ -9,36 +11,29 @@ export interface MenuItem {
   command?: string;
 }
 
-export function buildMenu(items: MenuItem[], onSelect: () => void): HTMLElement {
-  const menu = document.createElement("div");
-  menu.className = "vc-menu";
-  for (const item of items) {
-    if (item.separator) {
-      const separator = document.createElement("div");
-      separator.className = "vc-menu-sep";
-      menu.appendChild(separator);
-      continue;
-    }
-    const row = document.createElement("button");
-    row.type = "button";
-    row.className = `vc-menu-item${item.disabled ? " is-disabled" : ""}`;
-    if (item.command) row.dataset.command = item.command;
-    row.innerHTML = `<span class="vc-menu-check">${item.checked ? "✓" : ""}</span><span class="vc-menu-label">${
-      item.label ?? ""
-    }</span><span class="vc-menu-shortcut">${item.shortcut ?? ""}</span>`;
-    row.addEventListener("click", () => {
-      if (item.disabled) return;
+/** 把 app 的 MenuItem 映射成组件条目（`command` 透传为 data-command 供 e2e 使用） */
+function toPopupItems(items: MenuItem[], onSelect: () => void): PopupMenuItem[] {
+  return items.map(item => ({
+    label: item.label,
+    shortcut: item.shortcut,
+    checked: item.checked,
+    disabled: item.disabled,
+    separator: item.separator,
+    attrs: item.command ? { "data-command": item.command } : undefined,
+    action: () => {
       onSelect();
       item.action?.();
-    });
-    menu.appendChild(row);
-  }
-  return menu;
+    }
+  }));
 }
 
-export function positionMenu(menu: HTMLElement, x: number, y: number) {
-  menu.style.left = `${Math.max(6, Math.min(x, window.innerWidth - menu.offsetWidth - 8))}px`;
-  menu.style.top = `${Math.max(6, Math.min(y, window.innerHeight - menu.offsetHeight - 8))}px`;
+/** 创建一条菜单（调用方负责 open/close 与锚点状态） */
+export function createMenu(items: MenuItem[], onSelect: () => void): PopupMenu {
+  return new PopupMenu(toPopupItems(items, onSelect), {
+    className: "vc-popup-menu",
+    minWidth: 238,
+    placement: "bottom-start"
+  });
 }
 
 export interface ModalHandle {

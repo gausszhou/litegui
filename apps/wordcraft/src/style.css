@@ -1856,87 +1856,72 @@ textarea:focus-visible {
 
 /* ------------------------------------------------------------------ popups */
 
-.wc-popup {
-  position: fixed;
-  z-index: 130;
+.wc-popup-menu.lg-popup-menu-popover {
   min-width: 170px;
   max-height: 70vh;
   overflow-y: auto;
+  padding: 4px;
   background: var(--wc-page-bg);
   border: 1px solid var(--wc-border-strong);
   border-radius: 4px;
-  box-shadow: 0 8px 26px rgb(0 0 0 / 20%);
-  padding: 4px;
-  font-size: 12.5px;
-  color: var(--wc-text);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 18%);
 }
 
-.wc-popup__item {
-  width: 100%;
+.wc-popup-menu.lg-popup-menu {
+  padding: 0;
+}
+
+.wc-popup-menu .lg-popup-menu__item {
   min-height: 28px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
   padding: 4px 8px;
   border-radius: 2px;
-  text-align: left;
+  color: var(--wc-text);
+  font-size: 12px;
+}
+
+.wc-popup-menu .lg-popup-menu__item--active {
+  background: var(--wc-accent-soft);
   color: var(--wc-text);
 }
 
-.wc-popup__item:hover {
+.wc-popup-menu .lg-popup-menu__item--checked {
   background: var(--wc-accent-soft);
 }
 
-.wc-popup__item.is-checked {
-  background: var(--wc-accent-soft);
-}
-
-.wc-popup__item.is-disabled {
+.wc-popup-menu .lg-popup-menu__item--disabled {
   opacity: 0.5;
-  cursor: default;
 }
 
-.wc-popup__icon {
+.wc-popup-menu .lg-popup-menu__icon {
   width: 17px;
-  height: 17px;
-  display: inline-grid;
-  place-items: center;
+  flex-basis: 17px;
   color: var(--wc-text-muted);
-  flex: none;
 }
 
-.wc-popup__swatch {
+.wc-popup-menu .lg-popup-menu__swatch {
   width: 15px;
   height: 15px;
+  flex-basis: 15px;
   border: 1px solid rgb(0 0 0 / 18%);
   border-radius: 2px;
-  flex: none;
 }
 
-.wc-popup__label {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wc-popup__shortcut {
+.wc-popup-menu .lg-popup-menu__shortcut {
+  margin-left: 12px;
   color: var(--wc-text-muted);
   font-size: 10.5px;
-  margin-left: 12px;
 }
 
-.wc-popup__check {
+.wc-popup-menu .lg-popup-menu__check {
   width: 14px;
-  display: inline-grid;
-  place-items: center;
+  flex-basis: 14px;
   color: var(--wc-accent);
 }
 
-.wc-popup__separator {
+.wc-popup-menu .lg-popup-menu__separator {
   height: 1px;
-  background: var(--wc-border);
   margin: 4px 6px;
+  background: var(--wc-border);
 }
 
 /* ------------------------------------------------------------------ palette */
@@ -2134,34 +2119,25 @@ textarea:focus-visible {
 
 /* ------------------------------------------------------------------ toast */
 
+.wc-toast-host {
+  bottom: 40px;
+}
+
 .wc-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 44px;
-  transform: translate(-50%, 8px);
   background: #323130;
   color: #fff;
   padding: 8px 15px;
+  border: 0;
   border-radius: 4px;
   font-size: 12.5px;
   box-shadow: 0 6px 22px rgb(0 0 0 / 28%);
-  z-index: 200;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.16s ease, transform 0.16s ease;
-  max-width: 520px;
 }
 
-.wc-toast.is-visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.wc-toast[data-tone="success"] {
+.wc-toast.lg-toast--success {
   background: #0f6b3f;
 }
 
-.wc-toast[data-tone="warn"] {
+.wc-toast.lg-toast--warning {
   background: #8a5a00;
 }
 

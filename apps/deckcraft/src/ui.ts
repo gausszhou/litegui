@@ -2,6 +2,7 @@
  * 轻量 UI 层：浮动菜单、弹出面板、模态框、提示条与取色器。
  * 与仓库里其他示例保持一致：不依赖框架，弹层统一挂在 body 上。
  */
+import { PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { PALETTE_ROWS, STANDARD_COLORS } from "./themes";
 
@@ -71,6 +72,8 @@ function isElementAnchor(anchor: SurfaceAnchor): anchor is HTMLElement {
 }
 
 export function closeSurface(): void {
+  activeMenu?.close();
+  activeMenu = null;
   surfaceCleanup?.();
   surface?.remove();
   surface = null;
@@ -79,7 +82,7 @@ export function closeSurface(): void {
 }
 
 export function isSurfaceOpen(): boolean {
-  return surface !== null;
+  return surface !== null || Boolean(activeMenu?.isOpen);
 }
 
 function positionSurface(node: HTMLElement, anchor: SurfaceAnchor): void {
@@ -155,42 +158,41 @@ export interface MenuOptions {
   align?: "start" | "end";
 }
 
+let activeMenu: PopupMenu | null = null;
+
+export function isMenuOpen(): boolean {
+  return Boolean(activeMenu?.isOpen);
+}
+
+/**
+ * 弹出菜单：委托组件的 PopupMenu，仍复用 `mountSurface` 之外的浮层体系。
+ * 保留 app 侧 `MenuItemSpec` / `MenuOptions` 签名。
+ */
 export function openMenu(items: MenuItemSpec[], anchor: SurfaceAnchor, options: MenuOptions = {}): HTMLElement {
-  const menu = el("div", "dc-menu");
-  menu.setAttribute("role", "menu");
-  if (options.width) menu.style.width = `${options.width}px`;
-  for (const item of items) {
-    if (item.separator) {
-      menu.appendChild(el("div", "dc-menu__separator"));
-      continue;
-    }
-    if (item.html) {
-      const block = el("div", "dc-menu__block");
-      block.innerHTML = item.html;
-      menu.appendChild(block);
-      continue;
-    }
-    const button = el("button", "dc-menu__item");
-    button.type = "button";
-    button.setAttribute("role", "menuitem");
-    if (item.danger) button.classList.add("is-danger");
-    if (item.disabled) button.disabled = true;
-    if (item.checked) button.classList.add("is-checked");
-    const iconSlot = el("span", "dc-menu__icon");
-    iconSlot.innerHTML = item.checked ? icon("check", 14) : item.icon ? icon(item.icon, 14) : "";
-    const label = el("span", "dc-menu__label", item.label ?? "");
-    button.append(iconSlot, label);
-    if (item.sublabel) button.appendChild(el("span", "dc-menu__sublabel", item.sublabel));
-    if (item.key) button.appendChild(el("span", "dc-menu__key", item.key));
-    button.addEventListener("click", () => {
-      if (item.disabled) return;
-      closeSurface();
-      item.action?.();
-    });
-    menu.appendChild(button);
-  }
-  menu.classList.add("dc-menu");
-  return mountSurface(menu, `dc-menu-surface ${options.className ?? ""}`.trim(), anchor);
+  closeSurface();
+  const mapped: PopupMenuItem[] = items.map(item => ({
+    label: item.label,
+    icon: item.icon,
+    shortcut: item.key,
+    hint: item.sublabel,
+    checked: item.checked,
+    disabled: item.disabled,
+    danger: item.danger,
+    separator: item.separator,
+    action: item.action
+  }));
+  const menu = new PopupMenu(mapped, {
+    className: "dc-popup-menu",
+    width: options.width,
+    minWidth: 190,
+    placement: options.align === "end" ? "bottom-end" : "bottom-start"
+  });
+  menu.on("close", () => {
+    if (activeMenu === menu) activeMenu = null;
+  });
+  menu.open(anchor);
+  activeMenu = menu;
+  return menu.popover.root;
 }
 
 /* ------------------------------------------------------------------ 弹出面板（形状库、主题库、取色器…） */
@@ -355,25 +357,22 @@ export function openConfirm(
 
 /* ------------------------------------------------------------------ 提示条 */
 
-let toastTimer = 0;
+const dcToasts = new ToastHost({ placement: "bottom", duration: 2600, className: "dc-toast-host" });
 
 export function toast(message: string, kind: "info" | "good" | "warn" = "info"): void {
-  let host = document.getElementById("dc-toast-host");
-  if (!host) {
-    host = el("div", "dc-toast-host");
-    host.id = "dc-toast-host";
-    document.body.appendChild(host);
-  }
-  const node = el("div", `dc-toast dc-toast--${kind}`);
-  const dot = el("span", "dc-toast__dot");
-  node.append(dot, el("span", "dc-toast__text", message));
-  host.appendChild(node);
-  requestAnimationFrame(() => node.classList.add("is-visible"));
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    node.classList.remove("is-visible");
-    window.setTimeout(() => node.remove(), 220);
-  }, 2600);
+  const row = document.createElement("span");
+  row.className = "dc-toast-body";
+  const dot = document.createElement("span");
+  dot.className = "dc-toast__dot";
+  const text = document.createElement("span");
+  text.className = "dc-toast__text";
+  text.textContent = message;
+  row.append(dot, text);
+  dcToasts.show(row, {
+    tone: kind === "good" ? "success" : kind === "warn" ? "warning" : "info",
+    duration: 2600,
+    className: "dc-toast"
+  });
 }
 
 /* ------------------------------------------------------------------ 取色器 */

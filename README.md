@@ -27,7 +27,7 @@ LiteGUI 面向编辑器、调试器、工具台这类需要菜单、面板、分
 - **桌面式布局**：`Area` / `Panel` / `Split` / `Tabs` / `Dialog` / `Menu` 组合出工具台界面。
 - **稳定的核心 + 标注的 experimental**：核心组件承诺 API 兼容；`Inspector`、`Tree`、`ContextMenu`、`Dragger`、`LineEditor`、`ComplexList` 同在 `@gausszhou/litegui-components` 内，但 API 标记为 experimental。
 - **可测试**：Vitest + jsdom 130 个用例（覆盖率约 73%），Playwright 覆盖 Chrome。
-- **可交互文档**：27 个主入口组件各有独立页面，真实渲染 demo 与同源示例代码并存。
+- **可交互文档**：29 个主入口组件各有独立页面，真实渲染 demo 与同源示例代码并存。
 - **可定制**：CSS 变量主题、亮/暗模式、按组件 ESM 子路径入口。
 - **monorepo**：pnpm workspace，按拓扑序构建；`publishConfig` 自动切换 `src` / `dist` 入口。
 
@@ -36,7 +36,7 @@ LiteGUI 面向编辑器、调试器、工具台这类需要菜单、面板、分
 | 路径                  | 说明                                                                                                                              |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/core`       | `@gausszhou/litegui-core`：DOM 工具、事件总线、全局状态、`Widget` 基类、通用工具                                                  |
-| `packages/components` | `@gausszhou/litegui-components`：全部 37 个组件（含 `Inspector`、`Tree`）、`LiteGUI` 命名空间、37 个按组件入口、全局样式          |
+| `packages/components` | `@gausszhou/litegui-components`：全部 38 个组件（含 `Inspector`、`Tree`）、`LiteGUI` 命名空间、38 个按组件入口、全局样式          |
 | `packages/elements`   | `@gausszhou/litegui-elements`：Web Components 适配层（Custom Elements + Shadow DOM），当前覆盖 Button / Checkbox / Panel / Dialog |
 | `packages/tests`      | 私有：Vitest + jsdom、Playwright、Table 基准                                                                                      |
 | `apps/vscode`         | VS Code 风格代码编辑器（Monaco）                                                                                                  |

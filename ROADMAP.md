@@ -75,6 +75,41 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
 - [x] **Phase 7（2026-11-30）**：P1 —— `ColorPicker` / `SwatchGrid`
   - 取色浮层（hex/最近使用/分组色板/系统取色器入口）+ 独立色板网格
   - 只输出 `#rrggbb`，CMYK/专色模型留在应用；13 个单元测试；画廊 27 个入口
+- [x] **Phase 8（2026-11-30）**：P1 —— `Toolbar` v2
+  - 分组 + 分隔线、`toggle`/`button`/`dropdown` 三类工具、禁用/角标/尺寸档位、`updateTool` 增量更新
+  - 可选溢出收纳（默认关闭，避免影响依赖精确工具数的应用）；1.0 用法完全兼容
+  - 16 个单元测试；新增文档页（此前 Toolbar 无文档）；画廊 28 个入口
+- [x] **Phase 9（2026-11-30）**：P1 —— `Outliner`（图层 / 对象树）
+  - 缩进层级、展开折叠、图标或 20×20 缩略图、行内开关（可见/锁定可配）、单选/多选/无选择
+  - 双击重命名、过滤（保留祖先链）、可选拖拽重排、完整键盘导航
+  - 21 个单元测试；文档页 + live demo；画廊 29 个入口
+- [x] **Phase 10（2026-11-30）**：应用迁移第二批（lightcraft / materialcraft / texturecraft）
+  - 三个应用的弹出菜单改为 `PopupMenu`（保留 app 侧 `MenuItemSpec`/`MenuEntry` 签名，调用点零改动）
+  - `toast()` 改为 `ToastHost`（保留 app 类名做皮肤）
+  - `PopupMenu` 的 `className` 现在同时作用于浮层与菜单根，便于一次性接管外框 + 条目皮肤
+  - 顺带删除 texturecraft 里永远匹配不到的浅色菜单覆盖
+  - 19 个应用 e2e 全部通过；materialcraft / texturecraft 的菜单选择器同步更新
+- [x] **Phase 11（2026-12-01）**：应用迁移第三批（pdfcraft / figcraft / deckcraft）
+  - 三个应用的弹出菜单与 toast 全部切到 `PopupMenu` / `ToastHost`
+  - `PopupMenuItem` 新增 `hint`（标签后的次要说明），承接 pdfcraft 与 deckcraft 的 hint/sublabel
+  - deckcraft 的 `closeSurface()` / `isSurfaceOpen()` 现在同时管理菜单与弹出面板
+  - 累计 8 个应用在用新组件（vscode / anicraft / lightcraft / materialcraft / texturecraft / pdfcraft / figcraft / deckcraft）
+- [x] **Phase 12（2026-12-01）**：应用迁移第四批（vectorcraft / designcraft）
+  - vectorcraft：`buildMenu` / `positionMenu` 换成 `createMenu`（返回 `PopupMenu`），
+    外点/Esc 关闭后通过 `menu.on("close")` 回写 app 侧锚点高亮状态
+  - designcraft：`openPopover` → `PopupMenu`，`toast` → `ToastHost`
+  - `PopupMenuItem` 新增 `attrs`（透传到菜单行元素），vectorcraft 用它保留 `data-command` 测试钩子
+  - 累计 10 个应用在用新组件
+- [x] **Phase 13（2026-12-01）**：应用迁移第五批（effectcraft / wordcraft）
+  - effectcraft：`toggleMenu` / `openAddLayerPop` → `PopupMenu`（移除重复的委托点击分支），`toast` → `ToastHost`
+  - wordcraft：`openPopup` → `PopupMenu`（保留 `data-command`/`data-value` 与锚点高亮），`toast` → `ToastHost`
+  - `PopupMenuItem` 新增 `swatch`（行首色块）与 `checkPosition`（勾选标记前置/后置）
+  - 累计 12 个应用在用新组件（18 个应用中的 2/3）
+- [x] **Phase 14（2026-12-02）**：应用迁移第六批（gridcraft）
+  - `menu.ts`（205 行，含表头/色板/子菜单/sticky）整体改为委托 `PopupMenu`；
+    `initMenus()` 变空实现（外点/Esc/resize 由组件负责）
+  - `PopupMenuItem` 新增 `swatchGrid`（多列色块网格 + onSelect），承接 GridCraft 的填充/边框色板
+  - **菜单/浮层迁移至此全部完成**：13 个应用（含改造前的 vscode / anicraft 试点）
 
 ---
 
@@ -502,8 +537,8 @@ shells/                    # build.sh、gh-pages.sh
 
 - [x] `PropertyPanel`（schema 驱动 + `Section`/`NumberField`/`ColorField`，替代旧 `Inspector` 路径）——2026-11-30 完成首版，`ColorField` 暂用原生取色 + hex
 - [x] `ColorPicker` / `SwatchGrid`（14 个应用有色板需求；设计类 app 的 CMYK/专色模型留在 app）——2026-11-30 完成
-- `Toolbar` v2（分组、溢出、下拉画廊）与 `RibbonGroup`
-- `DockPanel`（Tabs + Panel 组合扩展），`TreeView` 行模板 + 行内动作
+- [x] `Toolbar` v2（分组、溢出、下拉）——2026-11-30 完成；`RibbonGroup` 待做（deckcraft/wordcraft 的 ribbon 需要独立 gallery 语义）
+- [x] `Outliner`（图层/对象树，替代 10 个应用的手写行模板）——2026-11-30 完成；`DockPanel` 待做
 - `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）
 - `CurveEditor`、`Split` 完成拖拽后的布局模板
 

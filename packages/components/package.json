@@ -50,7 +50,8 @@
     "./number-field": "./src/entries/number-field.ts",
     "./slider-row": "./src/entries/slider-row.ts",
     "./property-panel": "./src/entries/property-panel.ts",
-    "./color-picker": "./src/entries/color-picker.ts"
+    "./color-picker": "./src/entries/color-picker.ts",
+    "./outliner": "./src/entries/outliner.ts"
   },
   "sideEffects": [
     "*.css"
@@ -229,6 +230,10 @@
       "./color-picker": {
         "types": "./dist/types/entries/color-picker.d.ts",
         "import": "./dist/entries/color-picker.js"
+      },
+      "./outliner": {
+        "types": "./dist/types/entries/outliner.d.ts",
+        "import": "./dist/entries/outliner.js"
       }
     },
     "unpkg": "./dist/index.umd.cjs",

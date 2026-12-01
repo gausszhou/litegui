@@ -9,6 +9,20 @@ export interface PopupMenuItem {
   icon?: string;
   /** 右侧快捷键提示，例如 `Ctrl+C` */
   shortcut?: string;
+  /** 标签后的次要说明（短文本，单行省略） */
+  hint?: string;
+  /** 附加到菜单行元素上的属性，便于测试钩子或自动化标记 */
+  attrs?: Record<string, string>;
+  /** 行首色块（CSS 颜色），与 icon 互斥时可同时显示 */
+  swatch?: string;
+  /** 勾选标记位置，默认 start */
+  checkPosition?: "start" | "end";
+  /** 色板块（颜色菜单用），渲染成多列色块网格；与 label 互斥 */
+  swatchGrid?: {
+    colors: string[];
+    columns?: number;
+    onSelect?: (color: string) => void;
+  };
   checked?: boolean;
   disabled?: boolean;
   danger?: boolean;
@@ -122,7 +136,8 @@ export class PopupMenu extends EventMitter {
 
     this.popover = new Popover({
       id: options.id,
-      className: "lg-popup-menu-popover",
+      // 应用传入的 className 同时作用于浮层与菜单根，便于一次性接管外框与条目皮肤
+      className: ["lg-popup-menu-popover", options.className || ""].filter(Boolean).join(" "),
       content: this.root,
       width: options.width,
       minWidth: options.minWidth,
@@ -197,6 +212,27 @@ export class PopupMenu extends EventMitter {
         this.root.appendChild(header);
         return;
       }
+      if (item.swatchGrid) {
+        const grid = document.createElement("div");
+        grid.className = "lg-popup-menu__swatches";
+        grid.style.setProperty("--lg-swatch-grid-columns", String(item.swatchGrid.columns ?? 8));
+        for (const color of item.swatchGrid.colors) {
+          const swatch = document.createElement("button");
+          swatch.type = "button";
+          swatch.className = "lg-popup-menu__swatch-cell";
+          swatch.style.background = color === "transparent" ? "#ffffff" : color;
+          swatch.title = color === "transparent" ? "No fill" : color;
+          swatch.setAttribute("aria-label", swatch.title);
+          swatch.addEventListener("click", () => {
+            item.swatchGrid?.onSelect?.(color);
+            item.action?.(item);
+            if (!item.keepOpen) closeAllMenus();
+          });
+          grid.appendChild(swatch);
+        }
+        this.root.appendChild(grid);
+        return;
+      }
 
       const row = document.createElement("button");
       row.type = "button";
@@ -204,6 +240,9 @@ export class PopupMenu extends EventMitter {
       row.dataset.index = String(index);
       row.setAttribute("role", "menuitem");
       if (item.id) row.dataset.id = item.id;
+      if (item.attrs) {
+        for (const [name, value] of Object.entries(item.attrs)) row.setAttribute(name, value);
+      }
       if (item.checked !== undefined) {
         row.classList.toggle("lg-popup-menu__item--checked", item.checked);
         row.setAttribute("role", "menuitemcheckbox");
@@ -221,10 +260,19 @@ export class PopupMenu extends EventMitter {
         row.setAttribute("aria-expanded", "false");
       }
 
+      const checkAtEnd = item.checkPosition === "end";
       const check = document.createElement("span");
       check.className = "lg-popup-menu__check";
       if (item.checked) check.innerHTML = icon("check", { size: 12 });
-      row.appendChild(check);
+      if (!checkAtEnd) row.appendChild(check);
+
+      if (item.swatch) {
+        const swatch = document.createElement("span");
+        swatch.className = "lg-popup-menu__swatch";
+        swatch.style.background = item.swatch;
+        swatch.setAttribute("aria-hidden", "true");
+        row.appendChild(swatch);
+      }
 
       if (item.icon && icon(item.icon)) {
         const iconEl = document.createElement("span");
@@ -238,12 +286,21 @@ export class PopupMenu extends EventMitter {
       label.textContent = item.label ?? "";
       row.appendChild(label);
 
+      if (item.hint) {
+        const hint = document.createElement("span");
+        hint.className = "lg-popup-menu__hint";
+        hint.textContent = item.hint;
+        row.appendChild(hint);
+      }
+
       if (item.shortcut) {
         const shortcut = document.createElement("span");
         shortcut.className = "lg-popup-menu__shortcut";
         shortcut.textContent = item.shortcut;
         row.appendChild(shortcut);
       }
+
+      if (checkAtEnd) row.appendChild(check);
 
       if (item.submenu?.length) {
         const arrow = document.createElement("span");

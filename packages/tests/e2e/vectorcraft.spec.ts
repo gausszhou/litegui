@@ -75,10 +75,10 @@ test("menus open and close, view toggles update the stage", async ({ page }) => 
   await page.goto(VECTORCRAFT_URL);
 
   await page.locator("[data-menu='File']").click();
-  await expect(page.locator(".vc-menu")).toBeVisible();
-  await expect(page.locator(".vc-menu-item").first()).toBeVisible();
+  await expect(page.locator(".lg-popup-menu")).toBeVisible();
+  await expect(page.locator(".lg-popup-menu__item").first()).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".vc-menu")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu")).toHaveCount(0);
 
   await expect(page.locator(".vc-rulers")).toBeHidden();
   await page.locator("[data-menu='View']").click();

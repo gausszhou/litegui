@@ -137,7 +137,7 @@ const MOUNT = `<div class="tc-app" id="tc-app" data-theme="dark" data-mode="pain
   <footer class="tc-status" id="tc-status"></footer>
 </div>
 <div class="tc-modal-layer" id="tc-modal-layer" hidden></div>
-<div class="tc-toasts" id="tc-toasts"></div>`;
+`;
 
 interface StrokeState {
   set: TextureSet;

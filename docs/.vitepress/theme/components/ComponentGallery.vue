@@ -11,6 +11,8 @@ const groups = [
       { name: "Tabs", slug: "tabs", desc: "标签页" },
       { name: "Split", slug: "split", desc: "可拖拽分栏" },
       { name: "PropertyPanel", slug: "property-panel", desc: "schema 驱动属性面板" },
+      { name: "Toolbar", slug: "toolbar", desc: "工具轨 / 命令条" },
+      { name: "Outliner", slug: "outliner", desc: "图层 / 对象树" },
     ],
   },
   {

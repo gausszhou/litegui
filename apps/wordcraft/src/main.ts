@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, StatusBar } from "@gausszhou/litegui-components";
+import { HeaderBar, PopupMenu, StatusBar, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { CITATIONS, COMMENTS, DOC_THEMES, DOC_TITLE, PAGE_COLORS, PAGE_ONE, PAGE_TWO, STYLE_PRESETS } from "./content";
 import {
   acceptChange,
@@ -300,7 +300,6 @@ app.innerHTML = `
         )} Close Read Mode</button>
       </section>
 
-      <div class="wc-toast" id="toast" hidden></div>
     </div>
 
     <div class="wc-statusbar-slot" id="status-slot"></div>
@@ -348,7 +347,6 @@ const backstagePanel = q<HTMLElement>(app, "#backstage-panel");
 const palette = q<HTMLElement>(app, "#palette");
 const paletteInput = q<HTMLInputElement>(app, "#palette-input");
 const paletteList = q<HTMLElement>(app, "#palette-list");
-const toastEl = q<HTMLElement>(app, "#toast");
 const overlayRoot = q<HTMLElement>(document, "#overlay-root");
 
 /* ------------------------------------------------------------------ titlebar */
@@ -559,11 +557,11 @@ function switchTab(tab: RibbonTab): void {
 
 /* ------------------------------------------------------------------ popup menus */
 
-let activePopup: HTMLElement | null = null;
+let activePopup: PopupMenu | null = null;
 let activePopupAnchor: HTMLElement | null = null;
 
 function closePopup(): void {
-  activePopup?.remove();
+  activePopup?.close();
   activePopup = null;
   activePopupAnchor?.classList.remove("is-open");
   activePopupAnchor = null;
@@ -573,52 +571,53 @@ function popupAnchorFor(element: HTMLElement): HTMLElement {
   return element.closest<HTMLElement>("[data-popup]") ?? element;
 }
 
+function toPopupItems(entries: MenuEntry[]): PopupMenuItem[] {
+  return entries.map(entry => ({
+    label: entry.label,
+    icon: entry.icon,
+    shortcut: entry.shortcut,
+    checked: entry.checked,
+    separator: entry.separator,
+    disabled: entry.disabled,
+    swatch: entry.swatch,
+    checkPosition: "end" as const,
+    attrs: {
+      ...(entry.command ? { "data-command": entry.command } : {}),
+      ...(entry.value !== undefined ? { "data-value": entry.value } : {})
+    },
+    action: entry.command
+      ? () => {
+          closePopup();
+          runCommand(entry.command!, entry.value);
+        }
+      : undefined
+  }));
+}
+
+/** 弹出菜单：委托组件的 PopupMenu，保留 app 侧 MenuEntry 与锚点高亮语义 */
 function openPopup(
   anchor: HTMLElement,
   entries: MenuEntry[],
   options: { className?: string; width?: number } = {}
 ): void {
-  if (activePopupAnchor === anchor) {
+  if (activePopupAnchor === anchor && activePopup?.isOpen) {
     closePopup();
     return;
   }
   closePopup();
-  const popup = document.createElement("div");
-  popup.className = ["wc-popup", options.className ?? ""].filter(Boolean).join(" ");
-  popup.setAttribute("role", "menu");
-  if (options.width) popup.style.width = `${options.width}px`;
-
-  for (const entry of entries) {
-    if (entry.separator) {
-      const separator = document.createElement("div");
-      separator.className = "wc-popup__separator";
-      popup.appendChild(separator);
-      continue;
-    }
-    const item = document.createElement("button");
-    item.type = "button";
-    item.className = `wc-popup__item${entry.checked ? " is-checked" : ""}${entry.disabled ? " is-disabled" : ""}`;
-    item.setAttribute("role", "menuitem");
-    if (entry.command) item.dataset.command = entry.command;
-    if (entry.value !== undefined) item.dataset.value = entry.value;
-    if (entry.disabled) item.disabled = true;
-    const swatch = entry.swatch ? `<span class="wc-popup__swatch" style="background:${entry.swatch}"></span>` : "";
-    const iconHtml = entry.icon ? `<span class="wc-popup__icon">${icon(entry.icon, 14)}</span>` : "";
-    const check = entry.checked ? icon("check", 13) : "";
-    item.innerHTML = `${iconHtml}${swatch}<span class="wc-popup__label">${entry.label ?? ""}</span>${
-      entry.shortcut ? `<span class="wc-popup__shortcut">${entry.shortcut}</span>` : ""
-    }<span class="wc-popup__check">${check}</span>`;
-    popup.appendChild(item);
-  }
-
-  document.body.appendChild(popup);
-  const rect = anchor.getBoundingClientRect();
-  const popupRect = popup.getBoundingClientRect();
-  const left = Math.max(6, Math.min(rect.left, window.innerWidth - popupRect.width - 8));
-  let top = rect.bottom + 4;
-  if (top + popupRect.height > window.innerHeight - 8) top = Math.max(6, rect.top - popupRect.height - 4);
-  popup.style.left = `${left}px`;
-  popup.style.top = `${top}px`;
+  const popup = new PopupMenu(toPopupItems(entries), {
+    className: ["wc-popup-menu", options.className ?? ""].filter(Boolean).join(" "),
+    width: options.width,
+    minWidth: 180,
+    placement: "bottom-start"
+  });
+  popup.on("close", () => {
+    if (activePopup !== popup) return;
+    activePopup = null;
+    activePopupAnchor?.classList.remove("is-open");
+    activePopupAnchor = null;
+  });
+  popup.open(anchor);
   activePopup = popup;
   activePopupAnchor = anchor;
   anchor.classList.add("is-open");
@@ -956,21 +955,13 @@ function entriesForPopup(name: string): MenuEntry[] {
 
 /* ------------------------------------------------------------------ toast & status */
 
-let toastTimer = 0;
+const wcToasts = new ToastHost({ placement: "bottom", duration: 2400, className: "wc-toast-host" });
 
 function toast(message: string, tone: "info" | "success" | "warn" = "info"): void {
-  toastEl.textContent = message;
-  toastEl.dataset.tone = tone;
-  toastEl.hidden = false;
-  toastEl.classList.add("is-visible");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    toastEl.classList.remove("is-visible");
-    window.setTimeout(() => {
-      toastEl.hidden = true;
-    }, 180);
-  }, 2600);
+  const mapped = tone === "success" ? "success" : tone === "warn" ? "warning" : "info";
+  wcToasts.show(message, { id: "wc-toast", tone: mapped, duration: 2400, className: "wc-toast" });
 }
+
 
 function updateDocTitle(): void {
   const title = q<HTMLElement>(app, "#doc-title");
@@ -1880,7 +1871,7 @@ window.addEventListener("resize", () => {
 
 document.addEventListener("mousedown", event => {
   const target = event.target as HTMLElement;
-  if (activePopup && !activePopup.contains(target) && !target.closest("[data-popup]")) closePopup();
+  if (activePopup && !activePopup.popover.root.contains(target) && !target.closest("[data-popup]")) closePopup();
   if (!palette.hidden && !palette.contains(target) && target !== commandSearch) closePalette();
 });
 
@@ -2062,18 +2053,6 @@ document.addEventListener("click", event => {
   if (backstageTab?.dataset.backstage) {
     backstageSection = backstageTab.dataset.backstage as BackstageSection;
     renderBackstage();
-    return;
-  }
-
-  const popupItem = target.closest<HTMLElement>(".wc-popup__item");
-  if (popupItem && activePopup?.contains(popupItem)) {
-    const command = popupItem.dataset.command;
-    closePopup();
-    if (command) runCommand(command, popupItem.dataset.value);
-    else {
-      const value = popupItem.dataset.value;
-      if (value) runCommand(command ?? "", value);
-    }
     return;
   }
 

@@ -1,5 +1,77 @@
 # Changelog
 
+## Unreleased（应用迁移第六批）
+
+### Added
+
+- `PopupMenuItem.swatchGrid`：多列色块网格块（`colors` / `columns` / `onSelect`），用于填充、边框等颜色菜单。
+
+### Changed
+
+- `apps/vectorcraft`：`toast()` → `ToastHost`（第四批遗漏的 toast，随菜单一起收口）。
+- `apps/gridcraft`：`menu.ts` 整体改为委托 `PopupMenu`（表头、色板、子菜单、`sticky`→`keepOpen` 全部映射）；`initMenus()` 变为空实现，外点/Esc/resize 由组件统一处理；e2e 选择器改用组件类名。
+
+## Unreleased（应用迁移第五批）
+
+### Added
+
+- `PopupMenuItem.swatch`：行首色块（颜色菜单）。
+- `PopupMenuItem.checkPosition`：勾选标记放在行首或行尾，默认行首。
+
+### Changed
+
+- `apps/effectcraft`：`toggleMenu` / `openAddLayerPop` 改为 `PopupMenu`，并移除与组件 action 重复的委托点击分支（原先会重复执行菜单命令）；`toast()` → `ToastHost`。
+- `apps/wordcraft`：`openPopup` → `PopupMenu`，保留 `data-command` / `data-value` 与锚点高亮状态；`toast()` → `ToastHost`，删除不再使用的 `#toast` 容器。
+- 两个应用的 e2e 菜单选择器改用组件类名。
+
+## Unreleased（应用迁移第四批）
+
+### Added
+
+- `PopupMenuItem.attrs`：把附加属性写到菜单行元素上，便于测试钩子/自动化标记（vectorcraft 用它保留 `data-command`）。
+
+### Changed
+
+- `apps/vectorcraft`：`buildMenu` / `positionMenu` 换成返回 `PopupMenu` 的 `createMenu`；菜单关闭事件回写锚点高亮状态。
+- `apps/designcraft`：`openPopover` → `PopupMenu`，`toast()` → `ToastHost`。
+- 两个应用的 e2e 菜单选择器改用组件类名。
+
+## Unreleased（应用迁移第三批）
+
+### Added
+
+- `PopupMenuItem.hint`：标签后的次要说明文本（`.lg-popup-menu__hint`），供 pdfcraft 的 `hint` 与 deckcraft 的 `sublabel` 承接。
+
+### Changed
+
+- `apps/pdfcraft` / `apps/figcraft` / `apps/deckcraft`：弹出菜单改为 `PopupMenu`，`toast()` 改为 `ToastHost`；保留各应用原签名（`PopupItem` / `MenuItem` / `MenuItemSpec`），调用点零改动。
+- deckcraft：`closeSurface()` / `isSurfaceOpen()` 现在同时覆盖菜单与弹出面板，Esc 与外部点击行为保持一致。
+
+## Unreleased（应用迁移第二批）
+
+### Changed
+
+- `apps/lightcraft` / `apps/materialcraft` / `apps/texturecraft`：弹出菜单改为 `PopupMenu`，`toast()` 改为 `ToastHost`。保留各应用原有的 `MenuItemSpec` / `MenuEntry` / `toast()` 签名，调用点零改动；皮肤改为对 `.lg-popup-menu*` / `.lg-toast*` 的类名覆盖。
+- `PopupMenu` 的 `className` 现在同时作用于浮层与菜单根，应用可一次接管外框与条目样式。
+- 移除 texturecraft 中永远匹配不到的 `[data-theme="light"] .tc-menu-pop` 覆盖（菜单挂载在 `body`，祖先选择器不成立）。
+
+
+## Unreleased（P1：Outliner）
+
+### Added
+
+- `Outliner`：图层 / 对象树组件。缩进层级、展开折叠、图标或 20×20 缩略图（`paintThumb`）、行内开关（默认可见 + 锁定，可自定义）、单选/多选/无选择、双击重命名、过滤（保留命中祖先链）、可选拖拽重排、↑↓/←→/Enter/Space 键盘导航；`updateNode` / `refreshNode` 支持增量更新。
+- 新增 `./outliner` 子路径入口、文档页与 live demo；组件画廊 29 个入口。
+
+
+## Unreleased（P1：Toolbar v2）
+
+### Added
+
+- `Toolbar` v2：`groups` 分组与组间分隔线、`type`（`toggle`/`button`/`dropdown`）、`disabled` / `badge` / `size`、`updateTool()` 增量更新、可选 `overflow` 溢出收纳。1.0 的 `tools` + `active` + `setTools` / `setActive` / `getTools` 用法完全兼容。
+- 新增 Toolbar 文档页与 live demo（此前该组件无文档）；组件画廊 28 个入口。
+
+
 ## Unreleased（P1：PropertyPanel）
 
 ### Added

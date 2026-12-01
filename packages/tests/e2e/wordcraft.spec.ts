@@ -102,11 +102,11 @@ test("layout, zoom and dark mode update the shell", async ({ page }) => {
 
   await page.locator('[data-tab="layout"]').click();
   await page.locator('[data-command="orientation"]').click();
-  await page.locator(".wc-popup__item", { hasText: "Landscape" }).click();
+  await page.locator(".lg-popup-menu__item", { hasText: "Landscape" }).click();
   await expect(page.locator("#wc-page-1")).toHaveCSS("width", "1100px");
 
   await page.locator('[data-command="margins"]').click();
-  await page.locator(".wc-popup__item", { hasText: "Narrow" }).click();
+  await page.locator(".lg-popup-menu__item", { hasText: "Narrow" }).click();
   await expect(page.locator("#wc-page-1")).toHaveCSS("padding-left", "30px");
 
   await page.locator('[data-command="zoom-in"]').click();

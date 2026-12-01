@@ -81,11 +81,11 @@ test("table filters hide rows and can be cleared", async ({ page }) => {
   await page.goto(GRIDCRAFT_URL);
 
   await page.locator(".gc-filter-btn").first().click();
-  await expect(page.locator(".gc-menu")).toBeVisible();
-  await page.locator(".gc-menu-item", { hasText: "North" }).first().click();
+  await expect(page.locator(".lg-popup-menu")).toBeVisible();
+  await page.locator(".lg-popup-menu__item", { hasText: "North" }).first().click();
   await expect(page.locator('.gc-cell[data-key="A5"]')).toHaveCount(0);
 
   await page.locator(".gc-filter-btn").first().click();
-  await page.locator(".gc-menu-item", { hasText: "Clear Filter" }).first().click();
+  await page.locator(".lg-popup-menu__item", { hasText: "Clear Filter" }).first().click();
   await expect(page.locator('.gc-cell[data-key="A5"]')).toContainText("North");
 });
