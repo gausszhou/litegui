@@ -769,9 +769,7 @@ select {
 
 /* ---------- popup menus (app-level) ---------- */
 
-.be-popup {
-	position: fixed;
-	z-index: 1000;
+.be-popup-menu.lg-popup-menu-popover {
 	min-width: 190px;
 	padding: 3px 0;
 	background: #282828;
@@ -781,41 +779,42 @@ select {
 	font-size: 12px;
 }
 
-.be-popup-item {
+.be-popup-menu.lg-popup-menu {
+	padding: 0;
+}
+
+.be-popup-menu .lg-popup-menu__item {
 	height: 24px;
-	display: flex;
-	align-items: center;
-	gap: 8px;
+	min-height: 24px;
 	padding: 0 10px;
 	color: #d8d8d8;
-	cursor: pointer;
+	font-size: 12px;
 	white-space: nowrap;
 }
 
-.be-popup-item:hover {
+.be-popup-menu .lg-popup-menu__item--active {
 	background: var(--lg-color-accent);
 	color: #fff;
 }
 
-.be-popup-item .be-shortcut {
+.be-popup-menu .lg-popup-menu__shortcut {
 	margin-left: auto;
 	color: #8e8e8e;
 	font-size: 10px;
 }
 
-.be-popup-item:hover .be-shortcut {
+.be-popup-menu .lg-popup-menu__item--active .lg-popup-menu__shortcut {
 	color: #e8e8e8;
 }
 
-.be-popup-item.disabled {
+.be-popup-menu .lg-popup-menu__item--disabled {
 	color: #666;
-	pointer-events: none;
 }
 
-.be-popup-sep {
+.be-popup-menu .lg-popup-menu__separator {
 	height: 1px;
-	background: var(--lg-color-border);
 	margin: 3px 0;
+	background: var(--lg-color-border);
 }
 
 /* Narrow screens keep the layout usable without changing the grid contract. */

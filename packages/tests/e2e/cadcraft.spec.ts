@@ -62,13 +62,13 @@ test("menus open, actions run and Escape closes", async ({ page }) => {
   await openApp(page);
 
   await page.locator(".cad-menu-btn", { hasText: "File" }).click();
-  await expect(page.locator(".cad-popup")).toBeVisible();
-  await expect(page.locator(".cad-popup__item")).toHaveCount(6);
+  await expect(page.locator(".lg-popup-menu")).toBeVisible();
+  await expect(page.locator(".lg-popup-menu__item")).toHaveCount(6);
   await page.keyboard.press("Escape");
-  await expect(page.locator(".cad-popup")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu")).toHaveCount(0);
 
   await page.locator(".cad-menu-btn", { hasText: "Draw" }).click();
-  await page.locator(".cad-popup__item", { hasText: "Circle" }).click();
+  await page.locator(".lg-popup-menu__item", { hasText: "Circle" }).click();
   await expect(page.locator(".cad-cmd-prompt")).toContainText("Specify center point");
   await page.keyboard.press("Escape");
   await expect(page.locator(".cad-cmd-prompt")).toHaveText("Command:");

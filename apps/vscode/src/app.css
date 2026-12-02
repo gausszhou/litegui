@@ -1237,9 +1237,7 @@ body {
 
 /* ---------- launcher flyout menus ---------- */
 
-.app-menu-flyout {
-  position: fixed;
-  z-index: 2200;
+.app-flyout.lg-popup-menu-popover {
   min-width: 240px;
   max-height: calc(100vh - 72px);
   overflow-y: auto;
@@ -1254,122 +1252,124 @@ body {
   user-select: none;
 }
 
-.app-menu-flyout--root {
-  min-width: 320px;
+.app-flyout.lg-popup-menu {
+  padding: 0;
+  font-family: var(--lg-font);
+  font-size: 13px;
 }
 
-.app-menu-flyout--titlebar {
+.app-flyout--sidebar.lg-popup-menu-popover,
+.app-flyout--titlebar.lg-popup-menu-popover {
   min-width: 240px;
 }
 
-.app-menu-flyout--app {
+.app-flyout--app.lg-popup-menu-popover {
   min-width: 300px;
 }
 
-.app-menu-flyout__item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 27px;
-  padding: 0 20px 0 28px;
-  white-space: nowrap;
-  cursor: default;
-  outline: none;
+.app-flyout--default.lg-popup-menu-popover {
+  min-width: 320px;
 }
 
-.app-menu-flyout__item:hover,
-.app-menu-flyout__item:focus {
+.app-flyout .lg-popup-menu__item {
+  position: relative;
+  gap: 8px;
+  height: 27px;
+  min-height: 27px;
+  padding: 0 20px 0 28px;
+  white-space: nowrap;
+  color: #cccccc;
+  font-size: 13px;
+}
+
+.app-flyout .lg-popup-menu__item--active {
   background: #2a2d2e;
   color: #ffffff;
 }
 
-.app-menu-flyout__item--disabled {
+.app-flyout .lg-popup-menu__item--disabled {
   opacity: 0.45;
-  cursor: default;
 }
 
-.app-menu-flyout__item--disabled:hover,
-.app-menu-flyout__item--disabled:focus {
+.app-flyout .lg-popup-menu__item--disabled.lg-popup-menu__item--active {
   background: transparent;
   color: #cccccc;
 }
 
-.app-menu-flyout__check {
+.app-flyout .lg-popup-menu__check {
   position: absolute;
   left: 6px;
-  top: 50%;
   width: 14px;
+  flex-basis: 14px;
   text-align: center;
   font-size: 12px;
-  transform: translateY(-50%);
 }
 
-.app-menu-flyout__label {
+.app-flyout .lg-popup-menu__label {
   flex: 1 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.app-menu-flyout__shortcut {
+.app-flyout .lg-popup-menu__shortcut {
   flex: 0 0 auto;
   margin-left: 24px;
   color: #9d9d9d;
   font-size: 12px;
 }
 
-.app-menu-flyout__item:hover .app-menu-flyout__shortcut,
-.app-menu-flyout__item:focus .app-menu-flyout__shortcut {
+.app-flyout .lg-popup-menu__item--active .lg-popup-menu__shortcut {
   color: #ffffff;
 }
 
-.app-menu-flyout__more {
+.app-flyout .lg-popup-menu__submenu-arrow {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   margin-left: 8px;
 }
 
-.app-menu-flyout__more svg {
+.app-flyout .lg-popup-menu__submenu-arrow svg {
   width: 12px;
   height: 12px;
 }
 
-.app-menu-flyout__separator {
+.app-flyout .lg-popup-menu__separator {
   height: 1px;
   margin: 4px 14px;
   background: #454545;
 }
 
-:root[data-lg-theme="light"] .app-menu-flyout {
+:root[data-lg-theme="light"] .app-flyout.lg-popup-menu-popover {
   border-color: #c8c8c8;
   background: #ffffff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
   color: #3b3b3b;
 }
 
-:root[data-lg-theme="light"] .app-menu-flyout__item:hover,
-:root[data-lg-theme="light"] .app-menu-flyout__item:focus {
+:root[data-lg-theme="light"] .app-flyout .lg-popup-menu__item {
+  color: #3b3b3b;
+}
+
+:root[data-lg-theme="light"] .app-flyout .lg-popup-menu__item--active {
   background: #e8e8e8;
   color: #000000;
 }
 
-:root[data-lg-theme="light"] .app-menu-flyout__item--disabled:hover,
-:root[data-lg-theme="light"] .app-menu-flyout__item--disabled:focus {
+:root[data-lg-theme="light"] .app-flyout .lg-popup-menu__item--disabled.lg-popup-menu__item--active {
   background: transparent;
   color: #3b3b3b;
 }
 
-:root[data-lg-theme="light"] .app-menu-flyout__shortcut {
+:root[data-lg-theme="light"] .app-flyout .lg-popup-menu__shortcut {
   color: #6f6f6f;
 }
 
-:root[data-lg-theme="light"] .app-menu-flyout__item:hover .app-menu-flyout__shortcut,
-:root[data-lg-theme="light"] .app-menu-flyout__item:focus .app-menu-flyout__shortcut {
+:root[data-lg-theme="light"] .app-flyout .lg-popup-menu__item--active .lg-popup-menu__shortcut {
   color: #000000;
 }
 
-:root[data-lg-theme="light"] .app-menu-flyout__separator {
+:root[data-lg-theme="light"] .app-flyout .lg-popup-menu__separator {
   background: #d4d4d4;
 }
 

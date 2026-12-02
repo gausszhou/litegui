@@ -43,12 +43,12 @@ test("blender menus close with Escape and workspace tabs switch layouts", async 
 
   const file = page.locator("#menubar .be-menu-btn", { hasText: "File" });
   await file.click();
-  await expect(page.locator(".be-popup")).toBeVisible();
+  await expect(page.locator(".lg-popup-menu")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".be-popup")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu")).toHaveCount(0);
 
   await file.click();
-  await page.locator(".be-popup-item", { hasText: "New" }).first().click();
+  await page.locator(".lg-popup-menu__item", { hasText: "New" }).first().click();
   await expect(page.locator("#status-left")).toContainText("New scene");
 
   const noTimeline = ["Shading", "Rendering", "Compositing", "Geometry Nodes", "Scripting"];
@@ -193,14 +193,14 @@ test("blender timeline, playback and keyboard shortcuts work", async ({ page }) 
   await expect(page.locator("#status-left")).toContainText("Front Orthographic");
 
   await page.keyboard.press("Shift+a");
-  await expect(page.locator(".be-popup")).toBeVisible();
+  await expect(page.locator(".lg-popup-menu")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".be-popup")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu")).toHaveCount(0);
 
   await page.locator("canvas.lg-viewport__canvas").click({ position: { x: 600, y: 380 }, button: "right" });
-  await expect(page.locator(".be-popup")).toBeVisible();
+  await expect(page.locator(".lg-popup-menu")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".be-popup")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu")).toHaveCount(0);
 
   await page.keyboard.press("f");
   await expect(page.locator("#status-left")).toContainText("Focused Cube");
@@ -231,7 +231,7 @@ test("blender G/R/S transform, cancel, and undo keep object state consistent", a
   await page.mouse.move(540, 360, { steps: 4 });
   await page.mouse.click(540, 360, { button: "right" });
   await expect(page.locator("#status-left")).toContainText("Transform cancelled");
-  await expect(page.locator(".be-popup")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu")).toHaveCount(0);
   await expect(locationX).toHaveValue(initial);
 });
 
@@ -264,7 +264,7 @@ test("blender node editor supports dragging, linking and node creation", async (
   await expect(page.locator("#shading-node-editor .lg-node-editor__link")).toHaveCount(4);
 
   await page.locator("#nodes-header", { hasText: "Add Node" }).getByRole("button", { name: "Add Node" }).click();
-  await page.locator(".be-popup-item", { hasText: "Noise Texture" }).first().click();
+  await page.locator(".lg-popup-menu__item", { hasText: "Noise Texture" }).first().click();
   await expect(nodes).toHaveCount(5);
   await expect(page.locator("#status-left")).toContainText("Added node");
 
@@ -309,7 +309,7 @@ test("blender image editors zoom, render and the right area resizer works", asyn
   await expect(zoom).not.toHaveText(beforeZoom ?? "");
 
   await page.locator("#menubar .be-menu-btn", { hasText: "Render" }).click();
-  await page.locator(".be-popup-item", { hasText: "Render Image" }).first().click();
+  await page.locator(".lg-popup-menu__item", { hasText: "Render Image" }).first().click();
   await expect(page.locator("#status-left")).toContainText("Render complete", { timeout: 10_000 });
   await openWorkspace(page, "Rendering");
   await expect(page.locator("#render-editor .lg-image-editor__image")).toBeVisible();

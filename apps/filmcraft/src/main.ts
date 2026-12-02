@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar } from "@gausszhou/litegui-components";
+import { HeaderBar, PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { drawVectorscope, drawWaveform } from "./scopes";
 import {
@@ -164,7 +164,6 @@ class FilmCraft {
   private exportProgress = 0;
   private history: Snapshot[] = [];
   private future: Snapshot[] = [];
-  private toastTimer = 0;
   private drag: DragState = {
     mode: null,
     startX: 0,
@@ -2596,46 +2595,27 @@ class FilmCraft {
     this.toast("All effects removed.");
   }
 
+  private menu: PopupMenu | null = null;
+
   private openMenuAt(x: number, y: number, items: Array<{ label: string; checked?: boolean; action: () => void }>) {
-    document.querySelectorAll(".fc-menu").forEach(menu => menu.remove());
-    const menu = document.createElement("div");
-    menu.className = "fc-menu";
-    menu.style.left = `${x}px`;
-    menu.style.top = `${y}px`;
-    menu.innerHTML = items
-      .map(
-        (item, index) =>
-          `<button class="fc-menu-item" data-index="${index}"><span class="fc-menu-check">${
-            item.checked ? "✓" : ""
-          }</span>${item.label}</button>`
-      )
-      .join("");
-    menu.addEventListener("click", event => {
-      const index = Number((event.target as HTMLElement).closest<HTMLElement>("[data-index]")?.dataset.index);
-      if (Number.isFinite(index)) items[index].action();
-      menu.remove();
+    this.menu?.close();
+    const popupItems: PopupMenuItem[] = items.map(item => ({
+      label: item.label,
+      checked: item.checked,
+      action: item.action
+    }));
+    const popup = new PopupMenu(popupItems, { className: "fc-popup-menu", minWidth: 172, placement: "bottom-start" });
+    popup.on("close", () => {
+      if (this.menu === popup) this.menu = null;
     });
-    document.body.appendChild(menu);
-    const close = (event: MouseEvent) => {
-      if (!menu.contains(event.target as Node)) {
-        menu.remove();
-        document.removeEventListener("pointerdown", close, true);
-      }
-    };
-    document.addEventListener("pointerdown", close, true);
+    popup.open({ x, y });
+    this.menu = popup;
   }
 
+  private toasts = new ToastHost({ placement: "bottom", duration: 2000, className: "fc-toast-host" });
+
   private toast(message: string) {
-    let element = document.querySelector<HTMLElement>(".fc-toast");
-    if (!element) {
-      element = document.createElement("div");
-      element.className = "fc-toast";
-      document.body.appendChild(element);
-    }
-    element.textContent = message;
-    element.classList.add("is-visible");
-    window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => element?.classList.remove("is-visible"), 2000);
+    this.toasts.show(message, { id: "fc-toast", className: "fc-toast" });
   }
 }
 

@@ -86,12 +86,12 @@ test("memory locations and the big counter open as floating windows", async ({ p
   await page.goto(SOUNDCRAFT_URL);
 
   await page.locator('.sc-menu-btn[data-menu="Window"]').click();
-  await page.locator(".sc-menu-item", { hasText: "Memory Locations" }).first().click();
+  await page.locator(".lg-popup-menu__item", { hasText: "Memory Locations" }).first().click();
   await expect(page.locator(".sc-window--memory")).toBeVisible();
   await expect(page.locator(".sc-memory-row")).toHaveCount(5);
 
   await page.locator('.sc-menu-btn[data-menu="Window"]').click();
-  await page.locator(".sc-menu-item", { hasText: "Big Counter" }).first().click();
+  await page.locator(".lg-popup-menu__item", { hasText: "Big Counter" }).first().click();
   await expect(page.locator(".sc-window--counter")).toBeVisible();
   await expect(page.locator('[data-counter="bars"]')).toHaveText("1");
 });

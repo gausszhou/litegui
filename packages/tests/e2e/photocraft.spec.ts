@@ -35,17 +35,17 @@ test("tools switch active state and menus open, act and close", async ({ page })
   await expect(brush).not.toHaveClass(/active/);
 
   await page.locator(".pc-menu-btn", { hasText: "File" }).click();
-  await expect(page.locator(".pc-popup")).toBeVisible();
-  await expect(page.locator(".pc-popup-item").first()).toBeVisible();
+  await expect(page.locator(".lg-popup-menu")).toBeVisible();
+  await expect(page.locator(".lg-popup-menu__item").first()).toBeVisible();
 
-  await page.locator(".pc-popup-item", { hasText: "Document Setup" }).click();
+  await page.locator(".lg-popup-menu__item", { hasText: "Document Setup" }).click();
   await expect(page.locator("#status-hint")).toContainText("Document Setup");
-  await expect(page.locator(".pc-popup")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu")).toHaveCount(0);
 
   await page.locator(".pc-menu-btn", { hasText: "View" }).click();
-  await expect(page.locator(".pc-popup")).toBeVisible();
+  await expect(page.locator(".lg-popup-menu")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".pc-popup")).toHaveCount(0);
+  await expect(page.locator(".lg-popup-menu")).toHaveCount(0);
 });
 
 test("layers select and visibility toggles update the canvas", async ({ page }) => {
@@ -94,8 +94,8 @@ test("canvas zooms with the wheel, pans and opens a context menu", async ({ page
   await page.mouse.up();
 
   await canvas.click({ button: "right", position: { x: 300, y: 220 } });
-  await expect(page.locator(".pc-popup")).toBeVisible();
-  await page.locator(".pc-popup-item", { hasText: "Fit to Window" }).click();
+  await expect(page.locator(".lg-popup-menu")).toBeVisible();
+  await page.locator(".lg-popup-menu__item", { hasText: "Fit to Window" }).click();
   await expect(page.locator("#status-hint")).toContainText("Fit to window");
 
   expect(errors).toEqual([]);

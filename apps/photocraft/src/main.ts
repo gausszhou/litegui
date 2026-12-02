@@ -1,6 +1,8 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
+import { PopupMenu, type PopupMenuItem } from "@gausszhou/litegui-components";
+
 import { ART_HEIGHT, ART_WIDTH, createArtwork, createEffectsOverlay, makeThumbnails } from "./artwork";
 import { CurvesPanel, type CurvesPoint } from "./curves";
 import { icon } from "./icons";
@@ -182,60 +184,54 @@ function restoreSnapshot(raw: string): void {
 
 /* --------------------------------------------------------------- popup menus */
 
-let popup: HTMLElement | null = null;
+let activeMenu: PopupMenu | null = null;
 
 function closePopup(): void {
-  popup?.remove();
-  popup = null;
+  activeMenu?.close();
+  activeMenu = null;
   document.querySelectorAll(".pc-menu-btn.active, .pc-persona.active").forEach((el) => el.classList.remove("active"));
 }
 
-function openMenuAt(x: number, y: number, items: MenuItem[]): void {
+function toPopupItems(items: MenuItem[]): PopupMenuItem[] {
+  return items.map(item => ({
+    label: item.label,
+    shortcut: item.shortcut,
+    separator: item.separator,
+    disabled: item.disabled,
+    checked: item.checked,
+    action: item.action
+  }));
+}
+
+function showMenu(items: MenuItem[], target: HTMLElement | { x: number; y: number }): void {
   closePopup();
-  const menu = document.createElement("div");
-  menu.className = "pc-popup";
-  menu.setAttribute("role", "menu");
-  for (const item of items) {
-    if (item.separator) {
-      const separator = document.createElement("div");
-      separator.className = "pc-popup-sep";
-      menu.appendChild(separator);
-      continue;
-    }
-    const row = document.createElement("button");
-    row.type = "button";
-    row.className = `pc-popup-item${item.disabled ? " disabled" : ""}${item.checked ? " checked" : ""}`;
-    row.setAttribute("role", "menuitem");
-    row.innerHTML = `
-      <span class="pc-popup-check">${item.checked ? icon("check", 11) : ""}</span>
-      <span class="pc-popup-label">${item.label ?? ""}</span>
-      ${item.shortcut ? `<span class="pc-popup-shortcut">${item.shortcut}</span>` : ""}
-    `;
-    row.addEventListener("click", () => {
-      closePopup();
-      item.action?.();
-    });
-    menu.appendChild(row);
-  }
-  document.body.appendChild(menu);
-  const rect = menu.getBoundingClientRect();
-  menu.style.left = `${Math.max(4, Math.min(x, window.innerWidth - rect.width - 6))}px`;
-  menu.style.top = `${Math.max(4, Math.min(y, window.innerHeight - rect.height - 6))}px`;
-  popup = menu;
+  const menu = new PopupMenu(toPopupItems(items), {
+    className: "pc-popup-menu",
+    minWidth: 208,
+    placement: "bottom-start"
+  });
+  menu.on("close", () => {
+    if (activeMenu !== menu) return;
+    activeMenu = null;
+    document
+      .querySelectorAll(".pc-menu-btn.active, .pc-persona.active")
+      .forEach((el) => el.classList.remove("active"));
+  });
+  menu.open(target);
+  activeMenu = menu;
+}
+
+function openMenuAt(x: number, y: number, items: MenuItem[]): void {
+  showMenu(items, { x, y });
 }
 
 function openMenuFrom(anchor: HTMLElement, items: MenuItem[]): void {
   const alreadyOpen = anchor.classList.contains("active");
   closePopup();
   if (alreadyOpen) return;
-  const rect = anchor.getBoundingClientRect();
-  openMenuAt(rect.left, rect.bottom + 1, items);
+  showMenu(items, anchor);
   anchor.classList.add("active");
 }
-
-document.addEventListener("mousedown", (event) => {
-  if (popup && !popup.contains(event.target as Node)) closePopup();
-});
 
 /* --------------------------------------------------------------- layer logic */
 

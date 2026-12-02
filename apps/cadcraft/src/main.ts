@@ -9,7 +9,15 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { Console, ContextMenu, Dialog, StatusBar, Tabs } from "@gausszhou/litegui-components";
+import {
+  Console,
+  ContextMenu,
+  Dialog,
+  PopupMenu,
+  StatusBar,
+  Tabs,
+  type PopupMenuItem
+} from "@gausszhou/litegui-components";
 
 import { CommandEngine, type CommandHost, type LogKind } from "./commands";
 import { downloadDxf, exportCanvasPng } from "./files";
@@ -1249,7 +1257,7 @@ const MENUS: MenuSpec[] = [
   },
 ];
 
-let popup: HTMLElement | null = null;
+let activePopup: PopupMenu | null = null;
 let popupAnchor: HTMLElement | null = null;
 let contextMenu: ContextMenu | null = null;
 
@@ -1259,49 +1267,42 @@ function closeContextMenu(): void {
 }
 
 function closePopup(): void {
-  if (popup) popup.remove();
-  popup = null;
+  activePopup?.close();
+  activePopup = null;
   popupAnchor?.classList.remove("is-open");
   popupAnchor = null;
 }
 
-function openPopupAt(x: number, y: number, items: MenuItem[]): void {
+function toPopupItems(items: MenuItem[]): PopupMenuItem[] {
+  return items.map(item => ({
+    label: item.label,
+    shortcut: item.shortcut,
+    separator: item.separator,
+    disabled: item.disabled,
+    checked: item.checked,
+    action: item.action
+  }));
+}
+
+function showPopup(items: MenuItem[], target: HTMLElement | { x: number; y: number }): void {
   closePopup();
-  const element = document.createElement("div");
-  element.className = "cad-popup";
-  element.setAttribute("role", "menu");
-  for (const item of items) {
-    if (item.separator) {
-      const separator = document.createElement("div");
-      separator.className = "cad-popup__separator";
-      element.appendChild(separator);
-      continue;
-    }
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `cad-popup__item${item.disabled ? " is-disabled" : ""}${item.checked ? " is-checked" : ""}`;
-    button.disabled = Boolean(item.disabled);
-    button.innerHTML = `<span class="cad-popup__check">${item.checked ? "✓" : ""}</span><span class="cad-popup__label">${esc(
-      item.label
-    )}</span>${item.shortcut ? `<span class="cad-popup__shortcut">${esc(item.shortcut)}</span>` : ""}`;
-    button.addEventListener("click", () => {
-      closePopup();
-      item.action?.();
-    });
-    element.appendChild(button);
-  }
-  appEl.appendChild(element);
-  const rect = element.getBoundingClientRect();
-  const left = Math.min(Math.max(6, x), window.innerWidth - rect.width - 8);
-  const top = Math.min(Math.max(6, y), window.innerHeight - rect.height - 8);
-  element.style.left = `${left}px`;
-  element.style.top = `${top}px`;
-  popup = element;
+  const menu = new PopupMenu(toPopupItems(items), {
+    className: "cad-popup-menu",
+    minWidth: 210,
+    placement: "bottom-start"
+  });
+  menu.on("close", () => {
+    if (activePopup !== menu) return;
+    activePopup = null;
+    popupAnchor?.classList.remove("is-open");
+    popupAnchor = null;
+  });
+  menu.open(target);
+  activePopup = menu;
 }
 
 function openMenuFrom(anchor: HTMLElement, items: MenuItem[]): void {
-  const rect = anchor.getBoundingClientRect();
-  openPopupAt(rect.left, rect.bottom + 2, items);
+  showPopup(items, anchor);
   popupAnchor = anchor;
   anchor.classList.add("is-open");
 }
@@ -1322,13 +1323,6 @@ function renderMenubar(): void {
     menubar.appendChild(button);
   }
 }
-
-document.addEventListener("pointerdown", event => {
-  if (!popup) return;
-  const target = event.target as Node;
-  if (popup.contains(target) || popupAnchor?.contains(target)) return;
-  closePopup();
-});
 
 /* -------------------------------------------------------- shell controls */
 
