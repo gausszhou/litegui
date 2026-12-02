@@ -117,6 +117,10 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - `.app-menu-flyout` → `PopupMenu`：5 种锚点定位改为 `placement` 映射 + `.app-flyout--*` 皮肤类
   - 组件新增 `submenuTrigger: "hover"`、子菜单继承父菜单皮肤、打开后焦点抢回
   - **18 个应用里 16 个有菜单，全部走 `PopupMenu`**；菜单层迁移彻底收口
+- [~] **Phase 17（2026-12-02）**：`Modal` v2 + 模态框迁移
+  - [x] 组件补齐 4 项能力：`icon`、`footer`、`cardClassName`、`onMount`（另加 `setIcon` / `setFooter`）
+  - [x] 迁移 6 个应用的 `openModal`：anicraft / designcraft / materialcraft / texturecraft / effectcraft / gridcraft
+  - **模态框迁移完成**：6 个应用只保留包装签名与皮肤，焦点陷阱/栈式 Esc/外点关闭统一由组件提供
 
 ---
 

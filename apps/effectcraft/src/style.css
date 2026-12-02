@@ -2516,19 +2516,17 @@ kbd {
 
 /* --------------------------------- modal ---------------------------------- */
 
-.ec-modal {
-  position: fixed;
-  inset: 0;
+.ec-modal.lg-modal {
   z-index: 400;
-  display: grid;
-  place-items: center;
+  padding: 0;
   background: rgba(5, 3, 9, 0.66);
   backdrop-filter: blur(3px);
 }
 
-.ec-dialog {
+.ec-dialog.lg-modal__card {
   width: min(460px, calc(100vw - 40px));
   max-height: calc(100vh - 60px);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   border-radius: 9px;
@@ -2536,9 +2534,11 @@ kbd {
   border: 1px solid #342945;
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
   overflow: hidden;
+  color: var(--ec-text);
+  font-family: var(--lg-font);
 }
 
-.ec-dialog-head {
+.ec-dialog .lg-modal__header {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2550,11 +2550,15 @@ kbd {
   background: #1d1727;
 }
 
-.ec-dialog-head span {
+.ec-dialog .lg-modal__title {
   flex: 1;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ec-text-strong);
 }
 
-.ec-dialog-body {
+.ec-dialog .lg-modal__body {
   padding: 14px 15px;
   overflow-y: auto;
   font-size: 10.5px;
@@ -2562,7 +2566,7 @@ kbd {
   color: var(--ec-text);
 }
 
-.ec-dialog-foot {
+.ec-dialog .lg-modal__footer {
   display: flex;
   justify-content: flex-end;
   gap: 8px;

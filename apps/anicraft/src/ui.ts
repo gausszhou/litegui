@@ -2,7 +2,7 @@
  * AniCraft 轻量交互层：DOM 助手、浮层菜单、模态框、消息条与面板表单控件。
  * 与 vectorcraft / lightcraft 的做法一致：不依赖框架，直接操作 DOM。
  */
-import { PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
+import { Modal, PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 
 /* ------------------------------------------------------------------ DOM 小工具 */
@@ -117,73 +117,36 @@ export interface ModalOptions {
   className?: string;
 }
 
-let activeModal: HTMLElement | null = null;
+let activeModal: Modal | null = null;
 
 export function closeModal(): void {
-  activeModal?.remove();
+  activeModal?.close();
   activeModal = null;
 }
 
 export function openModal(options: ModalOptions): HTMLElement {
   closeModal();
-  const backdrop = el("div", "ac-modal-backdrop");
-  const card = el("div", `ac-modal ${options.className ?? ""}`.trim());
-  card.style.width = `${options.width ?? 420}px`;
-  card.setAttribute("role", "dialog");
-  card.setAttribute("aria-modal", "true");
-
-  const header = el("div", "ac-modal__head");
-  const titles = el("div", "ac-modal__titles");
-  titles.appendChild(el("h2", "ac-modal__title", options.title));
-  if (options.subtitle) titles.appendChild(el("p", "ac-modal__subtitle", options.subtitle));
-  header.appendChild(titles);
-
-  const close = el("button", "ac-icon-btn ac-modal__close");
-  close.type = "button";
-  close.title = "Close";
-  close.setAttribute("aria-label", "Close");
-  close.innerHTML = icon("close", 15);
-  close.addEventListener("click", () => closeModal());
-  header.appendChild(close);
-
-  const body = el("div", "ac-modal__body");
-  if (typeof options.body === "string") body.innerHTML = options.body;
-  else body.appendChild(options.body);
-
-  const footer = el("div", "ac-modal__foot");
-  for (const action of options.actions ?? []) {
-    const node = button(
-      action.label,
-      () => {
-        const result = action.action?.();
-        if (result === false) return;
-        if (action.close !== false) closeModal();
-      },
-      action.primary
-    );
-    footer.appendChild(node);
-  }
-
-  card.append(header, body);
-  if (footer.childElementCount > 0) card.appendChild(footer);
-  backdrop.appendChild(card);
-  document.body.appendChild(backdrop);
-  activeModal = backdrop;
-
-  backdrop.addEventListener("pointerdown", event => {
-    if (event.target === backdrop) closeModal();
+  const actions = options.actions?.map(action => ({
+    label: action.label,
+    tone: action.primary ? ("primary" as const) : ("default" as const),
+    close: action.close,
+    action: action.action
+  }));
+  const modal = new Modal({
+    title: options.title,
+    subtitle: options.subtitle,
+    body: options.body,
+    actions,
+    width: options.width ?? 420,
+    className: "ac-modal-backdrop",
+    cardClassName: ["ac-modal", options.className ?? ""].filter(Boolean).join(" "),
+    onClose: () => {
+      if (activeModal === modal) activeModal = null;
+    }
   });
-  document.addEventListener(
-    "keydown",
-    event => {
-      if (event.key === "Escape" && activeModal === backdrop) {
-        event.stopPropagation();
-        closeModal();
-      }
-    },
-    true
-  );
-  return card;
+  modal.open();
+  activeModal = modal;
+  return modal.card;
 }
 
 /* ------------------------------------------------------------------ 消息条 */

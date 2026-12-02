@@ -1,6 +1,6 @@
 import type { Document, Frame, Swatch } from "./types";
 import { cmykLabel, swatchById, swatchHex } from "./color";
-import { PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
+import { Modal, PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 
 export function escapeHtml(text: string): string {
@@ -173,52 +173,33 @@ export interface ModalOptions {
   onClose?: () => void;
 }
 
-export function openModal(options: ModalOptions): { root: HTMLElement; close: () => void } {
-  const root = document.querySelector<HTMLElement>("#dc-modal-root");
-  if (!root) return { root: document.body, close: () => undefined };
-  root.innerHTML = "";
-  const backdrop = document.createElement("div");
-  backdrop.className = "dc-modal-backdrop";
-  backdrop.innerHTML = `<div class="dc-modal ${options.className ?? ""}" style="width:${
-    options.width ?? 560
-  }px" role="dialog" aria-modal="true">
-    <header class="dc-modal-head">
-      <div><h2>${escapeHtml(options.title)}</h2>${
-    options.subtitle ? `<p>${escapeHtml(options.subtitle)}</p>` : ""
-  }</div>
-      <button class="dc-modal-close" data-modal-close title="Close">${icon("close", 16)}</button>
-    </header>
-    <div class="dc-modal-body">${options.body}</div>
-    ${options.footer ? `<footer class="dc-modal-foot">${options.footer}</footer>` : ""}
-  </div>`;
-  root.appendChild(backdrop);
+let activeModal: Modal | null = null;
 
-  let closed = false;
-  const close = () => {
-    if (closed) return;
-    closed = true;
-    root.innerHTML = "";
-    document.removeEventListener("keydown", onKey, true);
-    options.onClose?.();
-  };
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      close();
+export function openModal(options: ModalOptions): { root: HTMLElement; close: () => void } {
+  const container = document.querySelector<HTMLElement>("#dc-modal-root") ?? document.body;
+  const modal = new Modal({
+    title: options.title,
+    subtitle: options.subtitle,
+    body: options.body,
+    footer: options.footer,
+    width: options.width ?? 560,
+    container,
+    className: "dc-modal-backdrop",
+    cardClassName: ["dc-modal", options.className ?? ""].filter(Boolean).join(" "),
+    onMount: instance => options.onMount?.(instance.root, () => instance.close()),
+    onClose: () => {
+      if (activeModal === modal) activeModal = null;
+      options.onClose?.();
     }
-  };
-  document.addEventListener("keydown", onKey, true);
-  backdrop.addEventListener("pointerdown", event => {
-    if (event.target === backdrop) close();
   });
-  backdrop.querySelector("[data-modal-close]")?.addEventListener("click", close);
-  options.onMount?.(backdrop, close);
-  return { root: backdrop, close };
+  modal.open();
+  activeModal = modal;
+  return { root: modal.root, close: () => modal.close() };
 }
 
 export function closeModals(): void {
-  const root = document.querySelector<HTMLElement>("#dc-modal-root");
-  if (root) root.innerHTML = "";
+  activeModal?.close();
+  activeModal = null;
 }
 
 /* ------------------------------------------------------------------ */

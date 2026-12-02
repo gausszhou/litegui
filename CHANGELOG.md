@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased（Modal v2）
+
+### Added
+
+- `ModalOptions.icon`：标题左侧图标（SVG/HTML 字符串或元素），配套 `setIcon()` 与 `.lg-modal__icon`。
+- `ModalOptions.footer`：自定义页脚内容（`string | HTMLElement | HTMLElement[]`），排在 `actions` 之前，配套 `setFooter()`。
+- `ModalOptions.cardClassName`：只作用在卡片上的类名——应用的皮肤通常落在卡片而不是遮罩层。
+- `ModalOptions.onMount`：内容挂载完成回调（传入实例），用于绑定表单事件，替代各应用自己的 `onMount`。
+
+### Changed
+
+- 6 个应用的模态框全部改为委托 `Modal`：`anicraft` / `designcraft` / `materialcraft` /
+  `texturecraft` / `effectcraft` / `gridcraft`。各应用只保留自己的 `openModal` 包装签名与
+  `.lg-modal*` 类名皮肤，外点关闭、Esc 栈、焦点陷阱、焦点归还全部交给组件。
+- 迁移中修复 `texturecraft` 的点击穿透：父层 `.tc-modal-layer` 是 `pointer-events: none`，
+  旧遮罩自己声明了 `auto`，新遮罩需要显式恢复，否则弹窗不可点击（e2e 抓到）。
+
+### Why
+
+6 个应用手写 `openModal`（anicraft / designcraft / materialcraft / texturecraft / effectcraft / gridcraft），
+需要的能力正好是这四项：header 图标、自定义 footer、卡片级皮肤类、挂载回调。
+补齐后即可逐个迁移，其余行为（焦点陷阱、栈式 Esc、遮罩关闭）组件里本来就有。
+
 ## Unreleased（应用迁移第八批 · 菜单收口）
 
 ### Added

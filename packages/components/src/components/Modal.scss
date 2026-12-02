@@ -1,6 +1,6 @@
 /* Modal — lightweight modal dialog (distinct from window-style Dialog).
- * BEM: .lg-modal, __card, __header, __title, __subtitle, __close, __body, __footer,
- *      __action [--primary/--danger], __input
+ * BEM: .lg-modal, __card, __header, __icon, __title, __subtitle, __close, __body,
+ *      __footer, __action [--primary/--danger], __input
  */
 
 .lg-modal {
@@ -41,6 +41,22 @@
 	flex: 0 0 auto;
 	padding: 12px 14px 8px;
 	border-bottom: 1px solid var(--lg-color-border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.lg-modal__icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	margin-top: 1px;
+	color: var(--lg-color-text-muted, #8f8f8f);
+}
+
+.lg-modal__icon svg {
+	width: 100%;
+	height: 100%;
 }
 
 .lg-modal__title {
