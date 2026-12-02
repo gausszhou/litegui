@@ -48,6 +48,22 @@ export type {
   CanvasViewportState,
   CanvasViewportZoomOptions
 } from "./components/CanvasViewport";
+export {
+  CurveEditor,
+  IDENTITY_POINTS,
+  LINEAR_BEZIER,
+  bezierEasing,
+  normalizeBezier,
+  normalizePoints,
+  sampleToneCurve
+} from "./components/CurveEditor";
+export type {
+  BezierCurve,
+  CurveEditorOptions,
+  CurveEditorState,
+  CurveMode,
+  CurvePoint
+} from "./components/CurveEditor";
 export { NodeEditor } from "./components/NodeEditor";
 export type { NodeEditorLink, NodeEditorNode, NodeEditorOptions, NodePort } from "./components/NodeEditor";
 export { StatusBar } from "./components/StatusBar";

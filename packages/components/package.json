@@ -42,6 +42,7 @@
     "./text-editor": "./src/entries/text-editor.ts",
     "./image-editor": "./src/entries/image-editor.ts",
     "./canvas-viewport": "./src/entries/canvas-viewport.ts",
+    "./curve-editor": "./src/entries/curve-editor.ts",
     "./viewport": "./src/entries/viewport.ts",
     "./icons": "./src/entries/icons.ts",
     "./toast": "./src/entries/toast.ts",
@@ -195,6 +196,10 @@
       "./canvas-viewport": {
         "types": "./dist/types/entries/canvas-viewport.d.ts",
         "import": "./dist/entries/canvas-viewport.js"
+      },
+      "./curve-editor": {
+        "types": "./dist/types/entries/curve-editor.d.ts",
+        "import": "./dist/entries/curve-editor.js"
       },
       "./viewport": {
         "types": "./dist/types/entries/viewport.d.ts",

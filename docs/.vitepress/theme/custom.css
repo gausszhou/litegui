@@ -296,6 +296,15 @@
   border-radius: var(--lg-radius-sm);
 }
 
+.doc-demo-curve-host {
+  position: relative;
+  height: auto;
+  margin: 6px 0 10px;
+  overflow: hidden;
+  border: 1px solid var(--lg-color-border);
+  border-radius: var(--lg-radius-sm);
+}
+
 .doc-demo-canvas-viewport-badge {
   position: absolute;
   right: 10px;

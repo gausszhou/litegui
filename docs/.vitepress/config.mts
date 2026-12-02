@@ -90,7 +90,8 @@ export default defineConfig({
               { text: "LineEditor", link: "/components/line-editor" },
               { text: "NumberField", link: "/components/number-field" },
               { text: "SliderRow", link: "/components/slider-row" },
-              { text: "ColorPicker", link: "/components/color-picker" }
+              { text: "ColorPicker", link: "/components/color-picker" },
+              { text: "CurveEditor", link: "/components/curve-editor" }
             ]
           },
           {

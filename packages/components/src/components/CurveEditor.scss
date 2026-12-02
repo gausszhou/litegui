@@ -1,0 +1,106 @@
+/* CurveEditor — 影调曲线 / cubic-bezier 缓动编辑器。
+ * BEM: .lg-curve-editor [--points/--bezier/--dragging],
+ *       __plot / __frame / __grid / __histogram / __identity / __guide / __curve / __handle / __readout
+ *
+ * 颜色与线条都走 --lg-curve-editor-* 变量（回落到通用 token），应用换变量即可换主题。
+ */
+
+.lg-curve-editor {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	min-width: 0;
+	color: var(--lg-color-text, #ddd);
+	font-family: var(--lg-font);
+	/* 默认与绘图区同色，四周 10px 的 padding 环看起来是同一个面板 */
+	background: var(--lg-curve-editor-bg, var(--lg-curve-editor-plot-bg, #171717));
+	outline: 0;
+	user-select: none;
+	-webkit-user-select: none;
+	touch-action: none;
+}
+
+.lg-curve-editor:focus-visible {
+	box-shadow: inset 0 0 0 1px var(--lg-color-accent, #4772b3);
+}
+
+.lg-curve-editor__plot {
+	display: block;
+	flex: 1 1 auto;
+	width: 100%;
+	height: 100%;
+	cursor: crosshair;
+}
+
+.lg-curve-editor--dragging .lg-curve-editor__plot {
+	cursor: grabbing;
+}
+
+.lg-curve-editor__frame {
+	fill: var(--lg-curve-editor-plot-bg, #171717);
+	stroke: var(--lg-curve-editor-frame, #3a3a3a);
+	stroke-width: 1;
+}
+
+.lg-curve-editor__grid-line {
+	stroke: var(--lg-curve-editor-grid, #2c2c2c);
+	stroke-width: 1;
+}
+
+.lg-curve-editor__histogram {
+	fill: var(--lg-curve-editor-histogram, rgba(216, 216, 216, 0.09));
+	pointer-events: none;
+}
+
+.lg-curve-editor__identity {
+	stroke: var(--lg-curve-editor-identity, #3f3f3f);
+	stroke-width: 1;
+	stroke-dasharray: 3 3;
+}
+
+.lg-curve-editor__guide {
+	stroke: var(--lg-curve-editor-guide, rgba(255, 255, 255, 0.18));
+	stroke-width: 1;
+	stroke-dasharray: 2 3;
+	opacity: 0;
+}
+
+.lg-curve-editor__guide--visible {
+	opacity: 1;
+}
+
+.lg-curve-editor__curve {
+	fill: none;
+	stroke: var(--lg-curve-editor-curve, #dcdcdc);
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	pointer-events: none;
+}
+
+.lg-curve-editor__handle {
+	fill: var(--lg-curve-editor-handle-bg, #f2f2f2);
+	stroke: var(--lg-curve-editor-handle-stroke, #1a1a1a);
+	stroke-width: 1.2;
+	cursor: grab;
+	transition: stroke 0.12s ease;
+}
+
+.lg-curve-editor__handle:hover {
+	stroke: var(--lg-color-accent, #6f9bd8);
+}
+
+.lg-curve-editor__handle--active {
+	fill: var(--lg-curve-editor-handle-active, #ffffff);
+	stroke: var(--lg-color-accent, #6f9bd8);
+	stroke-width: 1.6;
+}
+
+.lg-curve-editor__readout {
+	flex: 0 0 auto;
+	padding: 4px 8px 6px;
+	color: var(--lg-color-text-dim, #9aa0a6);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+}
