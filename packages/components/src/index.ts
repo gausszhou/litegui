@@ -64,6 +64,14 @@ export type {
   CurveMode,
   CurvePoint
 } from "./components/CurveEditor";
+export { RibbonButton, RibbonGallery, RibbonGroup } from "./components/RibbonGroup";
+export type {
+  RibbonButtonOptions,
+  RibbonButtonSize,
+  RibbonGalleryItem,
+  RibbonGalleryOptions,
+  RibbonGroupOptions
+} from "./components/RibbonGroup";
 export { NodeEditor } from "./components/NodeEditor";
 export type { NodeEditorLink, NodeEditorNode, NodeEditorOptions, NodePort } from "./components/NodeEditor";
 export { StatusBar } from "./components/StatusBar";

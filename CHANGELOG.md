@@ -5,6 +5,34 @@
 自 `1.0.1` 起累积的版本：通用 UI 原语（P0）、P1 组件（PropertyPanel / ColorPicker / Toolbar v2 / Outliner）、
 18 个示例应用的菜单与模态框迁移，以及 monorepo、BEM、Web Components、Vue 绑定等工程改造。以下按批次倒序排列。
 
+### P1：RibbonGroup
+
+#### Added
+
+- 新增 `RibbonGroup`：功能区里的一个组（标题 + 内容区）。内容块支持大按钮、竖排小按钮堆叠、多行小按钮、
+  自定义控件（字号框 / 下拉框 / 样式缩略图）、分隔线，以及画廊。
+- 新增 `RibbonButton`：`large`（图标在上文字在下）/ `small` / `tiny` 三种尺寸，支持 `command` / `popup`
+  数据属性（应用照旧用事件委托分发）、`menu` 箭头、`active`（同时写 `.is-active` 与 `aria-pressed`，
+  复用应用现有选择器）、`disabled`、`swatch` 色块，`icon` 可以直接传内联 SVG 或已注册图标名。
+- 新增 `RibbonGallery`：大按钮 + 网格弹层的画廊（主题缩略图、形状库、表格尺寸选择器）。
+  `items` 走网格，`render()` 可完全自定义内容；弹层由 `Popover` 提供定位、外点关闭与 Esc；
+  `container` 可控（嵌在模态框 / 作用域样式里时不会跑到 `body`），组内画廊默认继承组的容器。
+- `collapsed` 折叠形态：整组变成「标题 + 箭头」，点开在浮层里展示**同一份** `body`
+  （移动而非克隆，自定义控件里的输入值不丢），即窗口变窄时的溢出方案。
+- 子路径 `@gausszhou/litegui-components/ribbon-group`；BEM `.lg-ribbon-group` / `.lg-ribbon-button` /
+  `.lg-ribbon-gallery`，颜色走 `--lg-ribbon-*`；11 个单元测试；文档页 + live demo。
+
+#### Why
+
+deckcraft 的 `ribbon.ts`（770 行）与 wordcraft（523 行）各写了一套 `group / stack / large / small / tiny`
+拼字符串的辅助函数，画廊（主题 / 形状 / 表格）也是各自手搓的浮层；把「组 + 按钮 + 画廊」收进组件后，
+两边只需要声明「这个组有哪些命令」。
+
+#### 待做
+
+- deckcraft / wordcraft 的 ribbon 尚未切到组件（两边的标签栏与弹层分发仍是应用自己的状态）；
+  迁移时保留 `data-command` / `data-popup` 与 `.is-active` 契约即可，e2e 选择器无需改动。
+
 ### P1：CurveEditor
 
 #### Added
