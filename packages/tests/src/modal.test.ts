@@ -32,6 +32,59 @@ describe("Modal", () => {
     expect(modal.root.parentElement).toBeNull();
   });
 
+  it("renders a header icon and custom footer content", () => {
+    const modal = openModal({
+      title: "Export maps",
+      icon: '<svg class="mc-icon"></svg>',
+      body: "…",
+      footer: '<button class="mc-apply">导出</button>',
+      cardClassName: "mc-modal"
+    });
+
+    const icon = modal.headerElement.querySelector(".lg-modal__icon")!;
+    expect(icon.innerHTML).toContain("mc-icon");
+    expect(modal.headerElement.firstElementChild).toBe(icon);
+    expect(modal.footerElement.querySelector(".mc-apply")!.textContent).toBe("导出");
+    expect(modal.card.classList.contains("mc-modal")).toBe(true);
+    modal.close();
+  });
+
+  it("appends footer elements in order and keeps actions after them", () => {
+    const first = document.createElement("span");
+    first.textContent = "左";
+    const second = document.createElement("span");
+    second.textContent = "中";
+    const modal = openModal({
+      title: "顺序",
+      footer: [first, second],
+      actions: [{ label: "确定" }]
+    });
+
+    const children = [...modal.footerElement.children].map(node => node.textContent);
+    expect(children).toEqual(["左", "中", "确定"]);
+    modal.close();
+  });
+
+  it("calls onMount once content is ready", () => {
+    const onMount = vi.fn();
+    const modal = openModal({ title: "onMount", body: "<p>x</p>", onMount });
+    expect(onMount).toHaveBeenCalledOnce();
+    expect(onMount.mock.calls[0][0]).toBe(modal);
+    expect(modal.bodyElement.textContent).toBe("x");
+    modal.close();
+  });
+
+  it("accepts an element for the icon and clears the previous one", () => {
+    const modal = openModal({ title: "图标" });
+    const svg = document.createElement("svg");
+    modal.setIcon(svg);
+    expect(modal.iconElement!.firstElementChild).toBe(svg);
+    modal.setIcon('<i class="next"></i>');
+    expect(modal.iconElement!.querySelector(".next")).toBeTruthy();
+    expect(modal.iconElement!.querySelector("svg")).toBeNull();
+    modal.close();
+  });
+
   it("closes on backdrop click, Escape and the header close button", () => {
     const first = openModal({ title: "one", body: "a" });
     first.root.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));

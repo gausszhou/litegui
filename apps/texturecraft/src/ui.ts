@@ -1,4 +1,4 @@
-import { PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
+import { Modal, PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 
 export function el<K extends keyof HTMLElementTagNameMap>(
@@ -178,6 +178,8 @@ export interface ModalOptions {
   onClose?: () => void;
 }
 
+let activeModal: Modal | null = null;
+
 export interface ModalHandle {
   root: HTMLElement;
   body: HTMLElement;
@@ -188,50 +190,26 @@ export interface ModalHandle {
 export function openModal(options: ModalOptions): ModalHandle {
   const layer = document.querySelector<HTMLElement>("#tc-modal-layer");
   if (!layer) throw new Error("modal layer missing");
-  const backdrop = el("div", "tc-modal-backdrop");
-  const dialog = el("div", "tc-modal");
-  if (options.width) dialog.style.width = `${options.width}px`;
-  const head = el("header", "tc-modal__head");
-  head.innerHTML = `
-    ${options.icon ? icon(options.icon, 15) : ""}
-    <span class="tc-modal__title">${options.title}</span>
-    ${options.subtitle ? `<span class="tc-modal__subtitle">${options.subtitle}</span>` : ""}`;
-  const closeButton = iconButton("close", "Close", 13, "tc-modal__close");
-  head.appendChild(closeButton);
-  const body = el("div", "tc-modal__body");
-  if (typeof options.body === "string") body.innerHTML = options.body;
-  else body.appendChild(options.body);
-  const footer = el("footer", "tc-modal__foot");
-  if (options.footer) {
-    const items = Array.isArray(options.footer) ? options.footer : [options.footer];
-    for (const item of items) footer.appendChild(item);
-  }
-  dialog.append(head, body, footer);
-  backdrop.appendChild(dialog);
-  layer.appendChild(backdrop);
-  layer.hidden = false;
-
-  let closed = false;
-  const close = () => {
-    if (closed) return;
-    closed = true;
-    backdrop.remove();
-    if (!layer.querySelector(".tc-modal-backdrop")) layer.hidden = true;
-    document.removeEventListener("keydown", onKey);
-    options.onClose?.();
-  };
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close();
+  const modal = new Modal({
+    title: options.title,
+    subtitle: options.subtitle,
+    icon: options.icon ? icon(options.icon, 15) : undefined,
+    body: options.body,
+    footer: options.footer,
+    width: options.width,
+    container: layer,
+    className: "tc-modal-backdrop",
+    cardClassName: "tc-modal",
+    onClose: () => {
+      if (activeModal === modal) activeModal = null;
+      if (!layer.querySelector(".lg-modal")) layer.hidden = true;
+      options.onClose?.();
     }
-  };
-  closeButton.addEventListener("click", close);
-  backdrop.addEventListener("pointerdown", event => {
-    if (event.target === backdrop) close();
   });
-  document.addEventListener("keydown", onKey);
-  return { root: dialog, body, footer, close };
+  layer.hidden = false;
+  modal.open();
+  activeModal = modal;
+  return { root: modal.card, body: modal.bodyElement, footer: modal.footerElement, close: () => modal.close() };
 }
 
 export function button(label: string, className = "tc-btn", action?: () => void): HTMLButtonElement {

@@ -1,6 +1,8 @@
 /** Small modal dialog helpers. */
 
-const openDialogs: Array<HTMLElement> = [];
+import { Modal } from "@gausszhou/litegui-components";
+
+const openDialogs: Modal[] = [];
 
 export interface DialogOptions {
   title: string;
@@ -18,60 +20,23 @@ export interface DialogHandle {
 }
 
 export function openDialog(options: DialogOptions): DialogHandle {
-  const backdrop = document.createElement("div");
-  backdrop.className = "gc-modal-backdrop";
-  const card = document.createElement("section");
-  card.className = `gc-dialog${options.className ? ` ${options.className}` : ""}`;
-  card.setAttribute("role", "dialog");
-  card.setAttribute("aria-modal", "true");
-  card.style.width = `${options.width ?? 460}px`;
-  card.innerHTML = `
-    <header class="gc-dialog-head">
-      <h2>${options.title}</h2>
-      <button class="gc-icon-btn gc-dialog-close" type="button" title="Close">×</button>
-    </header>
-    <div class="gc-dialog-body"></div>
-    <footer class="gc-dialog-foot"></footer>
-  `;
-  const body = card.querySelector<HTMLElement>(".gc-dialog-body");
-  if (body) {
-    if (typeof options.body === "string") body.innerHTML = options.body;
-    else body.appendChild(options.body);
-  }
-  const footer = card.querySelector<HTMLElement>(".gc-dialog-foot");
-  if (footer) {
-    if (typeof options.footer === "string") footer.innerHTML = options.footer;
-    else if (options.footer) footer.appendChild(options.footer);
-    else footer.remove();
-  }
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== "Escape") return;
-    if (openDialogs[openDialogs.length - 1] !== backdrop) return;
-    event.preventDefault();
-    event.stopPropagation();
-    close();
-  };
-  const close = () => {
-    document.removeEventListener("keydown", onKeyDown, true);
-    backdrop.remove();
-    const index = openDialogs.indexOf(backdrop);
-    if (index >= 0) openDialogs.splice(index, 1);
-    options.onClose?.();
-  };
-  document.addEventListener("keydown", onKeyDown, true);
-  card.querySelector(".gc-dialog-close")?.addEventListener("click", close);
-  backdrop.addEventListener("mousedown", event => {
-    if (event.target === backdrop) close();
+  const modal = new Modal({
+    title: options.title,
+    body: options.body,
+    footer: options.footer,
+    width: options.width ?? 460,
+    className: "gc-modal-backdrop",
+    cardClassName: ["gc-dialog", options.className ?? ""].filter(Boolean).join(" "),
+    onMount: instance => options.onMount?.(instance.card, () => instance.close()),
+    onClose: () => {
+      const index = openDialogs.indexOf(modal);
+      if (index >= 0) openDialogs.splice(index, 1);
+      options.onClose?.();
+    }
   });
-  backdrop.appendChild(card);
-  document.body.appendChild(backdrop);
-  openDialogs.push(backdrop);
-  requestAnimationFrame(() => {
-    const focusable = card.querySelector<HTMLElement>("input, textarea, select, button");
-    focusable?.focus();
-  });
-  options.onMount?.(card, close);
-  return { root: card, close };
+  modal.open();
+  openDialogs.push(modal);
+  return { root: modal.card, close: () => modal.close() };
 }
 
 export function isDialogOpen(): boolean {
@@ -79,10 +44,7 @@ export function isDialogOpen(): boolean {
 }
 
 export function closeDialog(): void {
-  const last = openDialogs[openDialogs.length - 1];
-  if (!last) return;
-  last.remove();
-  openDialogs.pop();
+  openDialogs[openDialogs.length - 1]?.close();
 }
 
 export function promptDialog(

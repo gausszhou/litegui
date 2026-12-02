@@ -16,12 +16,20 @@ export interface ModalOptions {
   id?: string;
   title?: string;
   subtitle?: string;
+  /** 标题左侧图标（SVG/HTML 字符串或元素） */
+  icon?: string | HTMLElement;
   /** 正文：字符串按 HTML 处理；需要表单时传入元素 */
   body?: string | HTMLElement;
+  /** 页脚按钮；与 `footer` 可共存，按钮排在自定义内容之后 */
   actions?: ModalActionOptions[];
+  /** 自定义页脚内容：字符串按 HTML 处理；数组按顺序追加 */
+  footer?: string | HTMLElement | HTMLElement[];
   /** 宽度，数字按 px，默认 420 */
   width?: number | string;
+  /** 作用在遮罩层 `.lg-modal` 上的类名 */
   className?: string;
+  /** 只作用在卡片 `.lg-modal__card` 上的类名（多数应用的皮肤落点） */
+  cardClassName?: string;
   /** 是否显示右上角关闭按钮，默认 true */
   closable?: boolean;
   /** 点击遮罩关闭，默认 true */
@@ -32,6 +40,8 @@ export interface ModalOptions {
   container?: HTMLElement;
   /** 打开后聚焦的元素，默认第一个可聚焦控件 */
   initialFocus?: HTMLElement;
+  /** 内容挂载完成后的回调（用于绑定表单事件），传入实例 */
+  onMount?: (modal: Modal) => void;
   onClose?: (reason: string) => void;
 }
 
@@ -113,6 +123,7 @@ export class Modal extends EventMitter {
   public readonly footerElement: HTMLElement;
   public titleElement: HTMLElement | null = null;
   public subtitleElement: HTMLElement | null = null;
+  public iconElement: HTMLElement | null = null;
   public readonly options: ModalOptions;
 
   private openState = false;
@@ -129,7 +140,7 @@ export class Modal extends EventMitter {
     if (options.id) this.root.id = options.id;
 
     this.card = document.createElement("div");
-    this.card.className = "lg-modal__card";
+    this.card.className = ["lg-modal__card", options.cardClassName || ""].filter(Boolean).join(" ");
     this.card.setAttribute("role", "dialog");
     this.card.setAttribute("aria-modal", "true");
     this.card.tabIndex = -1;
@@ -149,6 +160,7 @@ export class Modal extends EventMitter {
 
     if (options.title) this.setTitle(options.title, options.subtitle);
     if (options.body !== undefined) this.setBody(options.body);
+    if (options.footer !== undefined) this.setFooter(options.footer);
     for (const action of options.actions ?? []) this.addAction(action);
     if (!this.footerElement.childElementCount) this.footerElement.remove();
 
@@ -158,6 +170,8 @@ export class Modal extends EventMitter {
         this.close("backdrop");
       }
     });
+
+    this.options.onMount?.(this);
   }
 
   get isOpen(): boolean {
@@ -206,6 +220,7 @@ export class Modal extends EventMitter {
   }
 
   setTitle(title: string, subtitle?: string): this {
+    if (this.options.icon !== undefined) this.setIcon(this.options.icon);
     if (!this.titleElement) {
       this.titleElement = document.createElement("h2");
       this.titleElement.className = "lg-modal__title";
@@ -236,6 +251,39 @@ export class Modal extends EventMitter {
       close.addEventListener("click", () => this.close("close-button"));
       this.headerElement.appendChild(close);
     }
+    return this;
+  }
+
+  /** 设置标题左侧图标（SVG/HTML 字符串或元素） */
+  setIcon(icon: string | HTMLElement): this {
+    if (!this.iconElement) {
+      this.iconElement = document.createElement("span");
+      this.iconElement.className = "lg-modal__icon";
+      this.iconElement.setAttribute("aria-hidden", "true");
+      this.headerElement.prepend(this.iconElement);
+    }
+    if (typeof icon === "string") {
+      this.iconElement.innerHTML = icon;
+    } else {
+      this.iconElement.textContent = "";
+      this.iconElement.appendChild(icon);
+    }
+    return this;
+  }
+
+  /** 追加自定义页脚内容；字符串按 HTML 处理，数组按顺序追加 */
+  setFooter(content: string | HTMLElement | HTMLElement[]): this {
+    const nodes = Array.isArray(content) ? content : [content];
+    for (const node of nodes) {
+      if (typeof node === "string") {
+        const template = document.createElement("template");
+        template.innerHTML = node;
+        this.footerElement.appendChild(template.content);
+      } else {
+        this.footerElement.appendChild(node);
+      }
+    }
+    if (!this.footerElement.parentElement) this.card.appendChild(this.footerElement);
     return this;
   }
 

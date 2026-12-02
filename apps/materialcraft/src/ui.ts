@@ -2,7 +2,7 @@
  * MaterialCraft 轻量交互层：DOM 小工具、弹出菜单、模态框、消息条。
  * 与 vectorcraft / lightcraft 的写法保持一致：不依赖框架，弹层统一挂在 body 上。
  */
-import { PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
+import { Modal, PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 
 /* ------------------------------------------------------------------ DOM 小工具 */
@@ -114,64 +114,32 @@ export interface ModalOptions {
   onClose?: () => void;
 }
 
-let activeModal: { root: HTMLElement; close: () => void } | null = null;
+let activeModal: Modal | null = null;
 
 export function closeModal(): void {
   activeModal?.close();
+  activeModal = null;
 }
 
 export function openModal(options: ModalOptions): { root: HTMLElement; close: () => void; body: HTMLElement } {
   closeModal();
-  const overlay = el("div", "mc-modal-overlay");
-  const dialog = el("div", `mc-modal ${options.className ?? ""}`.trim());
-  dialog.setAttribute("role", "dialog");
-  dialog.setAttribute("aria-modal", "true");
-  dialog.setAttribute("aria-label", options.title);
-  if (options.width) dialog.style.width = `${options.width}px`;
-
-  const head = el("header", "mc-modal__head");
-  head.innerHTML = `${
-    options.icon ? `<span class="mc-modal__icon">${icon(options.icon, 15)}</span>` : ""
-  }<span class="mc-modal__title">${escapeHtml(options.title)}</span>`;
-  const close = iconButton("close", "Close", {}, 14);
-  close.classList.add("mc-modal__close");
-  head.appendChild(close);
-
-  const body = el("div", "mc-modal__body");
-  if (typeof options.body === "string") body.innerHTML = options.body;
-  else body.appendChild(options.body);
-
-  dialog.append(head, body);
-  if (options.footer) {
-    const footer = el("footer", "mc-modal__footer");
-    if (typeof options.footer === "string") footer.innerHTML = options.footer;
-    else footer.appendChild(options.footer);
-    dialog.appendChild(footer);
-  }
-  overlay.appendChild(dialog);
-  document.body.appendChild(overlay);
-
-  const closeFn = () => {
-    overlay.remove();
-    document.removeEventListener("keydown", onKey, true);
-    if (activeModal?.root === overlay) activeModal = null;
-    options.onClose?.();
-  };
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeFn();
+  const modal = new Modal({
+    title: options.title,
+    icon: options.icon ? icon(options.icon, 15) : undefined,
+    body: options.body,
+    footer: options.footer,
+    width: options.width,
+    className: "mc-modal-overlay",
+    cardClassName: "mc-modal",
+    onClose: () => {
+      if (activeModal === modal) activeModal = null;
+      options.onClose?.();
     }
-  };
-  close.addEventListener("click", closeFn);
-  overlay.addEventListener("pointerdown", event => {
-    if (event.target === overlay) closeFn();
   });
-  document.addEventListener("keydown", onKey, true);
-
-  activeModal = { root: overlay, close: closeFn };
-  requestAnimationFrame(() => dialog.classList.add("is-open"));
-  return { root: overlay, close: closeFn, body };
+  modal.on("open", () => requestAnimationFrame(() => modal.card.classList.add("is-open")));
+  modal.open();
+  activeModal = modal;
+  return { root: modal.root, close: () => modal.close(), body: modal.bodyElement };
 }
 
 /* ------------------------------------------------------------------ 消息条 */

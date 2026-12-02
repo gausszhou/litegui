@@ -1304,29 +1304,29 @@ svg.gc-icon {
 
 /* ------------------------------------------------------------------ dialogs */
 
-.gc-modal-backdrop {
-  position: fixed;
-  inset: 0;
+.gc-modal-backdrop.lg-modal {
   z-index: 9000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 0;
   background: rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(1px);
 }
 
-.gc-dialog {
+.gc-dialog.lg-modal__card {
   display: flex;
   flex-direction: column;
+  width: 460px;
   max-width: calc(100vw - 32px);
   max-height: 82vh;
+  min-width: 0;
   background: #fff;
+  border: 0;
   border-radius: 8px;
   box-shadow: 0 20px 54px rgba(0, 0, 0, 0.3);
   overflow: hidden;
+  color: var(--gc-text, #202020);
 }
 
-.gc-dialog-head {
+.gc-dialog .lg-modal__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1334,13 +1334,13 @@ svg.gc-icon {
   border-bottom: 1px solid #efedeb;
 }
 
-.gc-dialog-head h2 {
+.gc-dialog .lg-modal__title {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
 }
 
-.gc-dialog-close {
+.gc-dialog .lg-modal__close {
   width: 26px;
   height: 26px;
   border: none;
@@ -1351,17 +1351,17 @@ svg.gc-icon {
   color: #666;
 }
 
-.gc-dialog-close:hover {
+.gc-dialog .lg-modal__close:hover {
   background: #f1efed;
 }
 
-.gc-dialog-body {
+.gc-dialog .lg-modal__body {
   padding: 16px 18px;
   overflow: auto;
   font-size: 12px;
 }
 
-.gc-dialog-foot {
+.gc-dialog .lg-modal__footer {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
@@ -1369,6 +1369,8 @@ svg.gc-icon {
   border-top: 1px solid #efedeb;
   background: #faf9f8;
 }
+
+
 
 .gc-dialog-actions {
   display: flex;
@@ -1876,7 +1878,7 @@ kbd {
   font-weight: 600;
 }
 
-.gc-modal-backdrop .gc-dialog .gc-dialog-body .gc-pane-section {
+.gc-modal-backdrop .gc-dialog .lg-modal__body .gc-pane-section {
   border-bottom: none;
 }
 

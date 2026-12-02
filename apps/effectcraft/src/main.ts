@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
+import { HeaderBar, Modal, PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
 import {
   EFFECTS,
   EFFECT_CATEGORY_ORDER,
@@ -2999,23 +2999,29 @@ class EffectCraft {
 
   /* -------------------------------- dialogs -------------------------------- */
 
+  private dialog: Modal | null = null;
+
+  /** 打开对话框，返回卡片元素（调用方在其内部查询表单控件） */
   private openDialog(title: string, body: string, footer: string): HTMLElement {
-    const overlay = document.createElement("div");
-    overlay.className = "ec-modal";
-    overlay.innerHTML = `<div class="ec-dialog">
-      <header class="ec-dialog-head"><span>${escapeHtml(title)}</span><button class="ec-icon-btn" data-close>${icon(
-        "close",
-        13
-      )}</button></header>
-      <div class="ec-dialog-body">${body}</div>
-      <footer class="ec-dialog-foot">${footer}</footer>
-    </div>`;
-    overlay.addEventListener("click", event => {
-      const target = event.target as HTMLElement;
-      if (target === overlay || target.closest("[data-close]")) overlay.remove();
+    this.dialog?.close();
+    const modal = new Modal({
+      title,
+      body,
+      footer,
+      width: "min(460px, calc(100vw - 40px))",
+      className: "ec-modal",
+      cardClassName: "ec-dialog",
+      onClose: () => {
+        if (this.dialog === modal) this.dialog = null;
+      }
     });
-    document.body.appendChild(overlay);
-    return overlay;
+    // 旧实现用 [data-close] 关闭，这里补上同样的钩子
+    modal.card.addEventListener("click", event => {
+      if ((event.target as HTMLElement).closest("[data-close]")) modal.close("action");
+    });
+    modal.open();
+    this.dialog = modal;
+    return modal.card;
   }
 
   private compForm(defaults: { name: string; width: number; height: number; duration: number; fps: number; bg: string }): string {

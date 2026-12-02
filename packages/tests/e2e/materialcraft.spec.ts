@@ -114,7 +114,7 @@ test("export maps opens the dialog and downloads a PNG", async ({ page }) => {
   await page.locator('#mc-toolbar [data-action="export"]').click();
   await expect(page.locator(".mc-modal")).toContainText("Export maps");
   const downloadPromise = page.waitForEvent("download");
-  await page.locator(".mc-modal__footer .mc-btn--primary").click();
+  await page.locator(".lg-modal__footer .mc-btn--primary").click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/Brick_wall_basecolor\.png$/);
 });
