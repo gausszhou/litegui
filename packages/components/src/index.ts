@@ -39,6 +39,15 @@ export { HeaderBar } from "./components/HeaderBar";
 export type { HeaderBarContent, HeaderBarOptions } from "./components/HeaderBar";
 export { ImageEditor } from "./components/ImageEditor";
 export type { ImageEditorOptions } from "./components/ImageEditor";
+export { CanvasViewport } from "./components/CanvasViewport";
+export type {
+  CanvasViewportBackground,
+  CanvasViewportOptions,
+  CanvasViewportPoint,
+  CanvasViewportSize,
+  CanvasViewportState,
+  CanvasViewportZoomOptions
+} from "./components/CanvasViewport";
 export { NodeEditor } from "./components/NodeEditor";
 export type { NodeEditorLink, NodeEditorNode, NodeEditorOptions, NodePort } from "./components/NodeEditor";
 export { StatusBar } from "./components/StatusBar";

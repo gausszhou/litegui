@@ -13,6 +13,8 @@ const groups = [
       { name: "PropertyPanel", slug: "property-panel", desc: "schema 驱动属性面板" },
       { name: "Toolbar", slug: "toolbar", desc: "工具轨 / 命令条" },
       { name: "Outliner", slug: "outliner", desc: "图层 / 对象树" },
+      { name: "Viewport", slug: "viewport", desc: "3D 场景画布" },
+      { name: "CanvasViewport", slug: "canvas-viewport", desc: "2D 画布视口" },
     ],
   },
   {

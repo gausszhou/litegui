@@ -1,6 +1,6 @@
 # LiteGUI 项目介绍与路线图
 
-> 基线：`develop@6953f3d`（2026-11-27）
+> 基线：`master@a7c800f`（2026-12-02）
 > 上游项目：[jagenjo/litegui.js](https://github.com/jagenjo/litegui.js)（MIT）
 > 本文同时记录项目现状、问题判断和 12 周路线图，不是 API 文档。
 
@@ -117,10 +117,17 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - `.app-menu-flyout` → `PopupMenu`：5 种锚点定位改为 `placement` 映射 + `.app-flyout--*` 皮肤类
   - 组件新增 `submenuTrigger: "hover"`、子菜单继承父菜单皮肤、打开后焦点抢回
   - **18 个应用里 16 个有菜单，全部走 `PopupMenu`**；菜单层迁移彻底收口
-- [~] **Phase 17（2026-12-02）**：`Modal` v2 + 模态框迁移
+- [x] **Phase 17（2026-12-02）**：`Modal` v2 + 模态框迁移（随 v1.1.0 发布）
   - [x] 组件补齐 4 项能力：`icon`、`footer`、`cardClassName`、`onMount`（另加 `setIcon` / `setFooter`）
   - [x] 迁移 6 个应用的 `openModal`：anicraft / designcraft / materialcraft / texturecraft / effectcraft / gridcraft
   - **模态框迁移完成**：6 个应用只保留包装签名与皮肤，焦点陷阱/栈式 Esc/外点关闭统一由组件提供
+  - **v1.1.0（2026-12-02）**：`1.0.1` 之后累积的 35 个批次在 CHANGELOG 收口为一个版本段落，
+    包版本 `1.0.1` → `1.1.0`；尚无 git tag 与 npm 发布
+- [x] **Phase 18（2026-12-02）**：P1 —— `CanvasViewport`（2D 画布视口）
+  - 视图原语：中键/左键/空格拖拽平移、以光标为锚点缩放、适合窗口（尺寸变化后持续自适应）、100%、双击切换
+  - `addOverlay(el, "viewport" | "content")` 双坐标系插槽、`screenToContent`/`contentToScreen`、`getState`/`setState`
+  - `ImageEditor` 改为其薄封装：公开 API 与 `.lg-image-editor*` 类名不变，内部视图改由 `CanvasViewport` 承担
+  - 17 个单元测试；文档页 + live demo；画廊补上 `Viewport` 与 `CanvasViewport` 两个入口
 
 ---
 
@@ -155,21 +162,29 @@ LiteGUI 用 JavaScript/TypeScript 直接创建 DOM，不依赖 React/Vue，提�
 ```text
 packages/
   core/                    # DOM/事件/状态/Widget/utils（无 CSS）
-  litegui/                 # 全部组件（含 Inspector、Tree）、LiteGUI 命名空间、entries、styles
+  components/              # 全部组件（含 Inspector、Tree）、LiteGUI 命名空间、entries、styles
+  elements/                # Web Components 适配层（Shadow DOM 薄封装）
+  vue/                     # Vue 3 绑定
   tests/                   # Vitest + Playwright + bench
-apps/
-  vscode/                  # VS Code 风格代码编辑器
-  blender/                 # Blender 风格工作台
-  photocraft/              # 图像编辑器
-  vectorcraft/             # 矢量设计工作台
-  lightcraft/              # 照片图库与显影工作台
-  filmcraft/               # 视频剪辑工作台
-  cadcraft/                # CAD 制图工作台
-  texturecraft/            # 3D 纹理绘制工作台
-  vectorcraft/             # Illustrator 风格矢量设计
-  lightcraft/              # 照片图库与非破坏性显影
-  filmcraft/               # 非线性视频剪辑
+apps/                      # 18 个示例应用
+  anicraft/                # 2D 矢量动画
+  blender/                 # Blender 风格 3D 工作台
+  cadcraft/                # CAD 2D 制图
+  deckcraft/               # 幻灯片演示编辑
   designcraft/             # 页面排版与出版
+  effectcraft/             # 动态图形与视觉合成
+  figcraft/                # 界面设计与原型
+  filmcraft/               # 非线性视频剪辑
+  gridcraft/               # 电子表格
+  lightcraft/              # 照片图库与非破坏性显影
+  materialcraft/           # 节点式程序化材质
+  pdfcraft/                # PDF 工作台
+  photocraft/              # Affinity Photo 风格图像编辑
+  soundcraft/              # 数字音频工作站
+  texturecraft/            # 3D 纹理绘制
+  vectorcraft/             # Illustrator 风格矢量设计
+  vscode/                  # VS Code 风格代码编辑器
+  wordcraft/               # 文字处理
 docs/                      # VitePress 文档站（API 由 Typedoc 生成）
 scripts/                   # size / verify-umd / verify-pack / pages:build
 shells/                    # build.sh、gh-pages.sh
@@ -190,9 +205,15 @@ shells/                    # build.sh、gh-pages.sh
 
 ---
 
-## 2. 当前状态（基于 develop@6953f3d）
+## 2. 历史基线状态（基于 develop@6953f3d，2026-11-27）
+
+> 本节是 v1.0 之前的问题盘点，保留作为“为什么这么排期”的依据。
+> 现在的主干是 `master@a7c800f`（2026-12-02），`develop` 已并入 `master` 并删除；
+> 下表的组件成熟度、类型错误数、构建结论均已不再成立。
 
 ### 2.1 分支与提交
+
+> 现状（2026-12-02）：本地只剩 `master`，远端保留 `master` / `gh-pages`；`feat/*` 分支在 PR 合并后即删除。下表为历史记录。
 
 | 分支/提交 | 状态 |
 | --- | --- |
@@ -477,7 +498,8 @@ shells/                    # build.sh、gh-pages.sh
 ## 7. 需要确认的决策
 
 1. **提交历史**：已确认；`origin/develop` 指向 amend 后的 `6953f3d`，后续基线转绿前冻结历史改写。
-2. **默认分支**：已确认；`master` 保持默认分支，`develop` 作为开发分支，阶段完成后合并到 `master`。
+2. **默认分支**：已确认；`master` 为唯一主干。`develop` 分支已于 2026-12-02 并入 `master` 后删除，
+   后续按 `feat/*` 开分支 → PR → 合并后删除 流转。
 3. **包名/发布**：已确认使用 `litegui`（registry 当前未占用）；是否发布公共 npm 在 0.1.0 前决定。
 4. **兼容性**：是否必须兼容上游 litegui.js 的旧签名/全局 `LiteGUI` 用法？兼容一个 minor 还是长期保留？
 5. **大组件归属**：`Inspector`/`Tree`/`ContextMenu` 是 v0.1 必须可用，还是允许 experimental 到 0.2？（已决：组件统一留在 `@gausszhou/litegui-components`，只标记 experimental）
@@ -550,8 +572,9 @@ shells/                    # build.sh、gh-pages.sh
 - [x] `ColorPicker` / `SwatchGrid`（14 个应用有色板需求；设计类 app 的 CMYK/专色模型留在 app）——2026-11-30 完成
 - [x] `Toolbar` v2（分组、溢出、下拉）——2026-11-30 完成；`RibbonGroup` 待做（deckcraft/wordcraft 的 ribbon 需要独立 gallery 语义）
 - [x] `Outliner`（图层/对象树，替代 10 个应用的手写行模板）——2026-11-30 完成；`DockPanel` 待做
-- `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）
-- `CurveEditor`、`Split` 完成拖拽后的布局模板
+- [x] `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）——2026-12-02 完成组件与 `ImageEditor`；lightcraft `viewer.ts` / photocraft `workspace.ts` 的应用侧迁移待做
+- `CurveEditor`（曲线/关键帧编辑，替代 filmcraft 等应用的手写贝塞尔面板）
+- `Split` 的可拖拽分栏已在 P0 落地，此处不再重复排期
 
 ### 10.5 P2
 

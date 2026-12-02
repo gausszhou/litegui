@@ -18,3 +18,6 @@ description: LiteGUI 组件总览与在线示例
 
 P0 新增的 `Toast`、`Popover`、`PopupMenu`、`Modal`、`NumberField`、`SliderRow`、`Icons` 为稳定 API；
 `Split` 的可拖拽能力与 `StatusBar` 的 items API 是向后兼容的增量扩展。
+
+P1 新增的 `PropertyPanel`、`ColorPicker` / `SwatchGrid`、`Toolbar` v2、`Outliner`、`CanvasViewport` 同为稳定 API；
+`ImageEditor` 的视图逻辑已改为 `CanvasViewport` 的薄封装，公开 API 不变。

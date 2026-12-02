@@ -1,15 +1,45 @@
 # Changelog
 
-## Unreleased（Modal v2）
+## 1.1.0 (2026-12-02)
 
-### Added
+自 `1.0.1` 起累积的版本：通用 UI 原语（P0）、P1 组件（PropertyPanel / ColorPicker / Toolbar v2 / Outliner）、
+18 个示例应用的菜单与模态框迁移，以及 monorepo、BEM、Web Components、Vue 绑定等工程改造。以下按批次倒序排列。
+
+### P1：CanvasViewport
+
+#### Added
+
+- 新增 `CanvasViewport`：2D 画布视图原语，收敛平移、以光标为锚点缩放、适合窗口（尺寸变化后持续自适应）、
+  100%、坐标换算与 overlay 插槽；内容（图片 / `<canvas>` / DOM 图层）由应用放进 `stage`。
+- 交互：中键 / 左键 / 空格拖拽平移（按钮、输入框、`[data-lg-viewport-no-pan]` 上不抢事件）、滚轮缩放、
+  双击在「适合窗口 / 100%」间切换、`+` `-` `0` `1` 快捷键；拖拽结束会吞掉随之而来的 `click`。
+- API：`setZoom(value, { anchor })`、`zoomIn` / `zoomOut`、`fit`、`reset`、`setPan`、
+  `getState` / `setState`、`screenToContent` / `contentToScreen`、`setContentSize` / `refreshContentSize`、
+  `addOverlay(el, "viewport" | "content")`、`setBackground`、`destroy`。
+- 事件 `view` / `zoom` / `pan` / `resize`，并提供 `onViewChange` / `onZoom` / `onPan` / `onResize` 回调。
+- 子路径导出 `@gausszhou/litegui-components/canvas-viewport`；BEM `.lg-canvas-viewport`，
+  背景由 `data-background` 切换 grid / checker / plain，颜色走 `--lg-canvas-viewport-*` 变量。
+
+#### Changed
+
+- `ImageEditor` 改为 `CanvasViewport` 的薄封装：公开 API（`setSource` / `setZoom` / `fit` / `resetView` 与
+  `zoom` 事件）和 `.lg-image-editor*` 类名保持不变，`.lg-image-editor__viewport` 现在同时是 `.lg-canvas-viewport` 根。
+
+#### Why
+
+lightcraft 的 `viewer.ts`（401 行）、photocraft 的 `workspace.ts`（362 行）与库里的 `ImageEditor`
+各写了一份同样的视图数学；视图层收进组件后，应用只负责内容和领域交互。
+
+### Modal v2
+
+#### Added
 
 - `ModalOptions.icon`：标题左侧图标（SVG/HTML 字符串或元素），配套 `setIcon()` 与 `.lg-modal__icon`。
 - `ModalOptions.footer`：自定义页脚内容（`string | HTMLElement | HTMLElement[]`），排在 `actions` 之前，配套 `setFooter()`。
 - `ModalOptions.cardClassName`：只作用在卡片上的类名——应用的皮肤通常落在卡片而不是遮罩层。
 - `ModalOptions.onMount`：内容挂载完成回调（传入实例），用于绑定表单事件，替代各应用自己的 `onMount`。
 
-### Changed
+#### Changed
 
 - 6 个应用的模态框全部改为委托 `Modal`：`anicraft` / `designcraft` / `materialcraft` /
   `texturecraft` / `effectcraft` / `gridcraft`。各应用只保留自己的 `openModal` 包装签名与
@@ -17,30 +47,30 @@
 - 迁移中修复 `texturecraft` 的点击穿透：父层 `.tc-modal-layer` 是 `pointer-events: none`，
   旧遮罩自己声明了 `auto`，新遮罩需要显式恢复，否则弹窗不可点击（e2e 抓到）。
 
-### Why
+#### Why
 
 6 个应用手写 `openModal`（anicraft / designcraft / materialcraft / texturecraft / effectcraft / gridcraft），
 需要的能力正好是这四项：header 图标、自定义 footer、卡片级皮肤类、挂载回调。
 补齐后即可逐个迁移，其余行为（焦点陷阱、栈式 Esc、遮罩关闭）组件里本来就有。
 
-## Unreleased（应用迁移第八批 · 菜单收口）
+### 应用迁移第八批 · 菜单收口
 
-### Added
+#### Added
 
 - `PopupMenuOptions.submenuTrigger`：`click`（默认）/ `hover`，桌面应用常见的悬停展开子菜单（120ms 延迟）。
 - `PopupMenu` 子菜单继承父菜单的 `className` / `minWidth` / `submenuTrigger`，皮肤不再需要重复声明。
 - `PopupMenu` 打开后若焦点被 click 默认动作还给触发按钮，会在下一轮事件循环抢回菜单，修复「点开菜单后方向键无响应」。
 
-### Changed
+#### Changed
 
 - `apps/vscode`：`.app-menu-flyout`（200+ 行，自研键盘导航 + 5 种锚点定位）→ `PopupMenu`；
   定位改为 `placement` + `.app-flyout--{titlebar,app,sidebar,status,default}` 皮肤类，
   键盘导航/Esc/子菜单收起交给组件。
 - **`PopupMenu` 至此覆盖 18 / 18 个应用中全部有菜单的 16 个**（其余 2 个无菜单）。
 
-## Unreleased（应用迁移第七批）
+### 应用迁移第七批
 
-### Changed
+#### Changed
 
 - `apps/blender`：`.be-popup` → `PopupMenu`，菜单项键盘可达，`data-menu` 触发点不变。
 - `apps/photocraft`：`.pc-popup` → `PopupMenu`，勾选项与锚点 active 态由组件 close 事件回写。
@@ -49,97 +79,97 @@
 - `apps/soundcraft`：`.sc-menu` → `PopupMenu`，`divider` → `separator`、快捷键右对齐保持。
 - `PopupMenu` 至此覆盖 15 / 18 个应用，仅 vscode 的 flyout 仍是自研实现。
 
-## Unreleased（应用迁移第六批）
+### 应用迁移第六批
 
-### Added
+#### Added
 
 - `PopupMenuItem.swatchGrid`：多列色块网格块（`colors` / `columns` / `onSelect`），用于填充、边框等颜色菜单。
 
-### Changed
+#### Changed
 
 - `apps/vectorcraft`：`toast()` → `ToastHost`（第四批遗漏的 toast，随菜单一起收口）。
 - `apps/gridcraft`：`menu.ts` 整体改为委托 `PopupMenu`（表头、色板、子菜单、`sticky`→`keepOpen` 全部映射）；`initMenus()` 变为空实现，外点/Esc/resize 由组件统一处理；e2e 选择器改用组件类名。
 
-## Unreleased（应用迁移第五批）
+### 应用迁移第五批
 
-### Added
+#### Added
 
 - `PopupMenuItem.swatch`：行首色块（颜色菜单）。
 - `PopupMenuItem.checkPosition`：勾选标记放在行首或行尾，默认行首。
 
-### Changed
+#### Changed
 
 - `apps/effectcraft`：`toggleMenu` / `openAddLayerPop` 改为 `PopupMenu`，并移除与组件 action 重复的委托点击分支（原先会重复执行菜单命令）；`toast()` → `ToastHost`。
 - `apps/wordcraft`：`openPopup` → `PopupMenu`，保留 `data-command` / `data-value` 与锚点高亮状态；`toast()` → `ToastHost`，删除不再使用的 `#toast` 容器。
 - 两个应用的 e2e 菜单选择器改用组件类名。
 
-## Unreleased（应用迁移第四批）
+### 应用迁移第四批
 
-### Added
+#### Added
 
 - `PopupMenuItem.attrs`：把附加属性写到菜单行元素上，便于测试钩子/自动化标记（vectorcraft 用它保留 `data-command`）。
 
-### Changed
+#### Changed
 
 - `apps/vectorcraft`：`buildMenu` / `positionMenu` 换成返回 `PopupMenu` 的 `createMenu`；菜单关闭事件回写锚点高亮状态。
 - `apps/designcraft`：`openPopover` → `PopupMenu`，`toast()` → `ToastHost`。
 - 两个应用的 e2e 菜单选择器改用组件类名。
 
-## Unreleased（应用迁移第三批）
+### 应用迁移第三批
 
-### Added
+#### Added
 
 - `PopupMenuItem.hint`：标签后的次要说明文本（`.lg-popup-menu__hint`），供 pdfcraft 的 `hint` 与 deckcraft 的 `sublabel` 承接。
 
-### Changed
+#### Changed
 
 - `apps/pdfcraft` / `apps/figcraft` / `apps/deckcraft`：弹出菜单改为 `PopupMenu`，`toast()` 改为 `ToastHost`；保留各应用原签名（`PopupItem` / `MenuItem` / `MenuItemSpec`），调用点零改动。
 - deckcraft：`closeSurface()` / `isSurfaceOpen()` 现在同时覆盖菜单与弹出面板，Esc 与外部点击行为保持一致。
 
-## Unreleased（应用迁移第二批）
+### 应用迁移第二批
 
-### Changed
+#### Changed
 
 - `apps/lightcraft` / `apps/materialcraft` / `apps/texturecraft`：弹出菜单改为 `PopupMenu`，`toast()` 改为 `ToastHost`。保留各应用原有的 `MenuItemSpec` / `MenuEntry` / `toast()` 签名，调用点零改动；皮肤改为对 `.lg-popup-menu*` / `.lg-toast*` 的类名覆盖。
 - `PopupMenu` 的 `className` 现在同时作用于浮层与菜单根，应用可一次接管外框与条目样式。
 - 移除 texturecraft 中永远匹配不到的 `[data-theme="light"] .tc-menu-pop` 覆盖（菜单挂载在 `body`，祖先选择器不成立）。
 
 
-## Unreleased（P1：Outliner）
+### P1：Outliner
 
-### Added
+#### Added
 
 - `Outliner`：图层 / 对象树组件。缩进层级、展开折叠、图标或 20×20 缩略图（`paintThumb`）、行内开关（默认可见 + 锁定，可自定义）、单选/多选/无选择、双击重命名、过滤（保留命中祖先链）、可选拖拽重排、↑↓/←→/Enter/Space 键盘导航；`updateNode` / `refreshNode` 支持增量更新。
 - 新增 `./outliner` 子路径入口、文档页与 live demo；组件画廊 29 个入口。
 
 
-## Unreleased（P1：Toolbar v2）
+### P1：Toolbar v2
 
-### Added
+#### Added
 
 - `Toolbar` v2：`groups` 分组与组间分隔线、`type`（`toggle`/`button`/`dropdown`）、`disabled` / `badge` / `size`、`updateTool()` 增量更新、可选 `overflow` 溢出收纳。1.0 的 `tools` + `active` + `setTools` / `setActive` / `getTools` 用法完全兼容。
 - 新增 Toolbar 文档页与 live demo（此前该组件无文档）；组件画廊 28 个入口。
 
 
-## Unreleased（P1：PropertyPanel）
+### P1：PropertyPanel
 
-### Added
+#### Added
 
 - `PropertyPanel`：schema 驱动的属性面板。`sections[].fields[]` 支持 number（NumberField 拖拽）、slider（SliderRow）、color（色块 + hex）、select、toggle、text、textarea、vector、readonly、custom 十类字段；提供折叠分组、`visible(values)` 条件显示、过滤、双列布局、字段复位、change/commit 两段式、`setValues` / `updateField` / `setDisabled` / `setSectionCollapsed`。
 - 新增 `./property-panel` 子路径入口、文档页与 live demo；组件画廊 26 个入口。
 
-### Added（ColorPicker）
+#### Added（ColorPicker）
 
 - `ColorPicker`：取色浮层（hex 输入、最近使用、分组色板、系统取色器入口），基于 `Popover`，只输出 `#rrggbb`；`openColorPicker()` 便捷函数。
 - `SwatchGrid`：独立色板网格（选中态、列数、点击回调），可单独嵌入面板。
 - 新增 `./color-picker` 子路径入口与文档页；组件画廊 27 个入口。
 
 
-## Unreleased（通用 UI 原语 P0）
+### 通用 UI 原语 P0
 
 基于 18 个示例应用的 UI 复用盘点（`ROADMAP.md` §10）新增一批轻量原语，行为进库、皮肤由 `--lg-*` token 覆写。
 
-### Added
+#### Added
 
 - `Toast` / `ToastHost`：语气（info/success/warning/danger）、自动消失、同 id 去重、最大可见数、关闭按钮、默认单例（`toast()`）。
 - `Popover`：锚定浮层基础件，碰撞翻转、视口夹取、外点/Esc 关闭、滚动/缩放跟随。
@@ -151,25 +181,25 @@
 - `HistoryStore`（`@gausszhou/litegui-core`）：泛型快照式 undo/redo，支持 limit、合并当前条目（`replaceTop`）与跳转。
 - 新增 7 个按组件入口与 `package.json` 子路径：`/toast`、`/popover`、`/popup-menu`、`/modal`、`/number-field`、`/slider-row`、`/icons`。
 
-### Changed
+#### Changed
 
 - `StatusBar` 新增 items API：`addItem` / `updateItem` / `removeItem` / `getItem` / `itemIds`，支持图标、排序、左右对齐与点击；`setLeft` / `setRight` 等旧用法不变。
 - `Split` 默认开启可拖拽分栏：相邻栏之间插入 `.lg-split__bar`（0 宽、4px 命中区），拖动/方向键（Shift ×5）/双击均分，新增 `resizable`、`barSize`、`minSectionSize`、`onResize`、`setSizes` / `getSizes`；`resizable: false` 恢复旧布局。
 - 文档站新增 7 个组件页与对应 live demo，组件画廊 25 个入口。
 
-### Changed（迁移试点）
+#### Changed（迁移试点）
 
 - `apps/vscode`：`.app-toast` 手写实现改为 `ToastHost`（保留 `.app-toast` 类名做皮肤，e2e 不变）。
 - `apps/anicraft`：`openMenu` / `closeMenu` / `isMenuOpen` 委托 `PopupMenu`，`toast()` 委托 `ToastHost`；调用点零改动，旧 `.ac-menu*` / `.ac-toast` 规则替换为组件类名覆盖，删除约 200 行重复实现。
 - `PopupMenu` 关闭后从 DOM 移除，避免反复打开残留隐藏节点。
 
-### Fixed
+#### Fixed
 
 - ESLint 忽略历史构建产物 `lib/`。
 
-## Unreleased（AniCraft 示例）
+### AniCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/anicraft`：参考 ArtCraft AniCraft（https://getartcraft.com/apps/anicraft）的 2D 矢量动画工作台。舞台用 Canvas 绘制黄昏山丘示例场景（天空渐变、太阳、星星与弹跳小球），提供选择/子选择/自由变换、套索、钢笔、文本、直线、矩形、椭圆、多角星、铅笔、刷子、油漆桶、吸管、橡皮擦、抓手与缩放工具。
 - 时间轴支持图层列、帧格、关键帧/空白关键帧、帧区间选择、播放头拖拽、时间轴缩放，以及经典补间与 8 个缓动预设 + 可拖拽控制点的自定义贝塞尔缓动曲线；补间在舞台上实时插值（位置、缩放、旋转、透明度）。
@@ -177,9 +207,9 @@
 - 菜单栏（File/Edit/View/Insert/Modify/Control/Window/Help）、Ctrl+K 命令面板、快捷键（F5/F6/F7/F8、Enter 播放、`,`/`.` 逐帧等）、撤销/重做、洋葱皮、`.anicraft` 工程保存/打开以及 PNG/SVG/PNG 序列导出。
 - 新增 Playwright e2e（`packages/tests/e2e/anicraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:anicraft`、README/文档示例列表与 Playwright dev server。
 
-## Unreleased（DesignCraft 示例）
+### DesignCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/designcraft`：参考 ArtCraft DesignCraft（https://getartcraft.com/apps/designcraft）的页面排版与出版工作台。包含跨页/单页视图、A-Master/B-Text 主页、串接文本框与串接线、段落/字符/对象样式、CMYK 与专色色板、文本绕排、标尺与基线网格、标尺吸附选择、创建/移动/缩放文本与图形框、故事编辑器、主页应用、图层与页面缩略图、撤销重做、`.designcraft` 文档保存与打开，以及导出工作区。
 - 排版引擎 `src/text.ts`：逐字符样式分段、字典式与启发式断字、Knuth–Plass 逐段合成、单行合成回退、光学边距悬挂、基线网格对齐、文本绕排（矩形）与跨框/跨栏串接；同一条合成结果同时驱动画布与 PDF，保证换行一致。
@@ -187,9 +217,9 @@
 - 新增 Playwright e2e（`packages/tests/e2e/designcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:designcraft` 与 Playwright dev server。
 - 通过 `window.designcraft.run()` 暴露 JSON 控制通道（文档查询、选中、改框、改文、样式、绕排、合成统计、缩放、加页），并内置 Agent 控制台对话框。
 
-## Unreleased（FigCraft 示例）
+### FigCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/figcraft`：参考 ArtCraft FigCraft（https://getartcraft.com/apps/figcraft）的界面设计与原型工作台。画布支持多画板、缩放/平移、框选、拖拽/缩放手柄、旋转、智能参考线、画板标题与评论图钉；右侧检查器提供对齐分布、位置尺寸与 Fill/Hug/Fixed 尺寸模式、约束、自动布局（横纵向、换行、网格、间距与内边距、布局网格）、外观、填充/描边/效果、文字排版、组件实例变体属性与文本覆盖，以及原型/开发面板。
 - 文档模型为可序列化的节点树（页面 → 画板/编组/组件 → 形状、文本、实例），支持组件与组件集变体、颜色变量与明暗模式、实例覆盖、原型交互和 `.figcraft.json` 保存/打开。
@@ -198,56 +228,56 @@
 - 原型演示：可缩放设备外框、热区高亮、溶解/滑入过渡、返回栈与键盘导航。
 - 新增 Playwright e2e（`packages/tests/e2e/figcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:figcraft` 与 Playwright dev server。
 
-### Changed
+#### Changed
 
 - 顶栏使用 LiteGUI `HeaderBar`；其余画布、面板与浮层为自绘，主题 token 与 VectorCraft/FilmCraft 保持一致（`--lg-*` 映射）。
 
-## Unreleased（TextureCraft 示例）
+### TextureCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/texturecraft`：参考 ArtCraft TextureCraft（https://getartcraft.com/apps/texturecraft）的 3D 纹理绘制工作台。WebGL2 程序化复古电视模型（圆角壳体、屏幕玻璃、橙色旋钮、镀铬提手、底座与散热孔），支持轨道/平移/缩放、`F` 取景、`Shift`+右键转灯；笔刷按世界坐标投影到 UV 岛，因此笔画可以跨 UV 缝；包含 Paint/Eraser/Fill/Picker 工具、对称绘制、尺寸/流量/描边不透明度/间距滑杆、图层与蒙版/生成器/组、颜色/粗糙度/金属度/高度通道、纹理集列表与设置、填充层属性、烘焙模式（纹理集/网格贴图/公共参数/进度）、路径追踪风格渲染模式（采样/反弹/降噪与渲染导出）、PNG 纹理导出对话框、项目保存/打开（`.tcraft.json`）、深浅主题、菜单、右键菜单、快捷键与命令式状态栏/Toast。
 - 初始示例包含 3 个纹理集（Plastic shell / Carry handle / Knobs and chrome）与 1024 工作分辨率下的 13 层堆栈（Crayon doodle 组：绿/红/黄蜡笔填充 + 蒙版笔触；Wear and dirt 组：Specks + Sparse/Invert；Charcoal face 与 Cream plastic 底层），蜡笔涂鸦、斑点与正面炭黑面板均由 Canvas 程序化绘制，无外部图片依赖；纹理集内层堆栈可编辑并实时反映到 WebGL2 视口与 2D UV 视图。
 - 新增 Playwright e2e（`packages/tests/e2e/texturecraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:texturecraft`（http://127.0.0.1:5185/）与 Playwright dev server。
 - 当浏览器无法创建 WebGL2 上下文（如没有 GPU/WebGL 的 CI Firefox）时，3D 视口自动降级为 Canvas 2D 预览并禁用 3D 绘制，图层、2D 视图、烘焙与导出仍可用；e2e 增加对应降级用例与跳过逻辑。
 
-### Changed
+#### Changed
 
 - 顶部栏复用 LiteGUI 的 `HeaderBar`，其余控件（工具架、资产架、图层树、属性面板、导出/新建项目对话框、菜单与滑杆）为自绘，沿用仓库的 `--lg-*` 主题 token 并新增 `--tc-*` 变量。
 
-## Unreleased（MaterialCraft 示例）
+### MaterialCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/materialcraft`：参考 ArtCraft MaterialCraft（https://getartcraft.com/apps/materialcraft）的节点式程序化材质编辑器。CPU 引擎按节点图求值并做内容寻址缓存，支持 Perlin / 白噪声 / Voronoi（Cells 1/2）、砖墙、石板、木纹、编织等生成器，以及 Levels、HSL、Blend、Blur、Warp、Transform、Tiling、Normal、AO、Curvature、Gradient Map、Channel Extract 等滤镜与 PBR 输出节点；节点缩略图、2D 通道预览与直方图、可环绕的 3D 圆角立方体 PBR 预览随参数实时更新。
 - 内置 12 个新建模板（空图、PBR 输出、砖墙、石板、木地板、喷漆金属、锈蚀金属、熔岩、抛光大理石、藤编、织物、苔藓地面）与 6 张示例图；支持包/图的增删改、撤销重做、自动布局、节点搜索面板、`.mcpack` 包导入导出、`.mcmat` 材质描述与 PBR 贴图 PNG 导出、本地自动保存。
 - 复用 LiteGUI 的 `HeaderBar` 与 `StatusBar`，其余界面（资源管理器、节点库、节点图、2D/3D 视图、属性面板、对话框）为自绘，沿用 VectorCraft / LightCraft 的主题 token（`--lg-*` 映射）。
 - 新增 Playwright e2e（`packages/tests/e2e/materialcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:materialcraft` 与 Playwright dev server。
 
-## Unreleased（SoundCraft 示例）
+### SoundCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/soundcraft`：参考 ArtCraft SoundCraft（https://getartcraft.com/apps/soundcraft）的数字音频工作站示例，含 Edit/Mix 双视窗、多轨波形与 MIDI 片段、Bars|Beats/Min:Secs 多层标尺、标记与内存位置、片段拖拽/裁切/分离/复制、音量与声像自动化、调音台（Inserts/Sends/IO/Pan/Fader/电平表）、底部 MIDI 编辑器（钢琴卷帘、力度泳道、量化与移调）、EQ 7-Band 插件窗、7.1.4 环绕声像器、Big Counter、撤销历史与 `.scraft.json` 会话存取。
 - 新增内置演示工程 “Midnight Groove”（104 BPM、24 小节、9 轨），由 `src/engine.ts` 用纯 JS 合成鼓、贝斯、Pad 与两轨 MIDI 乐器，并通过 Web Audio 实时播放；片段波形与电平表复用同一套包络模型，`Bounce Mix` 可导出 24-bit WAV。
 - 新增 Playwright e2e（`packages/tests/e2e/soundcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:soundcraft` 与 Playwright dev server。
 
-## Unreleased（DeckCraft 示例）
+### DeckCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/deckcraft`：参考 ArtCraft DeckCraft（https://getartcraft.com/apps/deckcraft）的幻灯片演示编辑器。包含 10 个 Ribbon 标签与上下文「Shape Format」标签、11 种版式、8 套主题、37 种内置形状、文本/形状/图片/图表/表格元素、渐变与阴影、对齐参考线、拖拽/缩放/旋转、双击改字、自由绘制、撤销重做。
 - 实现幻灯片导航（按节分组、折叠、搜索、拖拽排序）、排序视图、阅读视图、备注面板、格式面板（填充/渐变/线条/效果/文本/大小与位置/排列/动画）、放映模式（Fade/Push/Wipe/Morph/Split/Cover/Zoom 切换与逐元素入场）以及演讲者视图（下一张、备注、计时、暂停/重置、全部幻灯片）。
 - 文件能力：`.deckcraft` JSON 保存/打开、当前页/全部页 PNG 导出、打印/PDF、大纲 `.txt` 导出；示例演示文稿「Northern Lights」共 8 页，含图表、表格与两栏清单。
 - 新增 Playwright e2e（`packages/tests/e2e/deckcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:deckcraft` 与 Playwright dev server。
 
-### Notes
+#### Notes
 
 - 仅使用 Canvas 2D 与原生 DOM，无额外运行时依赖；幻灯片内容与界面主题都可实时编辑。
 
-## Unreleased（apps/pdfcraft）
+### apps/pdfcraft
 
-### Added
+#### Added
 
 - 新增 `apps/pdfcraft`：PdfCraft 风格的 PDF 工作台，内置 13 页程序化生成的 `pdfcraft-showcase.pdf` 与 4 页 `field-notes.pdf`，参考 [PdfCraft](https://getartcraft.com/apps/pdfcraft) 的信息架构与视觉语言（独立实现，非官方构建）。
 - 阅读：连续 / 单页 / 双页布局、Read 模式、缩放与适配、页码跳转、明暗主题、浮动页面控件。
@@ -259,59 +289,59 @@
 - 导出：零依赖 PDF 写入器，按当前页序与旋转生成真实可打开的 PDF（含元数据与页码）。
 - 接入根脚本 `dev:pdfcraft`、Pages 构建、README / 示例文档与 Playwright e2e（5182）。
 
-## Unreleased（WordCraft 示例）
+### WordCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/wordcraft`：WordCraft 风格文字处理工作台。包含功能区（Home / Insert / Draw / Design / Layout / References / Mailings / Review / View / Help）、样式库、两页 A4 文档、导航窗格、查找替换、批注与边栏、修订标记与接受/拒绝、目录、脚注、参考文献、页面设置、深色模式、缩放、阅读/专注模式与墨迹批注。
 - 示例通过 `HeaderBar` / `StatusBar` 复用 LiteGUI 组件，其余交互使用原生 DOM 与 TypeScript 实现；新增 Playwright 用例覆盖挂载、功能区、格式化、修订、批注、查找、布局、深色模式、目录与 Backstage。
 - 接入 `pnpm dev:wordcraft`、Pages 构建、README / 文档与 E2E 端口（5183）。
 
-## Unreleased（GridCraft 示例应用）
+### GridCraft 示例应用
 
-### Added
+#### Added
 
 - 新增 `apps/gridcraft`：GridCraft 风格的 Excel 桌面工作台示例，包含功能区（Home / Insert / Page Layout / Formulas / Data / Review / View / Automate）、名称框与公式栏、工作表标签、条件格式、表格筛选、图表（柱/条/线/饼/环/面积/散点）、迷你图、数据透视表字段面板、格式图表面板、查找替换、格式单元格和撤销/重做。
 - 内置 60+ 工作表函数与跨表引用，示例工作簿含 Sales / Budget / Grades / Data / Pivot 五张表；`SUBTOTAL` 支持表格汇总行。
 - 新增 `pnpm dev:gridcraft`（5184）与 Pages 产物 `dist/gridcraft`，补充 Playwright e2e 用例 `gridcraft.spec.ts`。
 
-## Unreleased（CADCraft 示例应用）
+### CADCraft 示例应用
 
-### Added
+#### Added
 
 - 新增 `apps/cadcraft`：仿 CAD 制图工作台的 LiteGUI 示例，包含快速工具栏、文件页签、菜单栏、Tool Sets、模型/图纸空间画布、Layers 与 Properties 面板、命令历史与布局页签。
 - 命令引擎支持 `LINE`/`PLINE`/`RECTANG`/`POLYGON`/`CIRCLE`/`ARC`/`ELLIPSE`/`POINT`/`TEXT`/`LEADER`/`HATCH`/`INSERT` 与 `MOVE`/`COPY`/`ROTATE`/`SCALE`/`MIRROR`/`OFFSET`/`ERASE`，以及线性/对齐/半径标注、对象捕捉、极轴/正交、直接距离输入、窗口选择、撤销/重做。
 - 示例图纸包含 12 000 × 8 000 mm 公寓平面、墙体填充、门窗图块、家具图块、尺寸标注、引线、房间明细表，以及 A1/A3 两张图纸空间布局。
 - 支持 Layers 面板与图层管理器、Properties 编辑、PNG 出图与 DXF 导出；新增 `packages/tests/e2e/cadcraft.spec.ts` 覆盖外壳、命令、图层、布局与导出流程。
 
-## Unreleased（LightCraft 示例）
+### LightCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/lightcraft`：参考 ArtCraft LightCraft（https://getartcraft.com/apps/lightcraft）的照片图库与非破坏性显影工作台。图库视图提供相册/日期/评分筛选、搜索、缩略图网格与胶片条；显影视图提供 CPU 显影管线（白平衡、曝光、高光/阴影、黑白场、色调曲线、8 色带色彩混合器、三向颜色分级、纹理/清晰度/去雾、锐化/降噪、暗角与颗粒）、线性/径向/天空/主体遮罩与遮罩再调整、实时 RGB 直方图、按住 `\` 的前后分屏对比，以及按原始分辨率导出 JPEG/PNG 与本地图片导入。
 - 24 张演示照片由 Canvas 程序化绘制（`src/photos.ts`，无外部图片依赖），覆盖群山、海岸、沙漠、花园、夜空等相册，并带模拟的相机/镜头/曝光元数据。
 - 新增 Playwright e2e 覆盖（`packages/tests/e2e/lightcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:lightcraft` 与 Playwright dev server。
 
-### Changed
+#### Changed
 
 - 显影面板复用 LiteGUI 的 `HeaderBar` 与 `Toolbar`（右侧模块栏），其余控件为自绘滑杆、曲线、色轮与直方图，保持与 VectorCraft 一致的主题 token（`--lg-*`）。
 
-## Unreleased（EffectCraft 示例）
+### EffectCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/effectcraft`：参考 EffectCraft 的动态图形与视觉特效合成示例，包含合成/预合成、九类图层、贝塞尔/缓动/定格关键帧与曲线编辑器、表达式（wiggle/loopOut/linear/ease/clamp）、效果库、3D 相机与灯光（景深、软阴影）、渲染队列与 PNG/JSON 导出。
 - 新增 Playwright e2e（`packages/tests/e2e/effectcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:effectcraft` 与 Playwright dev server。
 
-## Unreleased（FilmCraft 示例）
+### FilmCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/filmcraft`：参考 FilmCraft 的非线性视频剪辑示例，包含源/节目监视器、多轨时间线、剪辑/波纹/滑移/滑动/变速/剃刀/标题工具、关键帧、Lumetri 调色与波形/矢量示波器、媒体导入及 SVG/PNG 导出。
 - 新增 Playwright e2e（`packages/tests/e2e/filmcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:filmcraft` 与 Playwright dev server。
-## Unreleased（Viewport 组件化）
+### Viewport 组件化
 
-### Added
+#### Added
 
 - 新增 `Viewport` 组件：把 Blender app 里的 `apps/blender/src/viewport.ts` 抽到 `packages/components`，统一为 `.lg-viewport` BEM 结构，支持轨道/平移/缩放、对象点选、变换 gizmo、编辑模式、笔刷光标与 `snapshot()`。
 - 新增事件 API：`select`、`status`、`change`、`context-menu`、`transform`；选中状态由组件持有，`setSelected()` 只做程序化同步，不派发事件。
@@ -320,64 +350,64 @@
 - 3D 场景配色改为 CSS 变量（`--lg-viewport-bg`、`--lg-viewport-selection` 等），并补亮色主题覆盖。
 - 补 Viewport 组件、元素、Vue 绑定单测；Blender app 改为使用组件包并删除本地实现。
 
-## Unreleased（VectorCraft 示例）
+### VectorCraft 示例
 
-### Added
+#### Added
 
 - 新增 `apps/vectorcraft`：参考 Illustrator 工作台的矢量设计示例。SVG 渲染 Neon Drive 海报，包含画板/标尺、选择/拖拽/缩放/旋转、钢笔与形状工具、文本框架与外发光、图层面板、属性/对齐/快速操作、浮动外观面板、上下文工具栏、撤销重做以及 SVG/PNG/`.vectorcraft` 导出。
 - 新增 Playwright e2e 覆盖（`packages/tests/e2e/vectorcraft.spec.ts`），并接入 `pages:build`、根脚本 `dev:vectorcraft` 与 Playwright dev server。
 
-### Changed
+#### Changed
 
 - VectorCraft 引入打包的 Chakra Petch 显示字体（SIL OFL 1.1）与真实字形轮廓转换（Create Outlines）。
 - 修复多选缩放/旋转作用于错误对象、锁定对象仍可编辑、路径与山体 Transform 不同步、太阳条纹遮罩复用等问题。
 - 补齐套索、编组、锚点增删/拖动、剪刀/刻刀、平滑、形状工具与竖排文字；新增无选中文档属性面板、命令搜索、历史面板、文档设置与 Offset Path/Simplify。
 - 界面切换为中文，右侧面板收窄至 322px，状态栏改为显示当前工具，并按实机截图补齐文档/外观/标尺网格/参考线/对齐/首选项分组。
 
-## Unreleased（CSS class BEM 化）
+### CSS class BEM 化
 
-### Changed
+#### Changed
 
 - 组件根 class 统一为 `lg-<block>`，子元素使用 `__`，修饰符使用 `--`；状态统一为 `lg-is-*`。
 - 已迁移：Button、Checkbox、Slider、SearchBox、Dragger、Panel、Dialog、Menu、ContextMenu、Tabs、Split、Area、List、ComplexList、Table、Console，以及根布局 `lg-app` / `lg-modal-backdrop`。
 - 同步更新 SCSS、组件 DOM、文档示例、单测与 e2e 选择器；旧 class 不再保留。
 
-## Unreleased（Web Components 标签前缀）
+### Web Components 标签前缀
 
-### Changed
+#### Changed
 
 - 自定义元素标签从 `litegui-*` 统一改为 `lg-*`：`lg-button`、`lg-checkbox`、`lg-panel`、`lg-dialog`、`lg-menu`、`lg-menu-item`。
 - 事件名保持 `litegui-*`（`litegui-click` / `litegui-change` / `litegui-close` / `litegui-select`），避免同时改事件 API。
 
-## Unreleased（Vue 绑定）
+### Vue 绑定
 
-### Added
+#### Added
 
 - 新增 `@gausszhou/litegui-vue`：Vue 3 绑定，依赖 `@gausszhou/litegui-components`，首批封装 Button / Checkbox / Slider / Panel / Dialog / Menu，并补充 Table / List / Split / SearchBox / Tabs / Dragger / Console，支持 props、`v-model`、slots 与 `app.use()` 插件注册。
 - 新增文档页 `docs/vue.md` 与实时示例。
 
-## Unreleased（目录调整）
+### 目录调整
 
-### Changed
+#### Changed
 
 - 包目录 `packages/litegui` → `packages/components`；npm 包名、子路径导出与公开 API 不变。
 
-## Unreleased（包名调整）
+### 包名调整
 
-### Changed
+#### Changed
 
 - npm 包名 `@gausszhou/litegui` → `@gausszhou/litegui-components`；子路径导出、`window.LiteGUI` 与公开 API 均不变。
 
-## Unreleased（Web Components 适配）
+### Web Components 适配
 
-### Added
+#### Added
 
 - 新增 `@gausszhou/litegui-elements` Web Components 适配层（Shadow DOM 薄封装），首批支持 `lg-button`、`lg-checkbox`、`lg-panel`、`lg-dialog`、`lg-menu`（含声明式 `lg-menu-item`），含 `tokens.css`、ESM/CJS/UMD 产物与 jsdom/Playwright 测试。
 - 新增文档页 `docs/web-components.md`，包含实时示例、属性/事件约定与 React 19 / Vue 接入说明。
 
-## Unreleased（monorepo 改造）
+### monorepo 改造
 
-### Changed
+#### Changed
 
 - 仓库改为 pnpm monorepo：`packages/{core,litegui,tests}` + `apps/{demo,editor}`。
 - 包名：`litegui` → `@gausszhou/litegui-components`；新增 `@gausszhou/litegui-core`
@@ -391,7 +421,7 @@
 - 主包产物重新包含 `Inspector`、`Tree`：`dist/index.cjs` 约 134 KB（gzip 35.2 KB），
   `dist/index.umd.cjs` 约 139 KB（gzip 36.8 KB）；单包换来“一个包、一种引入方式”。
 
-### Added
+#### Added
 
 - 文档站：18 个主入口组件各有独立页面，包含可交互的真实渲染 demo 与 `<<<` 同源示例代码；
   演示样式由构建期生成并加 `.lg-demo` 前缀，避免污染文档站。
@@ -400,12 +430,12 @@
 - `pnpm size` / `pnpm verify-umd` / `pnpm verify-pack` / `pnpm pages:build` 脚本与 `shells/` 手动发布入口。
 - CI 增加 lint、coverage、体积、UMD 与 tarball 校验、Chrome/Firefox e2e，并在 master 通过后自动发布 gh-pages。
 
-### Fixed
+#### Fixed
 
 - 二级菜单改为与父菜单项顶部对齐、贴着父面板右缘展开；右侧/底部空间不足时自动翻转，
   并清理同层及更深的旧子菜单（此前子菜单始终按主菜单项定位，会跑到菜单栏下方）。
 
-### Removed
+#### Removed
 
 - `@gausszhou/litegui-experimental` 包（`packages/experimental`）：`Inspector`、`Tree` 并入 `@gausszhou/litegui-components`。
 - 根 `rollup.config.js`、`vite.config.js`、`package-lock.json`、旧 `lib/` 构建链。

@@ -19,7 +19,7 @@ LiteGUI 面向编辑器、调试器、工具台这类需要菜单、面板、分
 - 文档：https://gausszhou.github.io/litegui/docs/
 - 路线图：[ROADMAP.md](./ROADMAP.md)
 
-当前版本 **1.0.1**（monorepo 改造完成，尚未发布到 npm registry）。
+当前版本 **1.1.0**（通用 UI 原语 P0/P1 与 18 个示例应用迁移完成，尚未发布到 npm registry）。
 
 ## 特性
 
