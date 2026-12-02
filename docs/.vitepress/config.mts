@@ -62,6 +62,7 @@ export default defineConfig({
               { text: "PropertyPanel", link: "/components/property-panel" },
               { text: "Toolbar", link: "/components/toolbar" },
               { text: "Outliner", link: "/components/outliner" },
+              { text: "RibbonGroup", link: "/components/ribbon-group" },
               { text: "Viewport", link: "/components/viewport" },
               { text: "CanvasViewport", link: "/components/canvas-viewport" }
             ]

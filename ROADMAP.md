@@ -131,6 +131,8 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - `apps/lightcraft` 显影画布迁移到 `CanvasViewport`（滚轮/平移/适合/双击交给组件），lightcraft 5 项 e2e 全绿
   - 同批 **`CurveEditor`**：影调曲线（单调三次插值，插点不跳变）与 cubic-bezier 缓动双模式，
     方向键微调 / 双击删点 / `allowOvershoot` 过冲；19 个单元测试；photocraft 删掉 `curves.ts`（325 行）改用它
+  - 同批 **`RibbonGroup` / `RibbonButton` / `RibbonGallery`**：组标题 + 大/小/堆叠按钮 + 自定义控件 + 画廊弹层 +
+    `collapsed` 溢出形态（浮层里放同一份 DOM，控件状态不丢）；11 个单元测试；两个 app 的 ribbon 迁移待做
 
 ---
 
@@ -573,7 +575,9 @@ shells/                    # build.sh、gh-pages.sh
 
 - [x] `PropertyPanel`（schema 驱动 + `Section`/`NumberField`/`ColorField`，替代旧 `Inspector` 路径）——2026-11-30 完成首版，`ColorField` 暂用原生取色 + hex
 - [x] `ColorPicker` / `SwatchGrid`（14 个应用有色板需求；设计类 app 的 CMYK/专色模型留在 app）——2026-11-30 完成
-- [x] `Toolbar` v2（分组、溢出、下拉）——2026-11-30 完成；`RibbonGroup` 待做（deckcraft/wordcraft 的 ribbon 需要独立 gallery 语义）
+- [x] `Toolbar` v2（分组、溢出、下拉）——2026-11-30 完成
+- [x] `RibbonGroup` / `RibbonButton` / `RibbonGallery`（deckcraft 770 行 + wordcraft 523 行的拼字符串辅助函数）——2026-12-02 完成组件、
+  画廊与折叠溢出；两个 app 的 ribbon 迁移待做
 - [x] `Outliner`（图层/对象树，替代 10 个应用的手写行模板）——2026-11-30 完成；`DockPanel` 待做
 - [x] `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）——2026-12-02 完成组件、`ImageEditor` 与 lightcraft 显影画布迁移；
   photocraft 的 `workspace.ts` 是单 canvas 逐帧重绘（缩放时重画以保证锐利），换成 DOM 变换会掉锐度，留待评估

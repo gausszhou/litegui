@@ -43,6 +43,7 @@
     "./image-editor": "./src/entries/image-editor.ts",
     "./canvas-viewport": "./src/entries/canvas-viewport.ts",
     "./curve-editor": "./src/entries/curve-editor.ts",
+    "./ribbon-group": "./src/entries/ribbon-group.ts",
     "./viewport": "./src/entries/viewport.ts",
     "./icons": "./src/entries/icons.ts",
     "./toast": "./src/entries/toast.ts",
@@ -200,6 +201,10 @@
       "./curve-editor": {
         "types": "./dist/types/entries/curve-editor.d.ts",
         "import": "./dist/entries/curve-editor.js"
+      },
+      "./ribbon-group": {
+        "types": "./dist/types/entries/ribbon-group.d.ts",
+        "import": "./dist/entries/ribbon-group.js"
       },
       "./viewport": {
         "types": "./dist/types/entries/viewport.d.ts",
