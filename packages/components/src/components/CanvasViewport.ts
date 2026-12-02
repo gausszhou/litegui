@@ -51,8 +51,13 @@ export interface CanvasViewportOptions {
   initialView?: "fit" | "actual";
   /** 滚轮行为，默认 `"zoom"`；按住 Ctrl/⌘ 时始终缩放 */
   wheel?: "zoom" | "pan";
-  /** 平移使用的鼠标键：0 左 / 1 中 / 2 右，默认 1（中键） */
-  panButton?: number;
+  /** 始终用于平移的鼠标键（0 左 / 1 中 / 2 右），默认 `[1]`（中键） */
+  panButtons?: number[];
+  /**
+   * 自定义平移判定（例如「放大后才允许左键拖拽」）。
+   * 设置后它取代默认的左键拖拽 / 空格拖拽启发式，只对不在 `panButtons` 里的键生效。
+   */
+  canStartPan?: (event: PointerEvent, viewport: CanvasViewport) => boolean;
   /** 左键拖拽平移（交互元素上除外），默认 true */
   panWithLeftDrag?: boolean;
   /** 空格 + 左键拖拽平移，默认 true */
@@ -114,7 +119,7 @@ export class CanvasViewport extends EventMitter {
   private minZoom: number;
   private maxZoom: number;
   private zoomStep: number;
-  private panButton: number;
+  private panButtons: number[];
   private panWithLeftDrag: boolean;
   private spaceToPan: boolean;
   private doubleClickToToggle: boolean;
@@ -131,6 +136,9 @@ export class CanvasViewport extends EventMitter {
 
   /** 已进入「适合窗口」模式：视口尺寸变化后保持自适应 */
   private fitted = false;
+
+  /** 内容尺寸是显式给定的（options 或 setContentSize），不再从 DOM 反测 */
+  private explicitSize = false;
 
   private dragging = false;
   private movedSincePointerDown = false;
@@ -151,7 +159,7 @@ export class CanvasViewport extends EventMitter {
     this.minZoom = options.minZoom ?? 0.05;
     this.maxZoom = options.maxZoom ?? 32;
     this.zoomStep = options.zoomStep ?? 1.15;
-    this.panButton = options.panButton ?? 1;
+    this.panButtons = options.panButtons ?? [1];
     this.panWithLeftDrag = options.panWithLeftDrag !== false;
     this.spaceToPan = options.spaceToPan !== false;
     this.doubleClickToToggle = options.doubleClickToToggle !== false;
@@ -160,6 +168,7 @@ export class CanvasViewport extends EventMitter {
     this.background = options.background ?? "grid";
     this.contentWidth = options.width ?? 0;
     this.contentHeight = options.height ?? 0;
+    this.explicitSize = typeof options.width === "number" && typeof options.height === "number";
 
     this.root = document.createElement("div");
     this.root.className = ["lg-canvas-viewport", options.className || ""].filter(Boolean).join(" ");
@@ -273,6 +282,14 @@ export class CanvasViewport extends EventMitter {
     return this.setZoom(this.zoomValue / factor, { anchor });
   }
 
+  /** 调整缩放范围（应用按自适应比例动态收紧时使用） */
+  setZoomRange(minZoom: number, maxZoom: number): this {
+    this.minZoom = Math.max(1e-4, minZoom);
+    this.maxZoom = Math.max(this.minZoom, maxZoom);
+    if (this.zoomValue < this.minZoom || this.zoomValue > this.maxZoom) this.setZoom(this.zoomValue);
+    return this;
+  }
+
   setPan(point: CanvasViewportPoint, emit = true): this {
     this.panX = point.x;
     this.panY = point.y;
@@ -288,10 +305,16 @@ export class CanvasViewport extends EventMitter {
 
   /** 适合窗口，并记住该模式（视口尺寸变化后继续自适应） */
   fit(emit = true): this {
+    // 尺寸还没测到（例如视图仍隐藏）时保留原来的 fitted 状态，
+    // 等能测到尺寸时（resize 回调）再自适应，否则会静默丢掉「适合」模式。
+    const wasFitted = this.fitted;
     this.fitted = false;
     this.measure();
     this.refreshContentSize();
-    if (!this.canFit()) return this;
+    if (!this.canFit()) {
+      this.fitted = wasFitted;
+      return this;
+    }
     this.fitted = true;
     this.applyFit(emit);
     return this;
@@ -345,6 +368,7 @@ export class CanvasViewport extends EventMitter {
   }
 
   setContentSize(width: number, height: number, emit = true): this {
+    this.explicitSize = true;
     this.contentWidth = Math.max(0, width);
     this.contentHeight = Math.max(0, height);
     this.applyContentSize();
@@ -357,15 +381,22 @@ export class CanvasViewport extends EventMitter {
     return this;
   }
 
-  /** 重新测量内容尺寸；内容异步加载完成后调用 */
-  refreshContentSize(): this {
-    if (typeof this.options.width === "number" && typeof this.options.height === "number") {
-      this.contentWidth = this.options.width;
-      this.contentHeight = this.options.height;
-    } else if (this.contentElement) {
-      const rect = this.contentElement.getBoundingClientRect();
-      const width = rect.width || this.contentElement.offsetWidth || this.contentElement.scrollWidth;
-      const height = rect.height || this.contentElement.offsetHeight || this.contentElement.scrollHeight;
+  /**
+   * 重新测量内容尺寸；内容异步加载完成后调用。
+   *
+   * 尺寸一旦由 `options.width/height` 或 `setContentSize()` 显式给出就不再反测——
+   * 内容放在被缩放的舞台里，`getBoundingClientRect()` 会返回缩放后的尺寸，
+   * 反测会把「适合」算成 100% 并越缩越小（传 `force` 可以强制重测）。
+   */
+  refreshContentSize(force = false): this {
+    const hasOptionSize = typeof this.options.width === "number" && typeof this.options.height === "number";
+    if (hasOptionSize) {
+      this.contentWidth = this.options.width as number;
+      this.contentHeight = this.options.height as number;
+    } else if ((force || !this.explicitSize) && this.contentElement) {
+      // offsetWidth/offsetHeight 是布局尺寸，不受舞台 transform 影响
+      const width = this.contentElement.offsetWidth || this.contentElement.getBoundingClientRect().width;
+      const height = this.contentElement.offsetHeight || this.contentElement.getBoundingClientRect().height;
       if (width > 0) this.contentWidth = width;
       if (height > 0) this.contentHeight = height;
     }
@@ -566,7 +597,8 @@ export class CanvasViewport extends EventMitter {
   }
 
   private canStartPan(event: PointerEvent): boolean {
-    if (event.button === this.panButton) return true;
+    if (this.panButtons.includes(event.button)) return true;
+    if (this.options.canStartPan) return this.options.canStartPan(event, this);
     if (event.button !== 0 || !this.panWithLeftDrag) return false;
     if (this.dragging) return false;
     if (event.ctrlKey || event.metaKey || event.altKey) return false;
@@ -633,7 +665,7 @@ export class CanvasViewport extends EventMitter {
       return;
     }
     const anchor = this.localPoint(event);
-    const factor = event.deltaY < 0 ? this.zoomStep : 1 / this.zoomStep;
+    const factor = Math.pow(this.zoomStep, -event.deltaY / 100);
     this.setZoom(this.zoomValue * factor, { anchor });
   };
 

@@ -24,11 +24,22 @@
 
 - `ImageEditor` 改为 `CanvasViewport` 的薄封装：公开 API（`setSource` / `setZoom` / `fit` / `resetView` 与
   `zoom` 事件）和 `.lg-image-editor*` 类名保持不变，`.lg-image-editor__viewport` 现在同时是 `.lg-canvas-viewport` 根。
+- `panButton` → `panButtons`（默认 `[1]`），新增 `canStartPan(event, viewport)`：应用可以让中键/右键始终平移，
+  只在放大后才用左键。
+- 新增 `setZoomRange(min, max)`，缩放范围可以随自适应比例动态收紧（lightcraft 用 `适合 × 0.4 ~ 6×`）。
+- 滚轮改为连续系数 `zoomStep^(−deltaY / 100)`，触控板手感接近原生，鼠标单格仍是一档。
+- `refreshContentSize(force?)` 不再反测显式给出的内容尺寸：内容位于被缩放的舞台里，
+  `getBoundingClientRect()` 返回的是缩放后尺寸，反测会把「适合窗口」算成 100% 并越缩越小。
+- **`apps/lightcraft`**：显影画布的滚轮缩放 / 拖拽平移 / 适合 / 双击切换改由 `CanvasViewport` 承担，
+  遮罩几何、对比分割线与三张 overlay 画布仍留在应用；lightcraft 5 项 e2e 全绿。
 
 #### Why
 
 lightcraft 的 `viewer.ts`（401 行）、photocraft 的 `workspace.ts`（362 行）与库里的 `ImageEditor`
 各写了一份同样的视图数学；视图层收进组件后，应用只负责内容和领域交互。
+
+photocraft 的 `workspace.ts` 是单 canvas 逐帧重绘（任意缩放都保持锐利），换成 DOM 变换会牺牲锐度，
+因此这一版只迁移 lightcraft，photocraft 留待评估。
 
 ### Modal v2
 

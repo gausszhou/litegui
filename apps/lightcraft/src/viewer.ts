@@ -1,7 +1,11 @@
 /**
  * 显影画布：缩放/平移/前后对比/遮罩可视化与遮罩几何编辑。
  * 画布本身只负责显示已渲染好的预览像素，渲染调度在 main.ts。
+ *
+ * 视图数学（滚轮锚点缩放、拖拽平移、适合窗口、坐标）由 `CanvasViewport` 提供；
+ * 这里只保留三张 overlay 画布、对比分割线与遮罩几何编辑。
  */
+import { CanvasViewport } from "@gausszhou/litegui-components";
 import { maskAlpha } from "./develop";
 import { icon } from "./icons";
 import { el } from "./ui";
@@ -16,12 +20,15 @@ export interface ViewerHooks {
   onCompareToggle?(): void;
 }
 
-type DragMode = "pan" | "mask-move" | "mask-resize" | "linear-start" | "linear-end" | "compare" | null;
+type DragMode = "mask-move" | "mask-resize" | "linear-start" | "linear-end" | "compare" | null;
+
+const MIN_ZOOM = 0.02;
+const MAX_ZOOM = 8;
 
 export class Viewer {
   public root: HTMLElement;
   private hooks: ViewerHooks;
-  private stage: HTMLElement;
+  private viewport: CanvasViewport;
   private shell: HTMLElement;
   private photoCanvas: HTMLCanvasElement;
   private beforeCanvas: HTMLCanvasElement;
@@ -34,20 +41,13 @@ export class Viewer {
   private mask: MaskEntry | null = null;
   private compare = false;
   private compareSplit = 0.5;
-  private zoomMode: "fit" | "fixed" = "fit";
-  private scale = 1;
-  private fitScale = 1;
-  private panX = 0;
-  private panY = 0;
   private drag: DragMode = null;
-  private dragStart = { x: 0, y: 0, panX: 0, panY: 0 };
   private hasImage = false;
 
   constructor(hooks: ViewerHooks) {
     this.hooks = hooks;
     this.root = el("div", "lc-viewer");
 
-    this.stage = el("div", "lc-stage");
     this.shell = el("div", "lc-canvas-shell");
     this.photoCanvas = el("canvas", "lc-photo");
     this.beforeCanvas = el("canvas", "lc-photo lc-photo--before");
@@ -68,78 +68,62 @@ export class Viewer {
 
     this.sidebarHint = el("div", "lc-stage-hint");
     this.sidebarHint.innerHTML = `<span>按住 <b>\\</b> 查看修改前</span><span>双击画布切换 适合 / 100%</span>`;
-    this.stage.append(this.shell, this.loading, this.sidebarHint);
-    this.root.append(this.stage);
+
+    this.viewport = new CanvasViewport({
+      className: "lc-stage",
+      background: "plain",
+      content: this.shell,
+      initialView: "fit",
+      fitPadding: 28,
+      minZoom: MIN_ZOOM,
+      maxZoom: MAX_ZOOM,
+      panButtons: [1, 2],
+      // 左键只在放大后用于平移，其余情况留给工具；空格不参与平移（应用另有快捷键）
+      canStartPan: event => event.button === 0 && this.viewport.getZoom() > this.viewport.getFitZoom() * 1.01,
+      doubleClickToToggle: false,
+      spaceToPan: false,
+      label: "显影画布",
+      onViewChange: state => {
+        this.hooks.onZoom(Math.round(state.zoom * 100));
+        this.sidebarHint?.classList.toggle("is-hidden", state.zoom > this.viewport.getFitZoom() * 1.02);
+      },
+      onResize: () => {
+        if (this.viewport) this.syncZoomRange();
+      }
+    });
+
+    this.root.append(this.viewport.root);
+    this.viewport.addOverlay(this.loading).addOverlay(this.sidebarHint);
 
     this.bindEvents();
     this.applyCompare();
-
-    const observer = new ResizeObserver(() => this.layout());
-    observer.observe(this.stage);
   }
 
   /* ---------------------------------------------------------------- 交互 */
 
   private bindEvents(): void {
-    this.stage.addEventListener("wheel", this.onWheel, { passive: false });
-    this.stage.addEventListener("pointerdown", this.onPointerDown);
-    this.stage.addEventListener("pointermove", this.onPointerMove);
-    this.stage.addEventListener("pointerup", this.onPointerUp);
-    this.stage.addEventListener("pointercancel", this.onPointerUp);
-    this.stage.addEventListener("dblclick", (event) => {
-      if ((event.target as HTMLElement).closest(".lc-mask-handle, .lc-compare-line")) return;
-      this.setZoom(this.zoomMode === "fit" ? "100" : "fit");
-    });
-    this.compareLine.addEventListener("pointerdown", (event) => {
+    // 遮罩手柄与对比线自己处理按下事件，避免被视口当作平移
+    this.compareLine.addEventListener("pointerdown", event => {
       event.stopPropagation();
       this.drag = "compare";
-      this.stage.setPointerCapture(event.pointerId);
+      this.root.setPointerCapture?.(event.pointerId);
     });
     this.overlay.addEventListener("pointerdown", this.onOverlayPointerDown);
+
+    window.addEventListener("pointermove", this.onPointerMove);
+    window.addEventListener("pointerup", this.onPointerUp);
+    window.addEventListener("pointercancel", this.onPointerUp);
+
+    this.viewport.root.addEventListener("dblclick", event => {
+      if ((event.target as HTMLElement).closest(".lc-mask-handle, .lc-compare-line")) return;
+      this.setZoom(this.isFitted() ? "100" : "fit");
+    });
   }
-
-  private onWheel = (event: WheelEvent): void => {
-    if (!this.hasImage) return;
-    event.preventDefault();
-    const rect = this.stage.getBoundingClientRect();
-    const anchorX = event.clientX - rect.left;
-    const anchorY = event.clientY - rect.top;
-    const factor = Math.pow(1.0016, -event.deltaY);
-    const next = Math.max(this.fitScale * 0.4, Math.min(6, this.scale * factor));
-    const ratio = next / this.scale;
-    this.panX = anchorX - (anchorX - this.panX) * ratio;
-    this.panY = anchorY - (anchorY - this.panY) * ratio;
-    this.scale = next;
-    this.zoomMode = "fixed";
-    this.applyTransform();
-    this.hooks.onZoom(this.percent());
-  };
-
-  private onPointerDown = (event: PointerEvent): void => {
-    if (!this.hasImage) return;
-    const target = event.target as HTMLElement;
-    if (target.closest(".lc-mask-handle")) return;
-    if (target.closest(".lc-compare-line")) return;
-    const isMiddle = event.button === 1;
-    const wantPan = isMiddle || event.button === 2 || this.scale > this.fitScale * 1.01;
-    if (!wantPan) return;
-    event.preventDefault();
-    this.drag = "pan";
-    this.dragStart = { x: event.clientX, y: event.clientY, panX: this.panX, panY: this.panY };
-    this.stage.setPointerCapture(event.pointerId);
-    this.stage.classList.add("is-panning");
-  };
 
   private onPointerMove = (event: PointerEvent): void => {
     if (!this.drag) return;
-    if (this.drag === "pan") {
-      this.panX = this.dragStart.panX + (event.clientX - this.dragStart.x);
-      this.panY = this.dragStart.panY + (event.clientY - this.dragStart.y);
-      this.applyTransform();
-      return;
-    }
     if (this.drag === "compare") {
-      const rect = this.stage.getBoundingClientRect();
+      const rect = this.viewport.root.getBoundingClientRect();
       this.compareSplit = Math.max(0.02, Math.min(0.98, (event.clientX - rect.left) / rect.width));
       this.applyCompare();
       return;
@@ -151,7 +135,6 @@ export class Viewer {
     if (!this.drag) return;
     const wasMask = this.drag.startsWith("mask") || this.drag.startsWith("linear");
     this.drag = null;
-    this.stage.classList.remove("is-panning");
     if (wasMask) this.hooks.onMaskCommit();
   };
 
@@ -164,7 +147,7 @@ export class Viewer {
     const mode = handle.dataset["handle"];
     this.drag =
       mode === "move" ? "mask-move" : mode === "resize" ? "mask-resize" : mode === "start" ? "linear-start" : "linear-end";
-    this.stage.setPointerCapture(event.pointerId);
+    this.root.setPointerCapture?.(event.pointerId);
   };
 
   private dragMask(event: PointerEvent): void {
@@ -203,14 +186,7 @@ export class Viewer {
       return;
     }
     const { width, height } = this.intrinsic(photo);
-    if (this.photoCanvas.width !== width || this.photoCanvas.height !== height) {
-      this.photoCanvas.width = width;
-      this.photoCanvas.height = height;
-      this.beforeCanvas.width = width;
-      this.beforeCanvas.height = height;
-      this.maskCanvas.width = width;
-      this.maskCanvas.height = height;
-    }
+    this.resizeCanvases(width, height);
     this.hasImage = true;
     this.layout();
   }
@@ -220,14 +196,17 @@ export class Viewer {
     return { width: photo.width, height: photo.height };
   }
 
+  private resizeCanvases(width: number, height: number): void {
+    if (this.photoCanvas.width === width && this.photoCanvas.height === height) return;
+    for (const canvas of [this.photoCanvas, this.beforeCanvas, this.maskCanvas]) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+  }
+
   setImage(developed: ImageData, original: ImageData): void {
     // 预览分辨率可能与 setPhoto 时的尺寸不同（首次进入显影才会生成预览）
-    if (this.photoCanvas.width !== developed.width || this.photoCanvas.height !== developed.height) {
-      for (const canvas of [this.photoCanvas, this.beforeCanvas, this.maskCanvas]) {
-        canvas.width = developed.width;
-        canvas.height = developed.height;
-      }
-    }
+    this.resizeCanvases(developed.width, developed.height);
     const ctx = this.photoCanvas.getContext("2d");
     const beforeCtx = this.beforeCanvas.getContext("2d");
     if (!ctx || !beforeCtx) return;
@@ -341,54 +320,49 @@ export class Viewer {
     this.shell.classList.toggle("is-comparing", this.compare);
   }
 
+  /* ---------------------------------------------------------------- 视图 */
+
+  isFitted(): boolean {
+    return this.viewport.isFitted();
+  }
+
   setZoom(mode: "fit" | "100" | "200" | number): void {
     if (mode === "fit") {
-      this.zoomMode = "fit";
-      this.scale = this.fitScale;
+      this.viewport.fit();
+    } else if (typeof mode === "number") {
+      this.viewport.setZoom(mode);
     } else {
-      this.zoomMode = "fixed";
-      this.scale = typeof mode === "number" ? Math.max(0.05, Math.min(8, mode)) : mode === "100" ? 1 : 2;
+      this.viewport.setZoom(mode === "100" ? 1 : 2);
     }
-    this.panX = 0;
-    this.panY = 0;
-    this.applyTransform();
+    this.syncZoomRange();
     this.hooks.onZoom(this.percent());
   }
 
   zoomBy(factor: number): void {
-    this.scale = Math.max(this.fitScale * 0.4, Math.min(6, this.scale * factor));
-    this.zoomMode = "fixed";
-    this.applyTransform();
+    this.viewport.zoomIn(factor);
     this.hooks.onZoom(this.percent());
   }
 
   percent(): number {
-    return Math.round(this.scale * 100);
+    return Math.round(this.viewport.getZoom() * 100);
   }
 
+  /** 内容尺寸或视口尺寸变化后重新贴合（保持「适合」模式） */
   layout(): void {
     if (!this.hasImage) return;
-    const rect = this.stage.getBoundingClientRect();
-    // 视图被隐藏时（display:none）不重算，否则会把「适合」算成 5%
-    if (rect.width < 24 || rect.height < 24) return;
     const width = this.photoCanvas.width;
     const height = this.photoCanvas.height;
-    const availableW = Math.max(80, rect.width - 56);
-    const availableH = Math.max(80, rect.height - 56);
-    this.fitScale = Math.min(availableW / width, availableH / height);
-    if (this.zoomMode === "fit") this.scale = this.fitScale;
-    this.applyTransform();
+    this.viewport.setContentSize(width, height, false);
+    if (this.viewport.isFitted()) this.viewport.fit();
+    this.syncZoomRange();
     this.hooks.onZoom(this.percent());
   }
 
-  private applyTransform(): void {
-    const width = this.photoCanvas.width * this.scale;
-    const height = this.photoCanvas.height * this.scale;
-    this.shell.style.width = `${width}px`;
-    this.shell.style.height = `${height}px`;
-    this.shell.style.left = `calc(50% + ${this.panX}px)`;
-    this.shell.style.top = `calc(50% + ${this.panY}px)`;
-    this.sidebarHint.classList.toggle("is-hidden", this.scale > this.fitScale * 1.02);
+  /** 缩放范围跟随「适合」比例：最小到自适应的 40%，最大 6×（与原实现一致） */
+  private syncZoomRange(): void {
+    const fit = this.viewport.getFitZoom();
+    if (!fit) return;
+    this.viewport.setZoomRange(Math.max(MIN_ZOOM, fit * 0.4), 6);
   }
 
   showLoading(text: string | null): void {

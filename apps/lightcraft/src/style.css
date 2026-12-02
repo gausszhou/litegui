@@ -809,11 +809,10 @@ body {
   touch-action: none;
 }
 
+/* CanvasViewport 的缩放舞台已经负责尺寸与位移，这里只负责底片本身 */
 .lc-canvas-shell {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.55);
   background: #0f0f11;
 }
@@ -837,7 +836,7 @@ body {
   pointer-events: none;
 }
 
-.lc-stage.is-panning {
+.lc-stage.lg-canvas-viewport--panning {
   cursor: grabbing;
 }
 

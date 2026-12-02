@@ -138,6 +138,76 @@ describe("CanvasViewport", () => {
     expect(onContentClick).not.toHaveBeenCalled();
   });
 
+  it("honours custom pan buttons and canStartPan policy", () => {
+    const instance = viewport({ panButtons: [1, 2] });
+
+    pointer(instance.root, "pointerdown", { button: 2, clientX: 0, clientY: 0 });
+    pointer(window, "pointermove", { clientX: 20, clientY: 10 });
+    pointer(window, "pointerup", {});
+    expect(instance.getPan()).toEqual({ x: 20, y: 10 });
+
+    const gated = new CanvasViewport({
+      width: 400,
+      height: 400,
+      panButtons: [1],
+      canStartPan: (event, self) => event.button === 0 && self.getZoom() > 1
+    });
+    stubRect(gated.root, 400, 400);
+    gated.setViewportSize(400, 400);
+
+    pointer(gated.stage, "pointerdown", { button: 0, clientX: 10, clientY: 10 });
+    pointer(window, "pointermove", { clientX: 60, clientY: 10 });
+    pointer(window, "pointerup", {});
+    expect(gated.getPan()).toEqual({ x: 0, y: 0 });
+
+    gated.setZoom(2);
+    pointer(gated.stage, "pointerdown", { button: 0, clientX: 10, clientY: 10 });
+    pointer(window, "pointermove", { clientX: 60, clientY: 10 });
+    pointer(window, "pointerup", {});
+    expect(gated.getPan()).toEqual({ x: 50, y: 0 });
+  });
+
+  it("keeps the fitted mode when fit runs before the viewport has size", () => {
+    const instance = new CanvasViewport({ width: 1000, height: 500, initialView: "fit" });
+    expect(instance.isFitted()).toBe(true);
+
+    instance.fit();
+    expect(instance.isFitted()).toBe(true);
+    expect(instance.getZoom()).toBe(1);
+
+    stubRect(instance.root, 400, 400);
+    instance.setViewportSize(400, 400);
+
+    expect(instance.getZoom()).toBeCloseTo(0.352, 5);
+    expect(instance.isFitted()).toBe(true);
+  });
+
+  it("keeps an explicit content size across fits", () => {
+    const canvas = document.createElement("canvas");
+    const instance = new CanvasViewport({ content: canvas });
+    stubRect(instance.root, 400, 400);
+    instance.setContentSize(1000, 500);
+
+    // 舞台缩放后内容元素的 rect 会跟着缩放，显式尺寸不该被它覆盖
+    stubRect(canvas, 200, 100);
+    instance.setViewportSize(400, 400);
+    instance.fit();
+
+    expect(instance.getContentSize()).toEqual({ width: 1000, height: 500 });
+    expect(instance.getZoom()).toBeCloseTo(0.352, 5);
+  });
+
+  it("narrows the zoom range on demand", () => {
+    const instance = viewport();
+    instance.setZoom(4);
+
+    instance.setZoomRange(0.5, 2);
+
+    expect(instance.getZoom()).toBe(2);
+    instance.setZoom(0.1);
+    expect(instance.getZoom()).toBe(0.5);
+  });
+
   it("toggles between fit and 100% on double click", () => {
     const instance = viewport({ fitPadding: 0, initialView: "fit" });
     expect(instance.getZoom()).toBeCloseTo(0.4, 5);

@@ -127,7 +127,8 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - 视图原语：中键/左键/空格拖拽平移、以光标为锚点缩放、适合窗口（尺寸变化后持续自适应）、100%、双击切换
   - `addOverlay(el, "viewport" | "content")` 双坐标系插槽、`screenToContent`/`contentToScreen`、`getState`/`setState`
   - `ImageEditor` 改为其薄封装：公开 API 与 `.lg-image-editor*` 类名不变，内部视图改由 `CanvasViewport` 承担
-  - 17 个单元测试；文档页 + live demo；画廊补上 `Viewport` 与 `CanvasViewport` 两个入口
+  - 22 个单元测试；文档页 + live demo；画廊补上 `Viewport` 与 `CanvasViewport` 两个入口
+  - `apps/lightcraft` 显影画布迁移到 `CanvasViewport`（滚轮/平移/适合/双击交给组件），lightcraft 5 项 e2e 全绿
 
 ---
 
@@ -572,7 +573,8 @@ shells/                    # build.sh、gh-pages.sh
 - [x] `ColorPicker` / `SwatchGrid`（14 个应用有色板需求；设计类 app 的 CMYK/专色模型留在 app）——2026-11-30 完成
 - [x] `Toolbar` v2（分组、溢出、下拉）——2026-11-30 完成；`RibbonGroup` 待做（deckcraft/wordcraft 的 ribbon 需要独立 gallery 语义）
 - [x] `Outliner`（图层/对象树，替代 10 个应用的手写行模板）——2026-11-30 完成；`DockPanel` 待做
-- [x] `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）——2026-12-02 完成组件与 `ImageEditor`；lightcraft `viewer.ts` / photocraft `workspace.ts` 的应用侧迁移待做
+- [x] `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）——2026-12-02 完成组件、`ImageEditor` 与 lightcraft 显影画布迁移；
+  photocraft 的 `workspace.ts` 是单 canvas 逐帧重绘（缩放时重画以保证锐利），换成 DOM 变换会掉锐度，留待评估
 - `CurveEditor`（曲线/关键帧编辑，替代 filmcraft 等应用的手写贝塞尔面板）
 - `Split` 的可拖拽分栏已在 P0 落地，此处不再重复排期
 
