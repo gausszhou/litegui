@@ -129,6 +129,8 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
   - `ImageEditor` 改为其薄封装：公开 API 与 `.lg-image-editor*` 类名不变，内部视图改由 `CanvasViewport` 承担
   - 22 个单元测试；文档页 + live demo；画廊补上 `Viewport` 与 `CanvasViewport` 两个入口
   - `apps/lightcraft` 显影画布迁移到 `CanvasViewport`（滚轮/平移/适合/双击交给组件），lightcraft 5 项 e2e 全绿
+  - 同批 **`CurveEditor`**：影调曲线（单调三次插值，插点不跳变）与 cubic-bezier 缓动双模式，
+    方向键微调 / 双击删点 / `allowOvershoot` 过冲；19 个单元测试；photocraft 删掉 `curves.ts`（325 行）改用它
 
 ---
 
@@ -575,7 +577,7 @@ shells/                    # build.sh、gh-pages.sh
 - [x] `Outliner`（图层/对象树，替代 10 个应用的手写行模板）——2026-11-30 完成；`DockPanel` 待做
 - [x] `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）——2026-12-02 完成组件、`ImageEditor` 与 lightcraft 显影画布迁移；
   photocraft 的 `workspace.ts` 是单 canvas 逐帧重绘（缩放时重画以保证锐利），换成 DOM 变换会掉锐度，留待评估
-- `CurveEditor`（曲线/关键帧编辑，替代 filmcraft 等应用的手写贝塞尔面板）
+- [x] `CurveEditor`（影调曲线 / cubic-bezier 缓动，替代 photocraft `curves.ts` 等手写曲线面板）——2026-12-02 完成
 - `Split` 的可拖拽分栏已在 P0 落地，此处不再重复排期
 
 ### 10.5 P2

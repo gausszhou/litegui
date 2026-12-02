@@ -33,7 +33,8 @@ const COMPONENT_PAGES = [
   "toolbar",
   "outliner",
   "viewport",
-  "canvas-viewport"
+  "canvas-viewport",
+  "curve-editor"
 ];
 
 test("every component page renders a live demo", async ({ page }) => {

@@ -1,10 +1,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { PopupMenu, type PopupMenuItem } from "@gausszhou/litegui-components";
+import { CurveEditor, PopupMenu, type CurvePoint, type PopupMenuItem } from "@gausszhou/litegui-components";
 
 import { ART_HEIGHT, ART_WIDTH, createArtwork, createEffectsOverlay, makeThumbnails } from "./artwork";
-import { CurvesPanel, type CurvesPoint } from "./curves";
 import { icon } from "./icons";
 import { CanvasView, type ArtRect } from "./workspace";
 
@@ -657,7 +656,7 @@ function renderInspector(): void {
             <button type="button" class="pc-chip" data-channel="Green">Green</button>
             <button type="button" class="pc-chip" data-channel="Blue">Blue</button>
           </div>
-          <canvas class="pc-curves-canvas" id="curves-canvas" aria-label="Tone curve"></canvas>
+          <div class="pc-curves-slot" id="curves-slot"></div>
           <div class="pc-curves-foot">
             <span class="pc-readout" id="curves-readout">In 0 · Out 0</span>
             <button type="button" class="pc-link" id="curves-reset">Reset</button>
@@ -752,23 +751,53 @@ function renderInspector(): void {
   }
 }
 
+/** 默认影调曲线（与原本的 CurvesPanel 初始点一致） */
+const DEFAULT_CURVE: CurvePoint[] = [
+  { x: 0, y: 0 },
+  { x: 0.25, y: 0.21 },
+  { x: 0.58, y: 0.71 },
+  { x: 1, y: 1 }
+];
+
+/** 64 桶示意直方图，用作曲线背景 */
+function buildCurveHistogram(): number[] {
+  const bins: number[] = [];
+  for (let index = 0; index < 64; index += 1) {
+    const shadows = 0.78 * Math.exp(-((index - 17) ** 2) / 88);
+    const mids = 0.52 * Math.exp(-((index - 40) ** 2) / 70);
+    const highlights = 0.34 * Math.exp(-((index - 53) ** 2) / 46);
+    bins.push(Math.min(1, Math.max(0.03, shadows + mids + highlights + 0.05 + 0.03 * Math.sin(index * 0.8))));
+  }
+  return bins;
+}
+
 function bindAdjustments(): void {
   const preset = document.querySelector<HTMLSelectElement>("#curves-preset");
   const reset = document.querySelector<HTMLButtonElement>("#curves-reset");
-  const canvas = document.querySelector<HTMLCanvasElement>("#curves-canvas");
-  if (!canvas) return;
+  const slot = document.querySelector<HTMLElement>("#curves-slot");
+  if (!slot) return;
 
-  curves = new CurvesPanel(canvas, (readout) => {
-    curvesPoints = readout.points.map((point) => ({ ...point }));
-    const output = document.querySelector<HTMLElement>("#curves-readout");
-    if (output) {
-      output.textContent = `In ${Math.round(readout.active.x * 255)} · Out ${Math.round(readout.active.y * 255)}`;
+  curves = new CurveEditor({
+    points: curvesPoints ?? DEFAULT_CURVE,
+    histogram: buildCurveHistogram(),
+    height: 132,
+    label: "Tone curve",
+    onChange: (state) => {
+      curvesPoints = state.points.map((point) => ({ ...point }));
+      const active = state.points[state.activeIndex] ?? state.points[0];
+      const output = document.querySelector<HTMLElement>("#curves-readout");
+      if (output) {
+        output.textContent = `In ${Math.round(active.x * 255)} · Out ${Math.round(active.y * 255)}`;
+      }
     }
   });
-  if (curvesPoints) curves.setPoints(curvesPoints);
+  // e2e 与外部脚本通过 #curves-canvas[data-points] 观察曲线点数
+  curves.root.id = "curves-canvas";
+  curves.root.classList.add("pc-curves-canvas");
+  curves.appendTo(slot);
 
   preset?.addEventListener("change", () => {
-    const presets: Record<string, CurvesPoint[]> = {
+    const presets: Record<string, CurvePoint[]> = {
       default: [
         { x: 0, y: 0 },
         { x: 0.25, y: 0.21 },
@@ -846,8 +875,8 @@ function bindAdjustments(): void {
   bindSlider("wb-tint", "wb-tint-value", (value) => String(value));
 }
 
-let curves: CurvesPanel | null = null;
-let curvesPoints: CurvesPoint[] | null = null;
+let curves: CurveEditor | null = null;
+let curvesPoints: CurvePoint[] | null = null;
 
 /* --------------------------------------------------------------- canvas */
 

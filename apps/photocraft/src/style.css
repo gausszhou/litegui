@@ -628,8 +628,13 @@ select:focus-visible {
   border: 1px solid #3a3a3a;
   border-radius: 2px;
   background: #171717;
-  cursor: crosshair;
   touch-action: none;
+  --lg-curve-editor-bg: transparent;
+  --lg-curve-editor-plot-bg: #171717;
+  --lg-curve-editor-frame: #3a3a3a;
+  --lg-curve-editor-grid: #2c2c2c;
+  --lg-curve-editor-identity: #3f3f3f;
+  --lg-curve-editor-curve: #dcdcdc;
 }
 
 .pc-curves-foot {

@@ -44,6 +44,7 @@ const groups = [
       { name: "NumberField", slug: "number-field", desc: "拖拽 + 键盘步进数值框" },
       { name: "SliderRow", slug: "slider-row", desc: "标签 + 滑块 + 数值行" },
       { name: "ColorPicker", slug: "color-picker", desc: "取色浮层与色板网格" },
+      { name: "CurveEditor", slug: "curve-editor", desc: "影调曲线 / 缓动曲线" },
     ],
   },
   {

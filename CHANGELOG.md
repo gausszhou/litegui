@@ -5,6 +5,35 @@
 自 `1.0.1` 起累积的版本：通用 UI 原语（P0）、P1 组件（PropertyPanel / ColorPicker / Toolbar v2 / Outliner）、
 18 个示例应用的菜单与模态框迁移，以及 monorepo、BEM、Web Components、Vue 绑定等工程改造。以下按批次倒序排列。
 
+### P1：CurveEditor
+
+#### Added
+
+- 新增 `CurveEditor`：一条曲线的编辑原语，两种模式共用同一套坐标、拖拽与键盘逻辑。
+  - `points`（影调曲线）：输入 → 输出映射，Fritsch–Carlson 单调三次插值（不过冲、不回勾），
+    点击空白插点（`y` 取曲线当前值，插入时不跳变）、拖拽、双击删点、可选直方图背景。
+  - `bezier`（缓动曲线）：cubic-bezier `x1, y1, x2, y2`，两个手柄 + 切线参考线，
+    `allowOvershoot`（可运行时 `setAllowOvershoot()` 切换）让 y 超出 0..1，覆盖 `out-back` 这类过冲缓动。
+- 交互：`Tab` / `Shift+Tab` 切手柄，方向键微调 1/128（`Shift` × 8），`Delete` / `Backspace` 删内部点；
+  拖动中派发 `change`，一次编辑结束（松开指针 / 键盘抬起 / 双击删点）派发 `commit`。
+- API：`getPoints` / `setPoints`、`getBezier` / `setBezier`、`getState` / `setState`、`sample(x)`、
+  `addPoint` / `removePoint`、`reset`、`setHistogram`、`setMode`、`setSize` / `refresh`、`appendTo` / `destroy`。
+- 纯函数导出：`sampleToneCurve` / `bezierEasing` / `normalizePoints` / `normalizeBezier` +
+  `IDENTITY_POINTS` / `LINEAR_BEZIER`，应用可以在渲染循环里直接求值。
+- 子路径 `@gausszhou/litegui-components/curve-editor`；BEM `.lg-curve-editor`（`__plot` / `__grid-line` /
+  `__histogram` / `__curve` / `__handle` / `__readout`），颜色走 `--lg-curve-editor-*`。
+- 文档页 + live demo（Master/R/G/B 通道、预设、过冲切换），画廊与侧栏补上 `CurveEditor`。
+
+#### Changed
+
+- **`apps/photocraft`**：删掉 `curves.ts`（325 行自研 canvas 曲线面板），Curves 面板改用 `CurveEditor`；
+  `#curves-canvas[data-points]` 与 `#curves-readout` 的对外契约保持不变。
+
+#### Why
+
+photocraft 的 `CurvesPanel`、anicraft 的 `drawEaseCurve`、filmcraft 的 `drawCurves` 各写了一份曲线绘制、
+命中测试与插值；曲线是影调 / 动画共用的交互，收进组件后应用只负责「这条曲线代表什么」。
+
 ### P1：CanvasViewport
 
 #### Added
