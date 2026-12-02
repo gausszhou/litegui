@@ -30,6 +30,7 @@ const entry = {
   "node-editor": resolve(__dirname, "src/entries/node-editor.ts"),
   "text-editor": resolve(__dirname, "src/entries/text-editor.ts"),
   "image-editor": resolve(__dirname, "src/entries/image-editor.ts"),
+  "canvas-viewport": resolve(__dirname, "src/entries/canvas-viewport.ts"),
   viewport: resolve(__dirname, "src/entries/viewport.ts"),
   icons: resolve(__dirname, "src/entries/icons.ts"),
   toast: resolve(__dirname, "src/entries/toast.ts"),

@@ -31,7 +31,9 @@ const COMPONENT_PAGES = [
   "property-panel",
   "color-picker",
   "toolbar",
-  "outliner"
+  "outliner",
+  "viewport",
+  "canvas-viewport"
 ];
 
 test("every component page renders a live demo", async ({ page }) => {

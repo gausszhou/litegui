@@ -287,3 +287,23 @@
   border: 1px solid var(--lg-color-border);
   border-radius: var(--lg-radius-sm);
 }
+
+.doc-demo-canvas-viewport-host {
+  position: relative;
+  height: 280px;
+  overflow: hidden;
+  border: 1px solid var(--lg-color-border);
+  border-radius: var(--lg-radius-sm);
+}
+
+.doc-demo-canvas-viewport-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 2px 8px;
+  border: 1px solid var(--lg-color-border);
+  border-radius: 999px;
+  background: var(--lg-color-surface-raised);
+  color: var(--lg-color-text-muted);
+  font-size: 11px;
+}

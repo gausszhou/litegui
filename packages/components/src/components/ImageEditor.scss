@@ -68,13 +68,12 @@
 	font-size: 11px;
 }
 
-.lg-image-editor__viewport {
+/* CanvasViewport 根元素；比 .lg-canvas-viewport 高一档，才能盖住它的默认背景 */
+.lg-image-editor .lg-image-editor__viewport {
 	position: relative;
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow: hidden;
-	display: grid;
-	place-items: center;
 	background-color: #2a2a2a;
 	background-image: linear-gradient(45deg, #222 25%, transparent 25%),
 		linear-gradient(-45deg, #222 25%, transparent 25%),
@@ -91,16 +90,8 @@
 	background-color: #232323;
 }
 
-.lg-image-editor__viewport--dragging {
+.lg-image-editor .lg-image-editor__viewport.lg-canvas-viewport--panning {
 	cursor: grabbing;
-}
-
-.lg-image-editor__stage {
-	transform-origin: center center;
-	will-change: transform;
-	display: grid;
-	place-items: center;
-	pointer-events: none;
 }
 
 .lg-image-editor__image {

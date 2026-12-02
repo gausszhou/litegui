@@ -62,7 +62,8 @@ export default defineConfig({
               { text: "PropertyPanel", link: "/components/property-panel" },
               { text: "Toolbar", link: "/components/toolbar" },
               { text: "Outliner", link: "/components/outliner" },
-              { text: "Viewport", link: "/components/viewport" }
+              { text: "Viewport", link: "/components/viewport" },
+              { text: "CanvasViewport", link: "/components/canvas-viewport" }
             ]
           },
           {

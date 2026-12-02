@@ -1,4 +1,5 @@
 import { EventMitter } from "@gausszhou/litegui-core";
+import { CanvasViewport } from "./CanvasViewport";
 
 export interface ImageEditorOptions {
   id?: string;
@@ -20,10 +21,13 @@ export interface ImageEditorOptions {
  * ImageEditor — image canvas with pan, wheel zoom, fit / 1:1 controls.
  * Shared by UV Editing (UV grid) and Rendering (Render Result).
  *
+ * 视图数学（平移、以光标为锚点缩放、自适应、贴合尺寸）由 `CanvasViewport` 提供，
+ * 这里只保留标题栏、缩放按钮与图片加载状态。
+ *
  * BEM:
  *   .lg-image-editor
  *   .lg-image-editor__header | __title | __subtitle | __spacer | __zoom
- *   .lg-image-editor__btn | __viewport | __stage | __image | __empty
+ *   .lg-image-editor__btn | __viewport (CanvasViewport 根) | __image | __empty
  */
 export class ImageEditor extends EventMitter {
   public root: HTMLElement;
@@ -31,27 +35,20 @@ export class ImageEditor extends EventMitter {
   public titleElement: HTMLElement;
   public subtitleElement: HTMLElement;
   public zoomElement: HTMLElement;
-  public viewport: HTMLElement;
-  public stage: HTMLElement;
+  /** 视图原语；`stage` / 平移缩放全部交给它 */
+  public viewport: CanvasViewport;
   public image: HTMLImageElement;
   public empty: HTMLElement;
 
-  public zoom: number;
   public minZoom: number;
   public maxZoom: number;
 
-  private panX = 0;
-  private panY = 0;
-  private dragging = false;
-  private dragX = 0;
-  private dragY = 0;
   private autoFit: boolean;
   private naturalWidth = 0;
   private naturalHeight = 0;
 
   constructor(options: ImageEditorOptions = {}) {
     super();
-    this.zoom = options.zoom ?? 1;
     this.minZoom = options.minZoom ?? 0.1;
     this.maxZoom = options.maxZoom ?? 8;
     this.autoFit = options.autoFit !== false;
@@ -72,35 +69,56 @@ export class ImageEditor extends EventMitter {
     spacer.className = "lg-image-editor__spacer";
     this.header.appendChild(spacer);
 
-    this.header.appendChild(this.createButton("−", "Zoom Out", () => this.setZoom(this.zoom / 1.25, true)));
+    this.header.appendChild(this.createButton("−", "Zoom Out", () => this.setZoom(this.getZoom() / 1.25, true)));
     this.zoomElement = document.createElement("span");
     this.zoomElement.className = "lg-image-editor__zoom";
     this.header.appendChild(this.zoomElement);
-    this.header.appendChild(this.createButton("+", "Zoom In", () => this.setZoom(this.zoom * 1.25, true)));
+    this.header.appendChild(this.createButton("+", "Zoom In", () => this.setZoom(this.getZoom() * 1.25, true)));
     this.header.appendChild(this.createButton("Fit", "Fit Image", () => this.fit(true)));
     this.header.appendChild(this.createButton("1:1", "Zoom 1:1", () => this.resetView(true)));
     this.root.appendChild(this.header);
 
-    this.viewport = document.createElement("div");
-    this.viewport.className = "lg-image-editor__viewport";
-    this.stage = document.createElement("div");
-    this.stage.className = "lg-image-editor__stage";
     this.image = document.createElement("img");
     this.image.className = "lg-image-editor__image";
     this.image.draggable = false;
     this.image.alt = options.title || "Image";
+
     this.empty = document.createElement("div");
     this.empty.className = "lg-image-editor__empty";
     this.empty.textContent = options.emptyText || "No image";
-    this.stage.append(this.image, this.empty);
-    this.viewport.appendChild(this.stage);
-    this.root.appendChild(this.viewport);
+
+    this.viewport = new CanvasViewport({
+      className: "lg-image-editor__viewport",
+      background: "plain",
+      zoom: options.zoom ?? 1,
+      minZoom: this.minZoom,
+      maxZoom: this.maxZoom,
+      initialView: "actual",
+      fitPadding: 0,
+      label: options.title || "Image",
+      content: this.image
+    });
+    this.viewport.addOverlay(this.empty);
+    this.root.appendChild(this.viewport.root);
+
+    this.viewport.on("view", () => {
+      this.updateZoomLabel();
+      this.updateSubtitle();
+    });
 
     this.setTitle(options.title || "Image", options.subtitle || "");
+    this.bindImageEvents();
     if (options.src) this.setSource(options.src);
-    this.bindEvents();
-    this.applyTransform();
     this.updateZoomLabel();
+  }
+
+  /** 缩放舞台（内容坐标系），随 `viewport` 一同变化 */
+  get stage(): HTMLElement {
+    return this.viewport.stage;
+  }
+
+  get zoom(): number {
+    return this.viewport.getZoom();
   }
 
   private createButton(label: string, title: string, onClick: () => void) {
@@ -114,53 +132,27 @@ export class ImageEditor extends EventMitter {
     return button;
   }
 
-  private bindEvents() {
+  private bindImageEvents() {
     this.image.addEventListener("load", () => {
-      this.naturalWidth = this.image.naturalWidth;
-      this.naturalHeight = this.image.naturalHeight;
+      this.naturalWidth = this.image.naturalWidth || this.image.width;
+      this.naturalHeight = this.image.naturalHeight || this.image.height;
       this.image.classList.add("lg-image-editor__image--loaded");
       this.empty.style.display = "none";
-      if (this.autoFit) this.fit(false);
+      this.viewport.setContentSize(this.naturalWidth, this.naturalHeight, false);
+      if (this.autoFit) this.viewport.fit(false);
+      this.updateZoomLabel();
       this.updateSubtitle();
     });
     this.image.addEventListener("error", () => {
       this.image.classList.remove("lg-image-editor__image--loaded");
       this.empty.style.display = "";
     });
-
-    this.viewport.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      this.dragging = true;
-      this.dragX = event.clientX - this.panX;
-      this.dragY = event.clientY - this.panY;
-      this.viewport.classList.add("lg-image-editor__viewport--dragging");
-    });
-    window.addEventListener("pointermove", (event) => {
-      if (!this.dragging) return;
-      this.panX = event.clientX - this.dragX;
-      this.panY = event.clientY - this.dragY;
-      this.applyTransform();
-    });
-    window.addEventListener("pointerup", () => {
-      this.dragging = false;
-      this.viewport.classList.remove("lg-image-editor__viewport--dragging");
-    });
-    this.viewport.addEventListener(
-      "wheel",
-      (event) => {
-        event.preventDefault();
-        const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
-        this.setZoom(this.zoom * factor, true);
-      },
-      { passive: false }
-    );
-    this.viewport.addEventListener("dblclick", () => this.resetView(true));
   }
 
   setTitle(title: string, subtitle?: string) {
     this.titleElement.textContent = title;
     this.image.alt = title;
+    this.viewport.root.setAttribute("aria-label", title);
     if (subtitle !== undefined) {
       this.subtitleElement.textContent = subtitle;
     } else {
@@ -177,12 +169,10 @@ export class ImageEditor extends EventMitter {
 
   setSource(src: string) {
     this.autoFit = true;
-    this.panX = 0;
-    this.panY = 0;
     this.image.classList.remove("lg-image-editor__image--loaded");
     this.empty.style.display = "";
     this.image.src = src;
-    this.applyTransform();
+    this.viewport.setPan({ x: 0, y: 0 }, false);
     this.emit("source", src);
     return this;
   }
@@ -192,45 +182,31 @@ export class ImageEditor extends EventMitter {
   }
 
   setZoom(value: number, emit = false) {
-    this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, value));
-    this.applyTransform();
+    this.viewport.setZoom(value, { emit: false });
     this.updateZoomLabel();
     this.updateSubtitle();
-    if (emit) this.emit("zoom", this.zoom);
+    if (emit) this.emit("zoom", this.getZoom());
     return this;
   }
 
   getZoom() {
-    return this.zoom;
+    return this.viewport.getZoom();
   }
 
   fit(emit = false) {
-    const viewport = this.viewport.getBoundingClientRect();
-    if (!this.naturalWidth || !this.naturalHeight || !viewport.width || !viewport.height) return this;
-    const scale = Math.min(viewport.width / this.naturalWidth, viewport.height / this.naturalHeight) * 0.92;
-    this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, scale));
-    this.panX = 0;
-    this.panY = 0;
-    this.applyTransform();
+    this.viewport.fit(false);
     this.updateZoomLabel();
     this.updateSubtitle();
-    if (emit) this.emit("zoom", this.zoom);
+    if (emit) this.emit("zoom", this.getZoom());
     return this;
   }
 
   resetView(emit = false) {
-    this.zoom = 1;
-    this.panX = 0;
-    this.panY = 0;
-    this.applyTransform();
+    this.viewport.reset(false);
     this.updateZoomLabel();
     this.updateSubtitle();
-    if (emit) this.emit("zoom", this.zoom);
+    if (emit) this.emit("zoom", this.getZoom());
     return this;
-  }
-
-  private applyTransform() {
-    this.stage.style.transform = `translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`;
   }
 
   private updateZoomLabel() {
@@ -239,6 +215,7 @@ export class ImageEditor extends EventMitter {
 
   appendTo(parent: HTMLElement) {
     parent.appendChild(this.root);
+    this.viewport.setViewportSize(this.viewport.root.clientWidth, this.viewport.root.clientHeight);
     return this;
   }
 }

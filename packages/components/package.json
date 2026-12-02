@@ -1,6 +1,6 @@
 {
   "name": "@gausszhou/litegui-components",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Framework-free desktop-style Web UI components built on native DOM + TypeScript",
   "type": "module",
   "private": false,
@@ -41,6 +41,7 @@
     "./node-editor": "./src/entries/node-editor.ts",
     "./text-editor": "./src/entries/text-editor.ts",
     "./image-editor": "./src/entries/image-editor.ts",
+    "./canvas-viewport": "./src/entries/canvas-viewport.ts",
     "./viewport": "./src/entries/viewport.ts",
     "./icons": "./src/entries/icons.ts",
     "./toast": "./src/entries/toast.ts",
@@ -190,6 +191,10 @@
       "./image-editor": {
         "types": "./dist/types/entries/image-editor.d.ts",
         "import": "./dist/entries/image-editor.js"
+      },
+      "./canvas-viewport": {
+        "types": "./dist/types/entries/canvas-viewport.d.ts",
+        "import": "./dist/entries/canvas-viewport.js"
       },
       "./viewport": {
         "types": "./dist/types/entries/viewport.d.ts",

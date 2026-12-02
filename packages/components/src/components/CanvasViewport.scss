@@ -1,0 +1,74 @@
+/* CanvasViewport — 2D pan / zoom surface with an optional grid or checkerboard.
+ * BEM: .lg-canvas-viewport, __backdrop / __stage / __overlays
+ *
+ * 颜色全部走 --lg-canvas-viewport-* 变量（回落到通用 token），
+ * 让应用只换变量就能接管背景，不必覆写选择器。
+ */
+
+.lg-canvas-viewport {
+	position: relative;
+	flex: 1 1 auto;
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	background: var(--lg-canvas-viewport-bg, var(--lg-color-bg, #1d1d1d));
+	outline: 0;
+	user-select: none;
+	-webkit-user-select: none;
+	touch-action: none;
+}
+
+.lg-canvas-viewport:focus-visible {
+	outline: 1px solid var(--lg-color-accent, #4772b3);
+	outline-offset: -1px;
+}
+
+.lg-canvas-viewport--panning {
+	cursor: grabbing;
+}
+
+.lg-canvas-viewport--space {
+	cursor: grab;
+}
+
+.lg-canvas-viewport__backdrop {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-image:
+		linear-gradient(to right, var(--lg-canvas-viewport-grid, rgba(255, 255, 255, 0.055)) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--lg-canvas-viewport-grid, rgba(255, 255, 255, 0.055)) 1px, transparent 1px);
+	background-size: 24px 24px;
+	background-position: 0 0;
+}
+
+.lg-canvas-viewport[data-background="plain"] .lg-canvas-viewport__backdrop {
+	background-image: none;
+}
+
+.lg-canvas-viewport[data-background="checker"] .lg-canvas-viewport__backdrop {
+	background-color: var(--lg-canvas-viewport-checker-bg, #2a2a2a);
+	background-image:
+		linear-gradient(45deg, var(--lg-canvas-viewport-checker, #222222) 25%, transparent 25%),
+		linear-gradient(-45deg, var(--lg-canvas-viewport-checker, #222222) 25%, transparent 25%),
+		linear-gradient(45deg, transparent 75%, var(--lg-canvas-viewport-checker, #222222) 75%),
+		linear-gradient(-45deg, transparent 75%, var(--lg-canvas-viewport-checker, #222222) 75%);
+	background-size: 18px 18px;
+	background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+}
+
+.lg-canvas-viewport__stage {
+	position: absolute;
+	left: 0;
+	top: 0;
+	transform-origin: 0 0;
+	will-change: transform;
+}
+
+.lg-canvas-viewport__overlays {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
