@@ -62,6 +62,12 @@ new LiteGUI.Table({ columns, allowHTML: true });
 
 新增 `LiteGUI.setTheme("light" | "dark")` 与 `init({ theme })`；原有硬编码样式被 CSS 变量覆盖。
 
+## 容器
+
+新代码用 `Container` 作为应用根：主题、排版基线与浮层宿主都收敛到容器里，页面不再需要为每个应用
+单独设置 `body` / `:root`。`LiteGUI.init()` 与 `.lg-app*` 保持可用，属于 legacy 路径；
+迁移时把应用 DOM 挂到 `container.root` 即可。详见 [Container](/components/container)。
+
 ## 按组件引入
 
 ```ts

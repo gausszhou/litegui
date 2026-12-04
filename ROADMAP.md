@@ -133,6 +133,14 @@ v0.1 只承诺 **12 个核心组件**；`Inspector`、`Tree`、`ContextMenu` 等
     方向键微调 / 双击删点 / `allowOvershoot` 过冲；19 个单元测试；photocraft 删掉 `curves.ts`（325 行）改用它
   - 同批 **`RibbonGroup` / `RibbonButton` / `RibbonGallery`**：组标题 + 大/小/堆叠按钮 + 自定义控件 + 画廊弹层 +
     `collapsed` 溢出形态（浮层里放同一份 DOM，控件状态不丢）；11 个单元测试；两个 app 的 ribbon 迁移待做
+- [x] **Phase 19（2026-12-05）**：容器化（Container）
+  - `Container`（`.lg-container`）：主题作用域、13px / 18.85px 排版基线、页面级 reset 与浮层宿主；
+    `activate()` 显式接管全局根，`dispose()` 恢复
+  - 主题 token 改为 `lg-theme-dark/light` mixin + `:root` / `.lg-container` 双锚点，
+    删除 34 条 `:root[data-lg-theme="light"] .lg-x` 祖先覆盖，暗/亮容器可嵌套
+  - `Split` / `NumberField` 拖拽态写入最近容器（无容器时保留 body 回退）
+  - 文档站 demo 改为容器作用域，新增 Container 页面；blender / designcraft 两个应用迁移完成
+  - 新增 `./container` 子路径入口与 `findContainer()` / `activateRootScope()` 工具
 
 ---
 

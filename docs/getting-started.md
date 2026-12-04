@@ -30,6 +30,20 @@ LiteGUI.init({
 
 `container` 可以是 CSS 选择器或元素 id。未传时使用 `document.body`。
 
+## 容器（推荐）
+
+新项目推荐用 `Container` 作为应用根，而不是依赖 `LiteGUI.init()`：
+
+```ts
+import { Container, Panel } from "@gausszhou/litegui-components";
+
+const container = new Container({ theme: "dark", parent: "#app" });
+container.append(new Panel({ title: "属性" }).root);
+```
+
+容器负责主题、13px / 18.85px 排版基线、页面级 reset 与浮层宿主，同一个页面可以有多个容器。
+需要让 Dialog / Toast 挂进容器时调用 `container.activate()`，详见 [Container](/components/container)。
+
 ## 布局
 
 ```ts
