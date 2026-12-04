@@ -1,6 +1,6 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
-import { HeaderBar, Toolbar, type ToolbarTool } from "@gausszhou/litegui-components";
+import { HeaderBar, MenuBar, Toolbar, type ToolbarTool } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import {
   createNeonDocument,
@@ -19,6 +19,7 @@ import {
   type VecDocument,
   type VecObject
 } from "./scene";
+import { toPopupItems } from "./overlay";
 import { downloadPng, downloadText, documentSvg, Stage } from "./stage";
 import { buildFontCss, textToOutlinePath } from "./display-font";
 import { createMenu, openModal, type MenuItem } from "./overlay";
@@ -386,15 +387,17 @@ class Editor implements EditorContext {
       Window: "窗口",
       Help: "帮助"
     };
-    for (const name of ["File", "Edit", "Object", "Type", "Select", "Effect", "View", "Window", "Help"]) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "vc-menu-btn";
-      button.dataset.menu = name;
-      button.textContent = menuLabels[name] ?? name;
-      button.addEventListener("click", () => this.openMenu(button, this.menus()[name] ?? []));
-      menubar.appendChild(button);
-    }
+    const bar = new MenuBar({
+      className: "vc-menubar-nav",
+      itemClassName: "vc-menu-btn",
+      menuOptions: { className: "vc-popup-menu", minWidth: 238, placement: "bottom-start" },
+      menus: ["File", "Edit", "Object", "Type", "Select", "Effect", "View", "Window", "Help"].map(name => ({
+        id: name,
+        label: menuLabels[name] ?? name,
+        items: () => toPopupItems(this.menus()[name] ?? [], () => undefined)
+      }))
+    });
+    menubar.appendChild(bar.root);
     topbar.left.appendChild(menubar);
 
     const right = document.createElement("div");
