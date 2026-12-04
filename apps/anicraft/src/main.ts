@@ -9,7 +9,9 @@ import "./style.css";
 
 import { EASE_PRESETS, type EaseId } from "./easing";
 import { icon } from "./icons";
-import { MenuBar, StatusBar, type PopupMenuItem } from "@gausszhou/litegui-components";
+import {
+  Container, MenuBar, StatusBar, type PopupMenuItem 
+} from "@gausszhou/litegui-components";
 import type { MenuEntry, MenuSpec } from "./menus";
 
 /** 菜单条目：app 模型 → 组件条目（key → shortcut，danger 保留） */
@@ -162,7 +164,8 @@ class AniCraftApp {
 
   private mountShell(): void {
     const app = q<HTMLElement>("#app");
-    app.innerHTML = `
+    const container = new Container({ parent: app });
+container.root.innerHTML = `
       <div class="ac-app">
         <header class="ac-menubar-slot" id="ac-menubar"></header>
         <div class="ac-subbar">
