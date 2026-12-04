@@ -1,7 +1,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar } from "@gausszhou/litegui-components";
+import {
+  Container, HeaderBar 
+} from "@gausszhou/litegui-components";
 import { createDemoWorkbook } from "./demo";
 import { confirmDialog, escape as esc, isDialogOpen, openDialog, promptDialog } from "./dialogs";
 import { formatScalar, formatStat, parseInput } from "./format";
@@ -355,7 +357,8 @@ const CELL_STYLE_PRESETS: Array<{ name: string; style: CellStyle }> = [
 
 /* ------------------------------------------------------------------ shell */
 
-document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
+const container = new Container({ parent: document.querySelector<HTMLDivElement>("#app")! });
+container.root.innerHTML = `
   <div class="gc-app">
     <div id="gc-topbar" class="gc-topbar-slot"></div>
     <div class="gc-ribbon">
