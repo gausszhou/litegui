@@ -59,9 +59,16 @@ export interface RibbonGalleryOptions {
   onSelect?: (item: RibbonGalleryItem, gallery: RibbonGallery) => void;
 }
 
+/**
+ * 行 / 堆叠里的一项：按钮配置，或一个现成元素（字号框、下拉组合框这类应用自有控件）。
+ */
+export type RibbonGroupItem = RibbonButtonOptions | HTMLElement;
+
 export interface RibbonGroupOptions {
   title?: string;
   className?: string;
+  /** 内容区（`.lg-ribbon-group__body`）的附加类名，用来挂应用自己的多行 / 宽度规则 */
+  bodyClassName?: string;
   /** 折叠成「标题 + 箭头」，点开用浮层列出组内内容 */
   collapsed?: boolean;
   /** 组内部的纵向排布方式：`top` 顶部对齐（默认）/ `center` 居中 */
@@ -82,11 +89,18 @@ function resolveIcon(icon: string | undefined, size: number): string {
   return isSvgMarkup(icon) ? icon : iconMarkup(icon, { size });
 }
 
-/** 把图标的尺寸对齐到指定像素（内联 SVG 里写死的 width/height 也一并改掉） */
-function scaleInlineSvg(markup: string, size: number): string {
-  return markup
-    .replace(/width="[^"]*"/, `width="${size}"`)
-    .replace(/height="[^"]*"/, `height="${size}"`);
+/**
+ * 只给没写尺寸的 `<svg>` 补 width/height（应用自己的 `icon()` 常常只给 viewBox，
+ * 浏览器会按 300×150 渲染）。已有的属性不去动——`stroke-width` 里也有 `width=`，
+ * 用正则替换会被改坏；尺寸最终由 CSS 的 100% 兜住。
+ */
+function withSvgSize(markup: string, size: number): string {
+  return markup.replace(/<svg\b([^>]*)>/i, (_tag, attrs: string) => {
+    let trimmed = attrs ?? "";
+    if (!/(?:^|\s)width=/.test(trimmed)) trimmed += ` width="${size}"`;
+    if (!/(?:^|\s)height=/.test(trimmed)) trimmed += ` height="${size}"`;
+    return `<svg${trimmed}>`;
+  });
 }
 
 const BUTTON_ICON_SIZE: Record<RibbonButtonSize, number> = { large: 26, small: 16, tiny: 16 };
@@ -129,7 +143,8 @@ export class RibbonButton extends EventMitter {
     if (markup) {
       this.iconElement = document.createElement("span");
       this.iconElement.className = "lg-ribbon-button__icon";
-      this.iconElement.innerHTML = scaleInlineSvg(markup, iconSize);
+      this.iconElement.style.setProperty("--ribbon-icon-size", `${iconSize}px`);
+      this.iconElement.innerHTML = withSvgSize(markup, iconSize);
       this.root.append(this.iconElement);
     }
 
@@ -152,7 +167,9 @@ export class RibbonButton extends EventMitter {
       const caret = document.createElement("span");
       caret.className = "lg-ribbon-button__caret";
       caret.innerHTML = iconMarkup("chevronDown", { size: 9 }) || "▾";
-      this.root.append(caret);
+      // 大按钮的箭头跟文字排在一起（Fluent / Word 的形态），不要单独占一行
+      if (size === "large" && this.labelElement) this.labelElement.append(caret);
+      else this.root.append(caret);
     }
 
     this.applyPressed();
@@ -368,6 +385,7 @@ export class RibbonGroup extends EventMitter {
 
     this.body = document.createElement("div");
     this.body.className = "lg-ribbon-group__body";
+    for (const name of (options.bodyClassName ?? "").split(/\s+/).filter(Boolean)) this.body.classList.add(name);
     this.root.append(this.body);
 
     if (options.title) {
@@ -419,25 +437,25 @@ export class RibbonGroup extends EventMitter {
   }
 
   /** 竖排一组小按钮（Fluent 里典型的 3 行小按钮块） */
-  addStack(buttons: RibbonButtonOptions[]): this {
+  addStack(items: RibbonGroupItem[]): this {
     const stack = document.createElement("div");
     stack.className = "lg-ribbon-group__stack";
-    for (const options of buttons) {
-      stack.append(new RibbonButton({ size: "small", ...options }).root);
-    }
+    for (const item of items) stack.append(this.toElement(item, "small"));
     this.body.append(stack);
     return this;
   }
 
-  /** 横排一行按钮（多调用几次就是多行） */
-  addRow(buttons: RibbonButtonOptions[], options: { className?: string } = {}): this {
+  /** 横排一行按钮（多调用几次就是多行）；元素项原样放入，方便混排自定义控件 */
+  addRow(items: RibbonGroupItem[], options: { className?: string } = {}): this {
     const row = document.createElement("div");
     row.className = `lg-ribbon-group__row${options.className ? ` ${options.className}` : ""}`;
-    for (const item of buttons) {
-      row.append(new RibbonButton({ size: "small", ...item }).root);
-    }
+    for (const item of items) row.append(this.toElement(item, "small"));
     this.body.append(row);
     return this;
+  }
+
+  private toElement(item: RibbonGroupItem, size: RibbonButtonSize): HTMLElement {
+    return item instanceof HTMLElement ? item : new RibbonButton({ size, ...item }).root;
   }
 
   /** 放入自定义控件（字号框、下拉框、样式缩略图等） */

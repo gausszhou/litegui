@@ -70,6 +70,7 @@ export type {
   RibbonButtonSize,
   RibbonGalleryItem,
   RibbonGalleryOptions,
+  RibbonGroupItem,
   RibbonGroupOptions
 } from "./components/RibbonGroup";
 export { NodeEditor } from "./components/NodeEditor";

@@ -71,11 +71,23 @@ describe("RibbonGroup", () => {
       label: "Custom",
       icon: '<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/></svg>'
     });
+    const bare = group.addButton({
+      label: "Bare",
+      icon: '<svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M4 4h16v16H4z"/></svg>'
+    });
     const unknown = group.addButton({ label: "Unknown", icon: "definitely-not-registered" });
 
+    // 已有尺寸不覆盖（交给 CSS 的 100% 缩放），只补 --ribbon-icon-size
     const svg = inline.root.querySelector("svg");
-    expect(svg?.getAttribute("width")).toBe("26");
-    expect(svg?.getAttribute("height")).toBe("26");
+    expect(svg?.getAttribute("width")).toBe("20");
+    expect(inline.iconElement?.style.getPropertyValue("--ribbon-icon-size")).toBe("26px");
+
+    // 只给 viewBox 的图标补上 width/height，且不能把 stroke-width 改坏
+    const bareSvg = bare.root.querySelector("svg");
+    expect(bareSvg?.getAttribute("width")).toBe("26");
+    expect(bareSvg?.getAttribute("height")).toBe("26");
+    expect(bareSvg?.getAttribute("stroke-width")).toBe("1.5");
+
     expect(unknown.root.querySelector("svg")).toBeNull();
   });
 

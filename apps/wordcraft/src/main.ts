@@ -532,7 +532,7 @@ function ribbonState(): RibbonState {
 }
 
 function renderRibbonBody(): void {
-  ribbonBody.innerHTML = renderRibbon(state.tab, ribbonState());
+  ribbonBody.replaceChildren(renderRibbon(state.tab, ribbonState()).root);
   updateTabstrip();
   requestAnimationFrame(() => syncSelectionState());
 }

@@ -5,6 +5,33 @@
 自 `1.0.1` 起累积的版本：通用 UI 原语（P0）、P1 组件（PropertyPanel / ColorPicker / Toolbar v2 / Outliner）、
 18 个示例应用的菜单与模态框迁移，以及 monorepo、BEM、Web Components、Vue 绑定等工程改造。以下按批次倒序排列。
 
+### P1：wordcraft 迁移到 RibbonGroup
+
+#### Changed
+
+- `apps/wordcraft/src/ribbon.ts`（523 行）里 6 个拼字符串的辅助函数（`attrs / large / small / tiny / stack / group`）
+  与转义逻辑全部删除：10 个标签页、约 90 个按钮改由 `RibbonGroup` / `RibbonButton` 构建，
+  `groupWith()` 一个简写覆盖「一个大按钮 + 一列小按钮」的常见形态。
+- 字体组的两行（下拉框 + 6 个微型按钮）用 `addRow()` 混排元素与按钮，样式缩略图用 `addContent()` 保留原卡片。
+- `main.ts` 的 `renderRibbonBody()` 改成 `replaceChildren(renderRibbon(...).root)`；
+  `renderRibbon()` 现在返回 `{ root, groups }`。
+- wordcraft 样式表跟着换选择器：`.wc-group__body` → `.wc-group .lg-ribbon-group__body`、
+  `.wc-group__label` → `.lg-ribbon-group__label` + `__title`、`.wc-stack` → `.lg-ribbon-group__stack`、
+  `.wc-rbtn__icon/__label` → `.lg-ribbon-button__icon/__label`；字体组的两行补 `min-width: 0`
+  （否则 flex 会按 min-content 撑破 296px 的组宽）。
+- e2e `wordcraft.spec.ts` 里唯一失效的选择器 `.wc-group__label` 改为 `.lg-ribbon-group__title`。
+
+#### Fixed
+
+- `RibbonButton` 的图标尺寸：应用只给 `viewBox` 的内联 SVG 会被按 300×150 渲染（看起来像黑方块），
+  现在只给缺尺寸的 `<svg>` 补 `width/height`；顺带修掉正则把 `stroke-width="1.5"` 改成 `stroke-width="26"` 的问题。
+- 大按钮的下拉箭头改为跟在文字后面（`Paste ▾`），不再单独占一行。
+
+#### Why
+
+两个 app 的 ribbon 各写一套 HTML 拼接，按钮的 hover/按下态、图标尺寸、堆叠布局都要各自维护；
+迁移后这些行为只有一份实现，标注（`active`）与命令属性继续沿用应用既有的 `data-command` 契约。
+
 ### P1：RibbonGroup
 
 #### Added

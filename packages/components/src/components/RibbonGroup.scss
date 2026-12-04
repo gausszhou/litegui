@@ -205,11 +205,21 @@
 	align-items: center;
 	justify-content: center;
 	flex: 0 0 auto;
-	min-width: 16px;
+	width: var(--ribbon-icon-size, 16px);
+	min-width: var(--ribbon-icon-size, 16px);
 	color: var(--lg-ribbon-icon, currentColor);
 }
 
+.lg-ribbon-button__icon > svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
 .lg-ribbon-button__label {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
