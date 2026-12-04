@@ -1,6 +1,8 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
-import { HeaderBar, MenuBar, Toolbar, type ToolbarTool } from "@gausszhou/litegui-components";
+import {
+  Container, HeaderBar, MenuBar, Toolbar, type ToolbarTool 
+} from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import {
   createNeonDocument,
@@ -289,7 +291,8 @@ class Editor implements EditorContext {
   start() {
     const app = document.querySelector<HTMLElement>("#app");
     if (!app) throw new Error("#app missing");
-    app.innerHTML = MOUNT;
+    const container = new Container({ parent: app });
+    container.root.innerHTML = MOUNT;
     this.viewport = document.querySelector<HTMLElement>("#vc-viewport")!;
     this.marquee = document.querySelector<HTMLElement>("#vc-marquee")!;
     this.lasso = document.querySelector<SVGSVGElement>("#vc-lasso")!;
