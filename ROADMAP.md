@@ -579,7 +579,9 @@ shells/                    # build.sh、gh-pages.sh
 - [x] `RibbonGroup` / `RibbonButton` / `RibbonGallery`（deckcraft 770 行 + wordcraft 523 行的拼字符串辅助函数）——2026-12-02 完成组件、
   画廊与折叠溢出；2026-12-04 wordcraft 全量迁移（10 个标签页，样式与 e2e 契约不变）；
   2026-12-04 deckcraft 迁移完成（11 个标签页 + 标签栏，画廊以 `addContent()` 挂载）
-- [x] `Outliner`（图层/对象树，替代 10 个应用的手写行模板）——2026-11-30 完成；`DockPanel` 待做
+- [x] `Outliner`（图层/对象树，替代 10 个应用的手写行模板）——2026-11-30 完成
+- [x] `DockPanel`（停靠面板：标签栏 + 内容区 + 拖拽尺寸 + 折叠）——2026-12-04 完成组件与 designcraft 右侧面板迁移；
+  soundcraft 底部停靠（MIDI 编辑器，含拖拽改高与折叠）待迁移
 - [x] `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）——2026-12-02 完成组件、`ImageEditor` 与 lightcraft 显影画布迁移；
   photocraft 的 `workspace.ts` 是单 canvas 逐帧重绘（缩放时重画以保证锐利），换成 DOM 变换会掉锐度，留待评估
 - [x] `CurveEditor`（影调曲线 / cubic-bezier 缓动，替代 photocraft `curves.ts` 等手写曲线面板）——2026-12-02 完成

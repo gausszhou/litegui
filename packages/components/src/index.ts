@@ -64,6 +64,8 @@ export type {
   CurveMode,
   CurvePoint
 } from "./components/CurveEditor";
+export { DockPanel } from "./components/DockPanel";
+export type { DockPanelOptions, DockPanelTab, DockSide } from "./components/DockPanel";
 export { RibbonButton, RibbonGallery, RibbonGroup } from "./components/RibbonGroup";
 export type {
   RibbonButtonOptions,

@@ -35,7 +35,8 @@ const COMPONENT_PAGES = [
   "viewport",
   "canvas-viewport",
   "curve-editor",
-  "ribbon-group"
+  "ribbon-group",
+  "dock-panel"
 ];
 
 test("every component page renders a live demo", async ({ page }) => {

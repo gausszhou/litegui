@@ -1,11 +1,11 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar } from "@gausszhou/litegui-components";
+import { DockPanel, HeaderBar } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { composeDocument, type CompositionResult } from "./text";
 import { pageThumbnail, renderSpread } from "./render";
-import { renderDock, renderDockTabs } from "./panels";
+import { dockPanelHtml } from "./panels";
 import {
   openAbout,
   openAgentConsole,
@@ -93,10 +93,7 @@ const MOUNT = `<div class="dc-app">
         <div class="dc-link-hint" id="dc-link-hint" hidden>Click a text frame to link the story · Esc to cancel</div>
       </div>
     </div>
-    <aside class="dc-dock" id="dc-dock">
-      <div class="dc-dock-tabs" id="dc-dock-tabs"></div>
-      <div class="dc-dock-body" id="dc-dock-body"></div>
-    </aside>
+    <aside class="dc-dock" id="dc-dock"></aside>
   </div>
   <footer class="dc-status" id="dc-status"></footer>
   <div class="dc-export-view" id="dc-export-view" hidden></div>
@@ -110,6 +107,7 @@ export class DesignCraft implements AppApi {
   activeId: string | null = null;
   activePageId = "page-3";
   dockTab: DockTab = "properties";
+  dock!: DockPanel;
   stylesTab: StylesTab = "paragraph";
   fillTarget: FillTarget = "fill";
   fillSwatchId: string | null = "sw-plum";
@@ -195,6 +193,7 @@ export class DesignCraft implements AppApi {
     this.activeSpreadIndex = spreadIndexForPage(this.doc, "page-3");
 
     this.buildTopbar();
+    this.buildDock();
     this.buildToolrail();
     this.bindEvents();
     this.installAgentApi();
@@ -420,19 +419,43 @@ export class DesignCraft implements AppApi {
     return url;
   }
 
+  private buildDock(): void {
+    const host = document.querySelector<HTMLElement>("#dc-dock")!;
+    this.dock = new DockPanel({
+      side: "right",
+      tabs: [
+        { id: "properties", label: "Properties", icon: "properties" },
+        { id: "pages", label: "Pages", icon: "pages" },
+        { id: "layers", label: "Layers", icon: "layers" },
+        { id: "styles", label: "Styles", icon: "styles" },
+        { id: "swatches", label: "Swatches", icon: "swatches" }
+      ].map(tab => ({ ...tab, attrs: { "data-action": "dock-tab" } })),
+      activeTab: this.dockTab,
+      resizable: false,
+      collapsible: false,
+      onTabChange: id => {
+        this.dockTab = id as DockTab;
+        // 构造期间也会触发首次 tabchange，此时 this.dock 还没赋值
+        if (this.dock) this.renderDock();
+        if (this.dock) this.dock.body.scrollTop = 0;
+        this.renderStatus();
+      }
+    });
+    this.dock.root.classList.add("dc-dock-panel");
+    host.append(this.dock.root);
+  }
+
   renderAll(): void {
     this.renderCanvas();
     this.renderRulers();
-    renderDockTabs(this);
-    renderDock(this);
+    this.renderDock();
     this.renderDocbar();
     this.renderStatus();
     this.buildToolrail();
   }
 
   renderDock(): void {
-    renderDockTabs(this);
-    renderDock(this);
+    this.dock.setContent(dockPanelHtml(this));
   }
 
   reflow(): void {
@@ -2420,11 +2443,12 @@ export class DesignCraft implements AppApi {
   }
 
   private setDockTab(tab: DockTab): void {
-    this.dockTab = tab;
-    this.renderDock();
-    const body = document.querySelector<HTMLElement>("#dc-dock-body");
-    if (body) body.scrollTop = 0;
-    this.renderStatus();
+    if (this.dockTab === tab) {
+      this.renderDock();
+      this.dock.body.scrollTop = 0;
+      return;
+    }
+    this.dock.setActiveTab(tab);
   }
 
   private setWorkspace(name: WorkspaceName): void {
@@ -2519,9 +2543,6 @@ export class DesignCraft implements AppApi {
         break;
       case "toggle-preview":
         this.togglePreview();
-        break;
-      case "dock-tab":
-        this.setDockTab((anchor.dataset.tab as DockTab) ?? "properties");
         break;
       case "styles-tab":
         this.stylesTab = (anchor.dataset.tab as StylesTab) ?? "paragraph";

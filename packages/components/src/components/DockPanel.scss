@@ -1,0 +1,192 @@
+/* DockPanel — 停靠面板：分隔条 + 标签栏 + 内容区，可折叠。
+ * BEM: .lg-dock-panel [--left/--right/--bottom/--collapsed/--resizing],
+ *       __splitter / __header / __tabs / __tab / __tab-icon / __tab-label / __extra / __collapse / __body
+ * 颜色走 --lg-dock-*（回落到通用 token）。
+ */
+
+.lg-dock-panel {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	background: var(--lg-dock-bg, var(--lg-color-panel, #1e1e1e));
+	color: var(--lg-color-text, #ddd);
+	font-family: var(--lg-font);
+}
+
+.lg-dock-panel--left {
+	flex-direction: row;
+	border-right: 1px solid var(--lg-dock-border, var(--lg-color-border, #333));
+}
+
+.lg-dock-panel--right {
+	flex-direction: row;
+	border-left: 1px solid var(--lg-dock-border, var(--lg-color-border, #333));
+}
+
+/* 头部 + 内容区的纵向容器：左右停靠时与分隔条并排 */
+.lg-dock-panel__inner {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
+.lg-dock-panel--bottom {
+	border-top: 1px solid var(--lg-dock-border, var(--lg-color-border, #333));
+}
+
+/* ------------------------------------------------------------------ 分隔条 */
+
+.lg-dock-panel__splitter {
+	flex: 0 0 5px;
+	background: var(--lg-dock-splitter, rgba(255, 255, 255, 0.05));
+	transition: background 120ms ease;
+}
+
+.lg-dock-panel--left > .lg-dock-panel__splitter,
+.lg-dock-panel--right > .lg-dock-panel__splitter {
+	align-self: stretch;
+	width: 5px;
+}
+
+.lg-dock-panel--bottom > .lg-dock-panel__splitter {
+	cursor: ns-resize;
+}
+
+.lg-dock-panel--left > .lg-dock-panel__splitter,
+.lg-dock-panel--right > .lg-dock-panel__splitter {
+	cursor: ew-resize;
+}
+
+.lg-dock-panel__splitter:hover,
+.lg-dock-panel--resizing > .lg-dock-panel__splitter {
+	background: var(--lg-color-accent, #4772b3);
+}
+
+.lg-dock-panel--collapsed > .lg-dock-panel__splitter {
+	display: none;
+}
+
+/* ------------------------------------------------------------------ 头部 */
+
+.lg-dock-panel__header {
+	display: flex;
+	align-items: stretch;
+	justify-content: space-between;
+	gap: 4px;
+	flex: 0 0 auto;
+	min-height: var(--lg-dock-header-height, 28px);
+	border-bottom: 1px solid var(--lg-dock-border, var(--lg-color-border, #333));
+	background: var(--lg-dock-header-bg, var(--lg-color-panel-alt, #252526));
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.lg-dock-panel__tabs {
+	display: flex;
+	align-items: stretch;
+	gap: 1px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.lg-dock-panel__tabs::-webkit-scrollbar {
+	display: none;
+}
+
+.lg-dock-panel__tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 0 9px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: transparent;
+	color: var(--lg-color-text-dim, #9aa0a6);
+	font: inherit;
+	font-size: 11px;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.lg-dock-panel__tab:hover {
+	color: var(--lg-color-text, #ddd);
+	background: var(--lg-dock-hover, rgba(255, 255, 255, 0.06));
+}
+
+.lg-dock-panel__tab.is-active {
+	color: var(--lg-color-text, #eee);
+	background: var(--lg-dock-bg, var(--lg-color-panel, #1e1e1e));
+	border-bottom-color: var(--lg-color-accent, #4772b3);
+}
+
+.lg-dock-panel__tab:focus-visible {
+	outline: 1px solid var(--lg-color-accent, #4772b3);
+	outline-offset: -1px;
+}
+
+.lg-dock-panel__tab-icon {
+	display: inline-flex;
+	align-items: center;
+}
+
+.lg-dock-panel__extra {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-left: auto;
+	padding: 0 6px;
+	overflow: hidden;
+	color: var(--lg-color-text-dim, #8b8f96);
+	font-size: 10.5px;
+	white-space: nowrap;
+}
+
+.lg-dock-panel__collapse {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 24px;
+	border: 0;
+	background: transparent;
+	color: var(--lg-color-text-dim, #9aa0a6);
+	cursor: pointer;
+}
+
+.lg-dock-panel__collapse:hover {
+	background: var(--lg-dock-hover, rgba(255, 255, 255, 0.07));
+	color: var(--lg-color-text, #ddd);
+}
+
+.lg-dock-panel--left .lg-dock-panel__collapse svg,
+.lg-dock-panel--right .lg-dock-panel__collapse svg {
+	transform: rotate(90deg);
+}
+
+.lg-dock-panel--collapsed .lg-dock-panel__collapse svg {
+	transform: rotate(180deg);
+}
+
+/* ------------------------------------------------------------------ 内容 */
+
+.lg-dock-panel__body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+}
+
+.lg-dock-panel--collapsed .lg-dock-panel__body {
+	display: none;
+}
+
+.lg-dock-panel--collapsed .lg-dock-panel__tabs {
+	display: none;
+}
+
+.lg-dock-panel--collapsed .lg-dock-panel__header {
+	border-bottom: 0;
+}

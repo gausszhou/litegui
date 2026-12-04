@@ -5,6 +5,31 @@
 自 `1.0.1` 起累积的版本：通用 UI 原语（P0）、P1 组件（PropertyPanel / ColorPicker / Toolbar v2 / Outliner）、
 18 个示例应用的菜单与模态框迁移，以及 monorepo、BEM、Web Components、Vue 绑定等工程改造。以下按批次倒序排列。
 
+### P1：DockPanel
+
+#### Added
+
+- `DockPanel`：停靠面板 —— 标签栏（可带图标）+ 内容区 + 可拖拽分隔条 + 折叠按钮。`side` 支持
+  `left` / `right` / `bottom`，分隔条位置与拖拽方向随停靠边变化；`minSize` / `maxSize` 夹取，
+  双击分隔条复位。
+- 内容三种给法：`renderTab(id)` 懒渲染并缓存、`setContent(html | el)` 手动塞、`setTabContent(id, …)` 预置；
+  字符串走 `innerHTML`，应用那种「面板返回多根节点」的写法不用再包容器。
+- `extra` 槽位放标题栏右侧的应用信息（如 soundcraft 的 `Session: …`）；事件 `tabchange` / `resize` / `collapse`。
+- 标签支持 `attrs`，用来保留应用既有契约（designcraft 的 `data-action="dock-tab"` 原样保留，e2e 未改）。
+- 不传 `size` 时组件不写内联尺寸，交给父布局（grid/flex）决定；拖拽与折叠仍然可用。
+
+#### Changed
+
+- designcraft 右侧停靠面板迁移到 `DockPanel`：删掉 `renderDockTabs()` 与 `#dc-dock-tabs` / `#dc-dock-body`
+  两个宿主节点、`data-action="dock-tab"` 的点击分支（组件接管），`dockTab` 状态由 `onTabChange` 同步。
+  面板内容仍是 `dockPanelHtml(app)` 返回的一段 HTML。
+
+#### Why
+
+designcraft / soundcraft / pdfcraft 各写了一套「标签栏 + 内容区 + 滚动条」的 DOM 与切换逻辑；
+`DockPanel` 把标签、尺寸拖拽、折叠这三件与应用无关的事收进来，应用的 `data-*` 契约与面板内容渲染保持原地。
+soundcraft 的底部停靠（MIDI 编辑器）待迁移 —— 它需要同时用到拖拽改高与折叠，组件已经支持。
+
 ### P1：deckcraft 迁移到 RibbonGroup（含 RibbonGallery 语义）
 
 #### Changed

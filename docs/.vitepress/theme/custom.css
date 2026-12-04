@@ -373,3 +373,100 @@
   color: var(--lg-color-text-muted);
   font-size: 11px;
 }
+
+/* ---------------------------------------------------------------- DockPanel 演示 */
+.doc-demo-dock-stage {
+  display: flex;
+  align-items: stretch;
+  height: 240px;
+  margin: 6px 0 10px;
+  border: 1px solid var(--lg-color-border);
+  border-radius: var(--lg-radius-sm);
+  overflow: hidden;
+  background: var(--lg-color-surface);
+}
+
+.doc-demo-dock-stage::before {
+  content: "画布区域";
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--lg-color-text-dim);
+  font-size: 12px;
+  background: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.02) 0 8px, transparent 8px 16px);
+}
+
+.doc-demo-dock {
+  --lg-dock-bg: #ffffff;
+  --lg-dock-header-bg: #f4f5f7;
+  --lg-dock-border: #d8dbe0;
+  --lg-dock-hover: rgba(71, 114, 179, 0.1);
+  --lg-dock-splitter: #e6e8ec;
+  --lg-color-text: #1a1a1a;
+  --lg-color-text-dim: #5b6270;
+}
+
+.dark .doc-demo-dock {
+  --lg-dock-bg: #1e1e1e;
+  --lg-dock-header-bg: #252526;
+  --lg-dock-border: #3d3d3d;
+  --lg-dock-splitter: #333333;
+  --lg-color-text: #d8d8d8;
+  --lg-color-text-dim: #9aa0a6;
+}
+
+.doc-demo-dock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+}
+
+.doc-demo-dock-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: var(--lg-radius-sm);
+  font-size: 12px;
+}
+
+.doc-demo-dock-row.is-active {
+  background: rgba(71, 114, 179, 0.14);
+}
+
+.doc-demo-dock-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lg-color-accent);
+}
+
+.doc-demo-dock-props {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 8px;
+}
+
+.doc-demo-dock-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--lg-color-text-secondary);
+}
+
+.doc-demo-dock-field input {
+  width: 100%;
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--lg-color-border);
+  border-radius: var(--lg-radius-sm);
+  background: var(--lg-color-surface);
+  color: var(--lg-color-text);
+  font: inherit;
+  font-size: 12px;
+}
