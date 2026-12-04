@@ -1,7 +1,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
+import {
+  Container, HeaderBar, PopupMenu, ToastHost, type PopupMenuItem 
+} from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { drawVectorscope, drawWaveform } from "./scopes";
 import {
@@ -183,7 +185,8 @@ class FilmCraft {
   private splitterStart: { y: number; upper: number; lower: number } | null = null;
 
   start() {
-    document.querySelector<HTMLElement>("#app")!.innerHTML = MOUNT;
+    const container = new Container({ parent: document.querySelector<HTMLElement>("#app")! });
+    container.root.innerHTML = MOUNT;
     this.programCanvas = document.querySelector<HTMLCanvasElement>("#fc-program")!;
     this.importInput = document.createElement("input");
     this.importInput.type = "file";
