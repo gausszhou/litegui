@@ -49,6 +49,16 @@ describe("RibbonGroup", () => {
     expect(bold.root.hasAttribute("aria-pressed")).toBe(false);
   });
 
+  it("passes extra attributes through (app-specific action/menu contracts)", () => {
+    const group = new RibbonGroup({ title: "Insert" });
+    const action = group.addButton({ label: "Table", command: undefined, attrs: { "data-action": "insertTable" } });
+    const menu = group.addButton({ label: "Shapes", attrs: { "data-menu": "insertShapes" }, menu: true });
+
+    expect(action.root.getAttribute("data-action")).toBe("insertTable");
+    expect(action.root.hasAttribute("data-command")).toBe(false);
+    expect(menu.root.getAttribute("data-menu")).toBe("insertShapes");
+  });
+
   it("supports rows, custom content and separators", () => {
     const group = new RibbonGroup({ title: "Paragraph" });
     const input = document.createElement("input");

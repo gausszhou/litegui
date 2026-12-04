@@ -5,6 +5,31 @@
 自 `1.0.1` 起累积的版本：通用 UI 原语（P0）、P1 组件（PropertyPanel / ColorPicker / Toolbar v2 / Outliner）、
 18 个示例应用的菜单与模态框迁移，以及 monorepo、BEM、Web Components、Vue 绑定等工程改造。以下按批次倒序排列。
 
+### P1：deckcraft 迁移到 RibbonGroup（含 RibbonGallery 语义）
+
+#### Changed
+
+- `apps/deckcraft/src/ribbon.ts`（770 行）的 `largeButton / smallButton / toggleButton / menuToggle / menuButtonSmall /
+  group / stack / separator` 拼字符串层换成组件：11 个标签页、约 90 个按钮由 `RibbonGroup` / `RibbonButton` 构建，
+  标签栏也改由 `RibbonButton` 生成（保持 `.dc-tab` / `data-tab` / `aria-selected` 契约）。
+- 应用自己的分发契约通过新加的 `RibbonButton.attrs` 保留：`{ "data-action": … }` / `{ "data-menu": … }`
+  照旧写给应用的事件委托，`data-command` / `data-popup` 不受影响。
+- 画廊（主题 / 版式 / 形状 / 过渡 / 动画 / 快速样式 / SmartArt / 表格尺寸）保持返回 HTML 字符串，
+  在组里用 `addContent()` 挂载——它们是域内容（画布预览、主题缩略图），不适合塞进 `RibbonGallery`；
+  `RibbonGallery` 提供的 `items` / `render()` 语义留给需要「网格 + 选中」的场景。
+- `renderRibbon()` 返回 `{ tabs, body, groups }`，`renderAll()` 改用 `replaceChildren(tabs, body)`，
+  滚动位置保持逻辑不变。
+
+#### Fixed
+
+- 组件 `.lg-ribbon-button--small` 的 `min-height: 22px` 会把应用 18px 高的小按钮撑高、压住组标题，
+  应用侧补 `min-height: 0`；标签页同理（`tiny` 不渲染文字，改用 `small`）。
+
+#### Why
+
+deckcraft 的 ribbon 是两套字符串拼装里更大的一份，且带 8 种画廊；迁移后按钮的 hover/按下态、
+图标尺寸、堆叠布局、组标题与折叠溢出都只有一份实现。
+
 ### P1：wordcraft 迁移到 RibbonGroup
 
 #### Changed

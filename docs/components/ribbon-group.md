@@ -17,8 +17,10 @@ description: 功能区的一个组：标题、大/小按钮、堆叠、自定义
 DOM 不重建，按钮状态也不丢。
 
 deckcraft（770 行）与 wordcraft（523 行）的 `ribbon.ts` 各写了一套 `group/stack/large/small` 拼字符串的辅助函数，
-现在这两层收敛到这里 —— **wordcraft 已经迁移完成**：10 个标签页、约 90 个按钮全部由 `RibbonGroup` / `RibbonButton` 构建，
-`data-command` / `data-popup` / `.is-active` 契约不变，弹层分发与 e2e 全部沿用。
+现在这两层收敛到这里 —— **wordcraft 与 deckcraft 都已迁移**：
+wordcraft 10 个标签页、约 90 个按钮，deckcraft 11 个标签页 + 标签栏；两边都保留各自的
+`data-command` / `data-popup`（wordcraft）与 `data-action` / `data-menu`（deckcraft）分发契约，
+deckcraft 的画廊继续用 HTML 字符串、以 `addContent()` 挂载（主题缩略图、画布预览属于域内容）。
 
 <ComponentDemo name="ribbon-group/basic" title="功能区组：按钮 / 堆叠 / 自定义控件 / 画廊 / 折叠" height="240px" />
 
@@ -103,6 +105,7 @@ group.addGallery({
 | `menu` | `boolean` | 显示下拉箭头 |
 | `active` | `boolean` | 初始按下态，同时写 `.is-active` 与 `aria-pressed`（应用现有 CSS 契约直接可用） |
 | `disabled` / `swatch` / `className` | | 禁用、颜色小方块、附加类名 |
+| `attrs` | `Record<string, string>` | 额外 HTML 属性，用来保留应用自己的分发契约（如 `{ "data-action": "paste" }`），可与 `command` / `popup` 并存 |
 | `onClick(button, event)` | | 也可以监听 `click` 事件 |
 
 方法：`setActive()`、`setDisabled()`、`setLabel()`、`getActive()`。

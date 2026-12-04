@@ -577,7 +577,8 @@ shells/                    # build.sh、gh-pages.sh
 - [x] `ColorPicker` / `SwatchGrid`（14 个应用有色板需求；设计类 app 的 CMYK/专色模型留在 app）——2026-11-30 完成
 - [x] `Toolbar` v2（分组、溢出、下拉）——2026-11-30 完成
 - [x] `RibbonGroup` / `RibbonButton` / `RibbonGallery`（deckcraft 770 行 + wordcraft 523 行的拼字符串辅助函数）——2026-12-02 完成组件、
-  画廊与折叠溢出；2026-12-04 wordcraft 全量迁移（10 个标签页，样式与 e2e 契约不变），deckcraft 待迁移
+  画廊与折叠溢出；2026-12-04 wordcraft 全量迁移（10 个标签页，样式与 e2e 契约不变）；
+  2026-12-04 deckcraft 迁移完成（11 个标签页 + 标签栏，画廊以 `addContent()` 挂载）
 - [x] `Outliner`（图层/对象树，替代 10 个应用的手写行模板）——2026-11-30 完成；`DockPanel` 待做
 - [x] `CanvasViewport`（供 lightcraft/photocraft，`ImageEditor` 改为其薄封装）——2026-12-02 完成组件、`ImageEditor` 与 lightcraft 显影画布迁移；
   photocraft 的 `workspace.ts` 是单 canvas 逐帧重绘（缩放时重画以保证锐利），换成 DOM 变换会掉锐度，留待评估
