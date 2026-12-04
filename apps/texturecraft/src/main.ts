@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar } from "@gausszhou/litegui-components";
+import { HeaderBar, MenuBar } from "@gausszhou/litegui-components";
 import {
   BRUSHES,
   GENERATORS,
@@ -51,7 +51,7 @@ import {
   type LayerNode,
   type TextureSet
 } from "./texture";
-import { button, contextMenu, el, iconButton, openMenu, openModal, slider, toast, type SliderHandle } from "./ui";
+import { button, contextMenu, el, iconButton, openMenu, openModal, slider, toast, toPopupItems as menuEntriesToPopup, type SliderHandle } from "./ui";
 import { UVView, type UVPaintPoint } from "./uvview";
 import { Viewport3D } from "./viewport3d";
 
@@ -265,27 +265,17 @@ class TextureCraft {
       { id: "viewport", label: "Viewport", build: () => this.viewportMenu() },
       { id: "help", label: "Help", build: () => this.helpMenu() }
     ];
-    const menuBar = el("nav", "tc-menubar");
-    for (const menu of menus) {
-      const trigger = el("button", "tc-menubar__item");
-      trigger.type = "button";
-      trigger.textContent = menu.label;
-      trigger.dataset.menu = menu.id;
-      trigger.setAttribute("aria-haspopup", "menu");
-      trigger.addEventListener("click", () => {
-        trigger.classList.add("is-open");
-        openMenu(trigger, menu.build());
-        const clear = () => {
-          trigger.classList.remove("is-open");
-          document.removeEventListener("pointerdown", clear, true);
-          document.removeEventListener("keydown", clear);
-        };
-        document.addEventListener("pointerdown", clear, true);
-        document.addEventListener("keydown", clear);
-      });
-      menuBar.appendChild(trigger);
-    }
-    this.topbar.left.appendChild(menuBar);
+    const menuBar = new MenuBar({
+      className: "tc-menubar-nav",
+      itemClassName: "tc-menubar__item",
+      menuOptions: { className: "tc-popup-menu", placement: "bottom-start" },
+      menus: menus.map(menu => ({
+        id: menu.id,
+        label: menu.label,
+        items: () => menuEntriesToPopup(menu.build())
+      }))
+    });
+    this.topbar.left.appendChild(menuBar.root);
 
     const modeLabel = el("span", "tc-mode-label", "Painting");
     modeLabel.id = "tc-mode-label";

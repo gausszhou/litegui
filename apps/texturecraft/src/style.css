@@ -203,13 +203,13 @@ a {
 }
 
 .tc-menubar__item:hover,
-.tc-menubar__item.is-open {
+.tc-menubar__item.is-active {
   background: var(--tc-row);
   color: var(--tc-text-strong);
 }
 
 [data-theme="light"] .tc-menubar__item:hover,
-[data-theme="light"] .tc-menubar__item.is-open {
+[data-theme="light"] .tc-menubar__item.is-active {
   background: #dfe4ea;
 }
 
