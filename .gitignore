@@ -48,3 +48,6 @@ playwright-report
 *.njsproj
 *.sln
 *.sw?
+
+# 本地临时配置 / 一次性脚本
+.tmp-*
