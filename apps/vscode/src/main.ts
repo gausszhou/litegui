@@ -8,6 +8,7 @@ import cssWorker from "monaco-editor/language/css/css.worker.js?worker";
 import htmlWorker from "monaco-editor/language/html/html.worker.js?worker";
 import tsWorker from "monaco-editor/language/typescript/ts.worker.js?worker";
 import {
+  Container,
   Button,
   Console,
   ContextMenu,
@@ -23,6 +24,7 @@ import {
   Tree,
   type PopoverPlacement,
   type PopupMenuItem
+
 } from "@gausszhou/litegui-components";
 
 self.MonacoEnvironment = {
@@ -52,7 +54,8 @@ monaco.typescript.javascriptDefaults.setDiagnosticsOptions({
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("#app missing");
 
-app.innerHTML = `
+const container = new Container({ parent: app });
+container.root.innerHTML = `
   <div class="app-shell" id="app-shell">
     <div class="app-titlebar" id="titlebar-host"></div>
 
