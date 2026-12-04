@@ -41,7 +41,8 @@
 }
 
 html,
-body {
+body,
+#app > .lg-container {
   height: 100%;
   margin: 0;
 }
@@ -100,6 +101,9 @@ button:disabled {
   grid-template-rows: 40px 34px minmax(0, 1fr) 24px;
   height: 100vh;
   background: var(--dc-bg);
+  /* designcraft 有自己的 11px 密集排版，容器默认 13px/1.45 在这里让位于应用基线 */
+  font-size: 11px;
+  line-height: normal;
 }
 
 /* ------------------------------------------------------------------ */

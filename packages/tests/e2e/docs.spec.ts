@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 const DOCS_URL = process.env.LITEGUI_DOCS_URL ?? "http://127.0.0.1:5178/litegui/docs/";
 
 const COMPONENT_PAGES = [
+  "container",
   "area",
   "box",
   "panel",
@@ -46,7 +47,7 @@ test("every component page renders a live demo", async ({ page }) => {
 
   for (const slug of COMPONENT_PAGES) {
     await page.goto(`${DOCS_URL}components/${slug}`);
-    await expect(page.locator(".lg-demo"), slug).toBeVisible();
+    await expect(page.locator(".lg-demo").first(), slug).toBeVisible();
     // demo 是懒加载 + 客户端挂载：等“加载中”消失后再断言，避免 hydration 时序抖动
     await expect(page.locator(".lg-demo-loading"), slug).toHaveCount(0, { timeout: 15_000 });
     await expect(page.locator(".lg-demo-error"), slug).toHaveCount(0);

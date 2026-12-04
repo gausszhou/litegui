@@ -84,7 +84,7 @@ const toolbarTools = [
 ];
 </script>
 
-<div class="lg-demo">
+<div class="lg-demo lg-container">
   <LiteGuiButton label="保存" @click="() => {}" />
   <LiteGuiButton label="Small" size="small" />
   <LiteGuiCheckbox v-model="checked" />
@@ -109,7 +109,7 @@ const volume = ref(35);
 
 Panel 使用默认插槽：
 
-<div class="lg-demo">
+<div class="lg-demo lg-container">
   <LiteGuiPanel title="属性" :height="160">
     <div style="padding: 12px">这段内容来自 Vue 默认插槽。</div>
   </LiteGuiPanel>
@@ -123,7 +123,7 @@ Panel 使用默认插槽：
 
 Dialog 用 `v-model` 控制开关：
 
-<div class="lg-demo">
+<div class="lg-demo lg-container">
   <LiteGuiButton label="打开对话框" @click="dialogOpen = true" />
   <LiteGuiDialog v-model="dialogOpen" title="设置" :width="320" :height="190">
     <div style="padding: 8px">对话框内容来自 Vue 插槽。</div>
@@ -139,7 +139,7 @@ Dialog 用 `v-model` 控制开关：
 
 Menu 通过 `items` 声明菜单树：
 
-<div class="lg-demo lg-menu-demo">
+<div class="lg-demo lg-container lg-menu-demo">
   <LiteGuiMenu :items="menuItems" @select="() => {}" />
 </div>
 
@@ -153,7 +153,7 @@ const menuItems = [{ label: "文件", children: [{ label: "新建" }, { label: "
 
 Table、List、SearchBox 和 Split 同样是薄封装：
 
-<div class="lg-demo">
+<div class="lg-demo lg-container">
   <LiteGuiSearchBox v-model="keyword" placeholder="搜索" />
   <LiteGuiList v-model="selected" :items="['Alpha', 'Beta']" />
 </div>
@@ -163,7 +163,7 @@ Table、List、SearchBox 和 Split 同样是薄封装：
 <LiteGuiList v-model="selected" :items="['Alpha', 'Beta']" />
 ```
 
-<div class="lg-demo">
+<div class="lg-demo lg-container">
   <LiteGuiTable :columns="columns" :rows="rows" :height="180" />
 </div>
 
@@ -173,7 +173,7 @@ Table、List、SearchBox 和 Split 同样是薄封装：
 
 Split 用 `section-*` 命名插槽填充每个分区：
 
-<div class="lg-demo">
+<div class="lg-demo lg-container">
   <LiteGuiSplit :sections="[50, 50]" style="height: 160px; width: 100%">
     <template #section-0>
       <div style="padding: 12px">左侧</div>
@@ -193,7 +193,7 @@ Split 用 `section-*` 命名插槽填充每个分区：
 
 Tabs、Dragger、Console：
 
-<div class="lg-demo">
+<div class="lg-demo lg-container">
   <LiteGuiTabs v-model="activeTab" :tabs="tabs" :height="180" style="width: 100%">
     <template #tab-a>
       <div style="padding: 12px">概览内容</div>
@@ -211,7 +211,7 @@ Tabs、Dragger、Console：
 </LiteGuiTabs>
 ```
 
-<div class="lg-demo">
+<div class="lg-demo lg-container">
   <LiteGuiDragger v-model="dragValue" :precision="2" />
   <LiteGuiConsole prompt=">" style="width: 320px; height: 160px" />
 </div>
@@ -225,7 +225,7 @@ Tabs、Dragger、Console：
 
 Area、Box、HeaderBar、StatusBar、Toolbar 基本是 slot 投影，适合搭建整个工作区外壳：
 
-<div class="lg-demo" style="display: block">
+<div class="lg-demo lg-container" style="display: block">
   <LiteGuiHeaderBar variant="area" title="UV Editor" :height="30">
     <template #right><span style="padding: 0 8px">100%</span></template>
   </LiteGuiHeaderBar>
@@ -255,7 +255,7 @@ Area、Box、HeaderBar、StatusBar、Toolbar 基本是 slot 投影，适合搭�
 
 Area 用 `sections` 描述两个分区的尺寸，`vertical` 控制上下还是左右分割，并支持 `#section-0` / `#section-1`（缺省时默认插槽填充第一个分区）。不传 `sections` 且没有 `#section-1` 插槽时，Area 退化为单个内容区域，默认插槽直接填充：
 
-<div class="lg-demo">
+<div class="lg-demo lg-container">
   <LiteGuiArea :sections="[50, 50]" :height="150" vertical>
     <template #section-0>
       <div style="padding: 12px">上方分区</div>

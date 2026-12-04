@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { DockPanel, HeaderBar, MenuBar } from "@gausszhou/litegui-components";
+import { Container, DockPanel, HeaderBar, MenuBar } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { composeDocument, type CompositionResult } from "./text";
 import { pageThumbnail, renderSpread } from "./render";
@@ -176,7 +176,9 @@ export class DesignCraft implements AppApi {
   private frameCounter = 0;
 
   start(): void {
-    document.querySelector<HTMLElement>("#app")!.innerHTML = MOUNT;
+    const container = new Container({ parent: document.querySelector<HTMLElement>("#app")! });
+    container.root.classList.add("dc-container");
+    container.root.innerHTML = MOUNT;
     this.canvas = document.querySelector<HTMLCanvasElement>("#dc-canvas")!;
     this.canvasWrap = document.querySelector<HTMLElement>("#dc-canvas-wrap")!;
     this.exportHost = document.querySelector<HTMLElement>("#dc-export-view")!;

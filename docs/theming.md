@@ -201,7 +201,7 @@ table.lg-table th {
 1. 组件 class 是稳定的公开接口（`lg-*` 以及旧版的 `.inspector` / `.litetree`），不要依赖标签层级选择器。
 2. Checkbox 的选中修饰符在 `.lg-checkbox__flag` 上：用 `.lg-checkbox__flag.lg-checkbox--on`，不要写 `.lg-checkbox--on .lg-checkbox__flag`。
 3. Table 已恢复原生表格布局；自定义时不要给 `table/tr/th/td` 设置 `display:block`，否则列会错位。
-4. 文档站会给 `packages/components/src/styles/index.scss` 的选择器统一加 `.lg-demo` 前缀（`:root` 变量除外），因此不要在组件 CSS 里使用依赖 `:root` 祖先的选择器；改完样式后执行 `pnpm docs:styles`。
+4. 文档站会给 `packages/components/src/styles/index.scss` 的选择器统一加 `.lg-container` 前缀（主题 token 与容器自身规则除外），因此不要在组件 CSS 里使用依赖 `:root` 祖先的选择器；改完样式后执行 `pnpm docs:styles`。
 5. 1.x 仍使用全局 class；作用域前缀与 Shadow DOM 不在当前路线图内。
 
 ## 与 Blender 的差异

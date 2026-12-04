@@ -31,7 +31,7 @@ function setCollapsed(next: boolean) {
 }
 
 onMounted(() => {
-  // 文档站的 demo 样式都挂在 .lg-demo 下面，浮层要挂到 demo 容器里才会被作用域样式命中
+  // 文档站的 demo 样式都挂在 .lg-container 下面，浮层要挂到 demo 容器里才会被作用域样式命中
   const popoverContainer = host.value?.parentElement ?? document.body;
 
   const clipboard = new RibbonGroup({ title: "剪贴板", container: popoverContainer });

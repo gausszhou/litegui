@@ -395,7 +395,7 @@ LiteGUI.setTheme("dark");  // 写入 data-lg-theme="dark"，也可移除属性
 3. 新组件必须提供 26px 控件高度和 13px 文本基线；图标 14–16px。
 4. 新增或修改视觉规范时，同步更新本文档、`docs/theming.md` 和演示页。
 5. 用固定 1600×961 视口截图对比 blender 示例；用 390×720 验证窄屏。
-6. 修改 `styles/**` 后重新执行 `pnpm docs:styles`，文档站会给选择器加 `.lg-demo` 前缀，因此组件规则不要依赖 `:root` 祖先选择器。
+6. 修改 `styles/**` 后重新执行 `pnpm docs:styles`，文档站会给选择器加 `.lg-container` 前缀，因此组件规则不要依赖 `:root` 祖先选择器。
 
 ## 7. 禁止项
 

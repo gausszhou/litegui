@@ -2,6 +2,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./editor.css";
 import {
+  Container,
   HeaderBar,
   MenuBar,
   PopupMenu,
@@ -63,7 +64,11 @@ function icon(name: string, size = 14): string {
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("#app missing");
 
-app.innerHTML = `
+// 应用根容器：主题、排版基线与页面级样式都限制在容器里
+const container = new Container({ parent: app });
+container.root.classList.add("be-container");
+
+container.root.innerHTML = `
   <div class="be-app lg-theme-blender" data-workspace="layout">
     <div id="topbar-slot"></div>
 
