@@ -7,7 +7,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, Toolbar, type ToolbarTool } from "@gausszhou/litegui-components";
+import {
+  Container, HeaderBar, Toolbar, type ToolbarTool 
+} from "@gausszhou/litegui-components";
 import {
   PRESETS,
   applyMaskedAdjust,
@@ -186,7 +188,8 @@ root.innerHTML = `
   <div class="lc-drop" id="lc-drop" hidden><span>松开鼠标导入照片</span></div>
   <input type="file" id="lc-file" accept="image/*" multiple hidden />
 `;
-document.getElementById("app")?.appendChild(root);
+const container = new Container({ parent: document.getElementById("app") ?? document.body });
+container.append(root);
 
 const mount = <T extends HTMLElement>(selector: string): T => {
   const node = root.querySelector<T>(selector);
