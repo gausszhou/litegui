@@ -1,0 +1,52 @@
+/* MenuBar — 桌面式菜单栏：一行标题，点开是 PopupMenu。
+ * BEM: .lg-menu-bar、__item [--active/--disabled]、__label
+ */
+
+.lg-menu-bar {
+	display: flex;
+	align-items: stretch;
+	gap: 1px;
+	flex: 0 0 auto;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.lg-menu-bar__item {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 9px;
+	border: 0;
+	border-radius: var(--lg-radius-sm, 3px);
+	background: transparent;
+	color: var(--lg-color-text-muted, #b8b8b8);
+	font: inherit;
+	font-size: 12px;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.lg-menu-bar__item:hover {
+	background: var(--lg-menu-hover, rgba(255, 255, 255, 0.08));
+	color: var(--lg-color-text-strong, #f0f0f0);
+}
+
+.lg-menu-bar__item.is-active,
+.lg-menu-bar__item[aria-expanded="true"] {
+	background: var(--lg-menu-active, rgba(71, 114, 179, 0.35));
+	color: var(--lg-color-text-strong, #f0f0f0);
+}
+
+.lg-menu-bar__item:focus-visible {
+	outline: 1px solid var(--lg-color-accent, #4772b3);
+	outline-offset: -1px;
+}
+
+.lg-menu-bar__item:disabled {
+	color: var(--lg-color-text-muted, #6f6f6f);
+	opacity: 0.55;
+	cursor: default;
+}
+
+.lg-menu-bar__item:disabled:hover {
+	background: transparent;
+}

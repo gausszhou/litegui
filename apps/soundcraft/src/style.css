@@ -151,6 +151,10 @@ button {
   display: inline-flex;
 }
 
+.sc-menubar {
+  align-items: center;
+}
+
 .sc-menu-btn {
   height: 30px;
   padding: 0 8px;
@@ -160,7 +164,7 @@ button {
 }
 
 .sc-menu-btn:hover,
-.sc-menu-btn.is-open {
+.sc-menu-btn.is-active {
   background: #2c2c2c;
   color: #fff;
 }

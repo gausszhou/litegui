@@ -5,6 +5,27 @@
 自 `1.0.1` 起累积的版本：通用 UI 原语（P0）、P1 组件（PropertyPanel / ColorPicker / Toolbar v2 / Outliner）、
 18 个示例应用的菜单与模态框迁移，以及 monorepo、BEM、Web Components、Vue 绑定等工程改造。以下按批次倒序排列。
 
+### P2：MenuBar
+
+#### Added
+
+- `MenuBar`：桌面式菜单栏 —— 一行标题（`role="menubar"`），点开是 `PopupMenu`；再点关闭，
+  **已经打开一个菜单时把鼠标移到别的标题上直接切过去**（Blender / VS Code 惯例），Esc 与外点关闭由 `PopupMenu` 兜住。
+- 条目支持数组或「每次打开现算」的函数；`menuOptions` 统一弹层皮肤，单个菜单可覆盖；
+  `itemClassName` 保留应用既有的标题类名，`getButton(id)` 供测试钩子用。
+- 事件 `open` / `close`，回调式 `onOpen` / `onClose` / `onSelect`。
+
+#### Changed
+
+- soundcraft 迁移到 `MenuBar`：10 个菜单标题由组件生成，`openMenuFor()` / 菜单开关状态与 `.is-open` 手工管理全部删掉；
+  `buildMenu()` 的条目模型不变，`popupMenuItems()` 适配一层即可；`.sc-menu-btn` 通过 `itemClassName` 保留，e2e 未改。
+  右键 / 坐标锚定的临时菜单仍走 `openMenuAt()`（不是菜单栏条目）。
+
+#### Why
+
+18 个示例应用里有 11 个各写了一套「标题按钮 + 打开/关闭 + 悬停切换 + 外点关闭」，其中悬停切换几乎没人做全。
+`MenuBar` 把这套交互惯例收到组件里，应用只描述「有哪些菜单、每个菜单的条目如何现算」。
+
 ### P1：DockPanel
 
 #### Added
