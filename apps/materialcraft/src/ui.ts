@@ -82,6 +82,19 @@ export function isMenuOpen(): boolean {
 /**
  * 弹出菜单：委托组件的 PopupMenu。保留 app 侧 `MenuItemSpec` 签名。
  */
+/** 把 app 的 MenuItemSpec 映射成组件条目（菜单栏与临时菜单共用） */
+export function toPopupItems(items: MenuItemSpec[]): PopupMenuItem[] {
+  return items.map(item => ({
+    label: item.label,
+    shortcut: item.key,
+    checked: item.checked,
+    disabled: item.disabled,
+    separator: item.separator,
+    danger: item.danger,
+    action: item.action
+  }));
+}
+
 export function openMenu(items: MenuItemSpec[], anchor: { x: number; y: number } | HTMLElement): void {
   closeMenu();
   const mapped: PopupMenuItem[] = items.map(item => ({
