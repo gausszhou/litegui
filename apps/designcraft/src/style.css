@@ -564,57 +564,42 @@ button:disabled {
   border-left: 1px solid #141414;
 }
 
-.dc-dock-tabs {
-  display: flex;
-  align-items: stretch;
-  gap: 1px;
+.dc-dock .lg-dock-panel,
+.dc-dock-panel {
+  --lg-dock-bg: var(--dc-panel);
+  --lg-dock-header-bg: var(--dc-panel-2);
+  --lg-dock-border: var(--dc-border-soft);
+  --lg-dock-splitter: var(--dc-panel-2);
+  --lg-dock-hover: #303030;
+  --lg-color-text: #e3e3e3;
+  --lg-color-text-dim: #9c9c9c;
+  --lg-color-accent: var(--dc-accent);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.dc-dock-panel .lg-dock-panel__header {
   min-height: 31px;
-  border-bottom: 1px solid var(--dc-border-soft);
-  background: var(--dc-panel-2);
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.dc-dock-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.dc-dock-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 8px;
-  color: #9c9c9c;
+.dc-dock-panel .lg-dock-panel__tab {
+  padding: 0 5px;
+  gap: 4px;
   font-size: 10.5px;
-  white-space: nowrap;
-  border-bottom: 2px solid transparent;
 }
 
-.dc-dock-tab:hover {
-  color: #e3e3e3;
-  background: #303030;
+.dc-dock-panel .lg-dock-panel__tab-label {
+  overflow: hidden;
 }
 
-.dc-dock-tab.is-active {
-  color: #f0f0f0;
-  border-bottom-color: var(--dc-accent);
-  background: var(--dc-panel);
-}
-
-.dc-dock-body {
+.dc-dock-panel .lg-dock-panel__body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
 }
 
-.dc-dock-body::-webkit-scrollbar,
-.dc-panel-scroll::-webkit-scrollbar,
-.dc-export-presets::-webkit-scrollbar {
-  width: 9px;
-}
-
-.dc-dock-body::-webkit-scrollbar-thumb,
+.dc-dock-panel .lg-dock-panel__body::-webkit-scrollbar-thumb,
 .dc-panel-scroll::-webkit-scrollbar-thumb,
 .dc-export-presets::-webkit-scrollbar-thumb {
   background: #454545;

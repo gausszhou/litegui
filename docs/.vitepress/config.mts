@@ -63,6 +63,7 @@ export default defineConfig({
               { text: "Toolbar", link: "/components/toolbar" },
               { text: "Outliner", link: "/components/outliner" },
               { text: "RibbonGroup", link: "/components/ribbon-group" },
+              { text: "DockPanel", link: "/components/dock-panel" },
               { text: "Viewport", link: "/components/viewport" },
               { text: "CanvasViewport", link: "/components/canvas-viewport" }
             ]

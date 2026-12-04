@@ -33,6 +33,7 @@ const entry = {
   "canvas-viewport": resolve(__dirname, "src/entries/canvas-viewport.ts"),
   "curve-editor": resolve(__dirname, "src/entries/curve-editor.ts"),
   "ribbon-group": resolve(__dirname, "src/entries/ribbon-group.ts"),
+  "dock-panel": resolve(__dirname, "src/entries/dock-panel.ts"),
   viewport: resolve(__dirname, "src/entries/viewport.ts"),
   icons: resolve(__dirname, "src/entries/icons.ts"),
   toast: resolve(__dirname, "src/entries/toast.ts"),

@@ -678,44 +678,19 @@ function swatchesPanel(app: AppApi): string {
     <div class="dc-panel-foot"><button class="dc-wide-btn" data-action="new-swatch">New Swatch…</button></div>`;
 }
 
-export function renderDock(app: AppApi): void {
-  const host = document.querySelector<HTMLElement>("#dc-dock-body");
-  if (!host) return;
+/** 右侧停靠面板的当前标签内容（标签栏与内容切换由 DockPanel 负责） */
+export function dockPanelHtml(app: AppApi): string {
   switch (app.dockTab) {
     case "pages":
-      host.innerHTML = pagesPanel(app);
-      break;
+      return pagesPanel(app);
     case "layers":
-      host.innerHTML = layersPanel(app);
-      break;
+      return layersPanel(app);
     case "styles":
-      host.innerHTML = stylesPanel(app);
-      break;
+      return stylesPanel(app);
     case "swatches":
-      host.innerHTML = swatchesPanel(app);
-      break;
+      return swatchesPanel(app);
     default:
-      host.innerHTML = propertiesPanel(app);
-      break;
+      return propertiesPanel(app);
   }
 }
 
-export function renderDockTabs(app: AppApi): void {
-  const host = document.querySelector<HTMLElement>("#dc-dock-tabs");
-  if (!host) return;
-  const tabs: Array<[string, string, string]> = [
-    ["properties", "Properties", "properties"],
-    ["pages", "Pages", "pages"],
-    ["layers", "Layers", "layers"],
-    ["styles", "Styles", "styles"],
-    ["swatches", "Swatches", "swatches"]
-  ];
-  host.innerHTML = tabs
-    .map(
-      ([id, label, iconName]) =>
-        `<button class="dc-dock-tab${
-          app.dockTab === id ? " is-active" : ""
-        }" data-action="dock-tab" data-tab="${id}">${icon(iconName, 13)}<span>${label}</span></button>`
-    )
-    .join("");
-}
