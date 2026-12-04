@@ -1,7 +1,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { CurveEditor, MenuBar, PopupMenu, type CurvePoint, type PopupMenuItem } from "@gausszhou/litegui-components";
+import {
+  Container, CurveEditor, MenuBar, PopupMenu, type CurvePoint, type PopupMenuItem 
+} from "@gausszhou/litegui-components";
 
 import { ART_HEIGHT, ART_WIDTH, createArtwork, createEffectsOverlay, makeThumbnails } from "./artwork";
 import { icon } from "./icons";
@@ -363,7 +365,8 @@ function flattenDocument(): void {
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("#app missing");
 
-app.innerHTML = `
+const container = new Container({ parent: app });
+container.root.innerHTML = `
   <div class="pc-app">
     <header class="pc-menubar">
       <div class="pc-brand" title="Photocraft">${icon("logo", 18)}</div>
