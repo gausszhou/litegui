@@ -3,6 +3,7 @@ import "@gausszhou/litegui-components/style.css";
 import "./editor.css";
 import {
   HeaderBar,
+  MenuBar,
   PopupMenu,
   StatusBar,
   Timeline,
@@ -451,11 +452,17 @@ const topMenus: Array<{ label: string; items: MenuItem[] }> = [
   }
 ];
 
-for (const menu of topMenus) {
-  const button = createTopButton(menu.label, "lg-header-bar__button be-menu-btn");
-  button.addEventListener("click", () => openMenuFrom(button, menu.items));
-  menubar.appendChild(button);
-}
+const menubarBar = new MenuBar({
+  className: "be-menubar-nav",
+  itemClassName: "lg-header-bar__button be-menu-btn",
+  menuOptions: { className: "be-popup-menu", minWidth: 190, placement: "bottom-start" },
+  menus: topMenus.map((menu, index) => ({
+    id: `menu-${index}`,
+    label: menu.label,
+    items: () => toPopupItems(menu.items)
+  }))
+});
+menubar.appendChild(menubarBar.root);
 
 const workspaceTabs = document.createElement("div");
 workspaceTabs.className = "lg-header-bar__tabs be-workspace-tabs";

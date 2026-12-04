@@ -34,6 +34,21 @@ export function isMenuOpen(): boolean {
   return Boolean(activeMenu?.isOpen);
 }
 
+/** 把 app 的 MenuItem 映射成组件条目（菜单栏与临时菜单共用） */
+export function toPopupItems(items: MenuItem[]): PopupMenuItem[] {
+  return items.map(item => ({
+    label: item.label,
+    shortcut: item.shortcut,
+    icon: item.icon,
+    checked: item.checked,
+    disabled: item.disabled,
+    danger: item.danger,
+    separator: item.separator,
+    header: item.header,
+    action: item.action
+  }));
+}
+
 /** 弹出菜单：委托组件的 PopupMenu（保留 app 侧 MenuItem / MenuOptions 签名） */
 export function openMenu(anchor: HTMLElement | { x: number; y: number }, items: MenuItem[], options: MenuOptions = {}): void {
   closeMenus();

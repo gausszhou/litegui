@@ -160,7 +160,8 @@ button:disabled {
   border-radius: 3px;
 }
 
-.dc-menubar-item:hover {
+.dc-menubar-item:hover,
+.dc-menubar-item.is-active {
   background: #363636;
   color: #fff;
 }

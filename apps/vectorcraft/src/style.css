@@ -185,7 +185,7 @@ button {
 }
 
 .vc-menu-btn:hover,
-.vc-menu-btn.is-open {
+.vc-menu-btn.is-active {
   background: #262c37;
   color: #fff;
 }

@@ -134,8 +134,8 @@ export function isMenuOpen(): boolean {
   return Boolean(activeMenu?.isOpen);
 }
 
-/** 把 app 的 MenuEntry 映射成组件条目 */
-function toPopupItems(entries: MenuEntry[]): PopupMenuItem[] {
+/** 把 app 的 MenuEntry 映射成组件条目（菜单栏与临时菜单共用） */
+export function toPopupItems(entries: MenuEntry[]): PopupMenuItem[] {
   return entries.map(entry => ({
     label: entry.label,
     shortcut: entry.shortcut,

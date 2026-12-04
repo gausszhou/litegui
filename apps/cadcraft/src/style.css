@@ -328,6 +328,12 @@ select:focus-visible {
   border-bottom: 1px solid var(--cad-border-soft);
 }
 
+.cad-menubar-nav {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
 .cad-menu-btn {
   border: 0;
   background: transparent;
@@ -338,7 +344,7 @@ select:focus-visible {
 }
 
 .cad-menu-btn:hover,
-.cad-menu-btn.is-open {
+.cad-menu-btn.is-active {
   background: rgba(255, 255, 255, 0.08);
   color: var(--cad-text-strong);
 }

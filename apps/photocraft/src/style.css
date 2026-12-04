@@ -147,7 +147,7 @@ select:focus-visible {
   color: var(--pc-text-strong);
 }
 
-.pc-menu-btn.active {
+.pc-menu-btn.is-active {
   background: #3d3d3d;
   color: #ffffff;
 }

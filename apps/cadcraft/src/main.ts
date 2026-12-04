@@ -13,6 +13,7 @@ import {
   Console,
   ContextMenu,
   Dialog,
+  MenuBar,
   PopupMenu,
   StatusBar,
   Tabs,
@@ -1308,20 +1309,17 @@ function openMenuFrom(anchor: HTMLElement, items: MenuItem[]): void {
 }
 
 function renderMenubar(): void {
-  menubar.innerHTML = "";
-  for (const spec of MENUS) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "cad-menu-btn";
-    button.textContent = spec.label;
-    button.addEventListener("click", event => {
-      event.stopPropagation();
-      const wasOpen = popupAnchor === button;
-      closePopup();
-      if (!wasOpen) openMenuFrom(button, spec.items());
-    });
-    menubar.appendChild(button);
-  }
+  const bar = new MenuBar({
+    className: "cad-menubar-nav",
+    itemClassName: "cad-menu-btn",
+    menuOptions: { className: "cad-popup-menu", minWidth: 210, placement: "bottom-start" },
+    menus: MENUS.map(spec => ({
+      id: spec.label,
+      label: spec.label,
+      items: () => toPopupItems(spec.items())
+    }))
+  });
+  menubar.replaceChildren(bar.root);
 }
 
 /* -------------------------------------------------------- shell controls */

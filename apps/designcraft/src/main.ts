@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { DockPanel, HeaderBar } from "@gausszhou/litegui-components";
+import { DockPanel, HeaderBar, MenuBar } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { composeDocument, type CompositionResult } from "./text";
 import { pageThumbnail, renderSpread } from "./render";
@@ -19,7 +19,7 @@ import {
   openSwatchEditor
 } from "./dialogs";
 import { renderExportView } from "./exporter";
-import { escapeHtml, openPopover, toast, type MenuItem } from "./ui";
+import { escapeHtml, openPopover, toPopupItems, toast, type MenuItem } from "./ui";
 import {
   characterStyleById,
   cloneDocument,
@@ -108,6 +108,7 @@ export class DesignCraft implements AppApi {
   activePageId = "page-3";
   dockTab: DockTab = "properties";
   dock!: DockPanel;
+  menubar!: MenuBar;
   stylesTab: StylesTab = "paragraph";
   fillTarget: FillTarget = "fill";
   fillSwatchId: string | null = "sw-plum";
@@ -218,25 +219,22 @@ export class DesignCraft implements AppApi {
     home.innerHTML = icon("home", 16);
     this.topbar.left.appendChild(home);
 
-    const menubar = document.createElement("nav");
-    menubar.className = "dc-menubar";
-    for (const [id, label] of [
-      ["file", "File"],
-      ["edit", "Edit"],
-      ["layout", "Layout"],
-      ["type", "Type"],
-      ["object", "Object"],
-      ["view", "View"],
-      ["window", "Window"],
-      ["help", "Help"]
-    ] as const) {
-      const button = document.createElement("button");
-      button.className = "dc-menubar-item";
-      button.dataset.menu = id;
-      button.textContent = label;
-      menubar.appendChild(button);
-    }
-    this.topbar.left.appendChild(menubar);
+    this.menubar = new MenuBar({
+      className: "dc-menubar-nav",
+      itemClassName: "dc-menubar-item",
+      menuOptions: { className: "dc-popup-menu", minWidth: 248, placement: "bottom-start" },
+      menus: [
+        ["file", "File"],
+        ["edit", "Edit"],
+        ["layout", "Layout"],
+        ["type", "Type"],
+        ["object", "Object"],
+        ["view", "View"],
+        ["window", "Window"],
+        ["help", "Help"]
+      ].map(([id, label]) => ({ id, label, items: () => toPopupItems(this.menuItems(id)) }))
+    });
+    this.topbar.left.appendChild(this.menubar.root);
 
     const title = document.createElement("div");
     title.className = "dc-top-title";
@@ -1510,11 +1508,6 @@ export class DesignCraft implements AppApi {
 
   private onClick = (event: MouseEvent): void => {
     const target = event.target as HTMLElement;
-    const menuButton = target.closest<HTMLElement>("[data-menu]");
-    if (menuButton) {
-      this.openMainMenu(menuButton.dataset.menu ?? "", menuButton.getBoundingClientRect());
-      return;
-    }
     const action = target.closest<HTMLElement>("[data-action]");
     if (action?.dataset.action) {
       if (target.closest("input[type='checkbox'], input[type='range']") && action !== target) return;

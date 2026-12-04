@@ -12,7 +12,7 @@ export interface MenuItem {
 }
 
 /** 把 app 的 MenuItem 映射成组件条目（`command` 透传为 data-command 供 e2e 使用） */
-function toPopupItems(items: MenuItem[], onSelect: () => void): PopupMenuItem[] {
+export function toPopupItems(items: MenuItem[], onSelect: () => void): PopupMenuItem[] {
   return items.map(item => ({
     label: item.label,
     shortcut: item.shortcut,

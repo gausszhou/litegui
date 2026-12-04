@@ -8,7 +8,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar } from "@gausszhou/litegui-components";
+import { HeaderBar, MenuBar } from "@gausszhou/litegui-components";
 import {
   TYPE_LABEL,
   cloneNode,
@@ -46,6 +46,7 @@ import {
   openCommandPalette,
   openDialog,
   openMenu,
+  toPopupItems,
   promptText,
   showToast,
   type MenuItem,
@@ -211,14 +212,13 @@ export class FigCraftApp implements StageHost, PanelHost {
       ["对象", () => this.objectMenu()],
       ["帮助", () => this.helpMenu()]
     ];
-    for (const [label, items] of menuDefs) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "fc-menubar__item";
-      button.textContent = label;
-      button.addEventListener("click", () => openMenu(button, items()));
-      menus.appendChild(button);
-    }
+    const bar = new MenuBar({
+      className: "fc-menubar-nav",
+      itemClassName: "fc-menubar__item",
+      menuOptions: { className: "fc-popup-menu", minWidth: 210, placement: "bottom-start" },
+      menus: menuDefs.map(([label, items]) => ({ id: label, label, items: () => toPopupItems(items()) }))
+    });
+    menus.appendChild(bar.root);
     this.topbar.left.appendChild(menus);
 
     const fileTab = document.createElement("button");

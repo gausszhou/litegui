@@ -8,7 +8,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, StatusBar } from "@gausszhou/litegui-components";
+import { HeaderBar, MenuBar, StatusBar } from "@gausszhou/litegui-components";
 import { MaterialEngine, textureToDataUrl, type CookResult, type Texture } from "./engine";
 import { GraphView, type GraphChangeReason, type GraphTool } from "./graph";
 import { icon, NODE_CATEGORY_ICONS } from "./icons";
@@ -38,7 +38,7 @@ import {
 } from "./project";
 import { Preview2D } from "./preview2d";
 import { PropertiesPanel } from "./properties";
-import { closeMenu, el, escapeHtml, iconButton, openMenu, openModal, q, toast, type MenuItemSpec } from "./ui";
+import { closeMenu, el, escapeHtml, iconButton, openMenu, openModal, q, toast, toPopupItems, type MenuItemSpec } from "./ui";
 import {
   MaterialViewer,
   type ViewerEnvironment,
@@ -263,20 +263,20 @@ class MaterialCraft {
   private buildMenubar(): void {
     this.header = new HeaderBar({ id: "mc-menubar", className: "mc-topbar", variant: "topbar", height: 28 });
     this.header.appendTo(q("#mc-menubar"));
-    const menus = el("nav", "mc-menubar");
-    for (const [label, build] of [
+    const menuDefs: Array<[string, () => MenuItemSpec[]]> = [
       ["File", () => this.fileMenu()],
       ["Edit", () => this.editMenu()],
       ["Tools", () => this.toolsMenu()],
       ["Windows", () => this.windowsMenu()],
       ["Help", () => this.helpMenu()]
-    ] as Array<[string, () => MenuItemSpec[]]>) {
-      const button = el("button", "mc-menubar__item", label);
-      button.type = "button";
-      button.addEventListener("click", () => openMenu(build(), button));
-      menus.appendChild(button);
-    }
-    this.header.left.appendChild(menus);
+    ];
+    const menus = new MenuBar({
+      className: "mc-menubar-nav",
+      itemClassName: "mc-menubar__item",
+      menuOptions: { className: "mc-popup-menu", placement: "bottom-start" },
+      menus: menuDefs.map(([label, build]) => ({ id: label, label, items: () => toPopupItems(build()) }))
+    });
+    this.header.left.appendChild(menus.root);
 
     const brand = el("div", "mc-brand");
     brand.innerHTML = `${icon("logo", 15)}<span>MaterialCraft</span>`;
