@@ -8,6 +8,8 @@ export interface DockPanelTab {
   label: string;
   /** 已注册的图标名（走 icons 注册表），可选 */
   icon?: string;
+  /** 附加类名，用来保留应用自己的 BEM（如 `sc-dock-tab`） */
+  className?: string;
   /** 额外的 HTML 属性，用来保留应用自己的分发契约（如 `data-action="dock-tab"`） */
   attrs?: Record<string, string>;
 }
@@ -151,7 +153,7 @@ export class DockPanel extends EventMitter {
     for (const tab of this.tabs) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "lg-dock-panel__tab";
+      button.className = `lg-dock-panel__tab ${tab.className ?? ""}`.trim();
       button.dataset.tab = tab.id;
       button.setAttribute("role", "tab");
       for (const [name, value] of Object.entries(tab.attrs ?? {})) button.setAttribute(name, value);

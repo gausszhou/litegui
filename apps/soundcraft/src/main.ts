@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, PopupMenu, StatusBar, type PopupMenuItem } from "@gausszhou/litegui-components";
+import { DockPanel, HeaderBar, PopupMenu, StatusBar, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { AudioEngine, amplitudeToMeter, bounceWav, clipPeaks, trackAmplitude } from "./engine";
 import {
@@ -35,7 +35,7 @@ import {
   renderEditView
 } from "./editView";
 import { renderMixView } from "./mixView";
-import { midiClipOf, renderBottomDock, type UndoEntry } from "./panels";
+import { bottomDockHtml, midiClipOf, type UndoEntry } from "./panels";
 import { EDIT_MODES, TOOLS, type BottomTab, type Tool, type UiState } from "./ui";
 import {
   DEFAULT_PUCKS,
@@ -96,7 +96,6 @@ type Drag =
     }
   | { kind: "fader"; track: Track; changed: boolean }
   | { kind: "pan"; track: Track; startY: number; original: number; changed: boolean }
-  | { kind: "dock"; startY: number; startHeight: number }
   | { kind: "window"; key: WindowKey; startX: number; startY: number; originX: number; originY: number }
   | { kind: "auto"; track: Track; index: number; changed: boolean }
   | {
@@ -196,6 +195,7 @@ class SoundCraft {
   private topbar!: HeaderBar;
   private statusbar!: StatusBar;
   private openInput!: HTMLInputElement;
+  private dock!: DockPanel;
 
   start(): void {
     document.querySelector<HTMLElement>("#app")!.innerHTML = MOUNT;
@@ -210,6 +210,7 @@ class SoundCraft {
     this.buildMenubar();
     this.buildTransport();
     this.buildStatus();
+    this.buildDock();
     this.resetUndo();
     this.bindGlobal();
     this.renderAll();
@@ -412,15 +413,59 @@ class SoundCraft {
     if (midi) midi.scrollLeft = state.midi;
   }
 
+  private buildDock(): void {
+    const host = document.querySelector<HTMLElement>("#sc-dock-slot");
+    if (!host) return;
+    this.dock = new DockPanel({
+      side: "bottom",
+      size: Math.max(200, Math.min(this.dockHeight, Math.round(window.innerHeight * 0.34))),
+      minSize: 140,
+      maxSize: 520,
+      tabs: [
+        { id: "midi", label: "MIDI Editor", className: "sc-dock-tab" },
+        { id: "memory", label: "Memory Locations", className: "sc-dock-tab" },
+        { id: "undo", label: "Undo History", className: "sc-dock-tab" }
+      ],
+      activeTab: this.ui.bottomTab,
+      onTabChange: id => {
+        this.ui.bottomTab = id as BottomTab;
+        this.renderDock();
+      },
+      onResize: size => {
+        this.dockHeight = size;
+      },
+      onCollapse: (collapsed, dock) => {
+        // 折叠按钮等同于「收起底部面板」：直接从插槽里摘掉，展开走 View 菜单
+        this.dockOpen = !collapsed;
+        if (collapsed) dock.root.remove();
+        this.renderDock();
+      }
+    });
+    this.dock.root.classList.add("sc-dock");
+    this.dock.body.id = "sc-dock-body";
+    host.append(this.dock.root);
+  }
+
   private renderDock(): void {
     const slot = document.querySelector<HTMLElement>("#sc-dock-slot");
-    if (!slot) return;
+    if (!slot || !this.dock) return;
     if (!this.dockOpen || this.ui.view === "mix") {
-      slot.innerHTML = "";
+      this.dock.root.remove();
       return;
     }
-    const height = Math.min(this.dockHeight, Math.round(window.innerHeight * 0.34));
-    slot.innerHTML = renderBottomDock(this.session, this.ui, this.undoEntries, this.undoIndex, Math.max(200, height));
+    if (this.dock.isCollapsed()) {
+      // 收起后重新打开：先展开，onCollapse 会回到这里继续挂载与渲染
+      this.dock.setCollapsed(false);
+      return;
+    }
+    if (this.dock.root.parentElement !== slot) slot.append(this.dock.root);
+    this.dock.extra.textContent = `Session: ${this.session.name}`;
+    if (this.dock.getActiveTab() !== this.ui.bottomTab) {
+      // 会在 onTabChange 里回到这里，内容由下一轮渲染写入
+      this.dock.setActiveTab(this.ui.bottomTab);
+      return;
+    }
+    this.dock.setContent(bottomDockHtml(this.session, this.ui, this.undoEntries, this.undoIndex));
   }
 
   private renderWindows(): void {
@@ -1067,10 +1112,11 @@ class SoundCraft {
   }
 
   private setBottomTab(tab: BottomTab): void {
+    const same = this.ui.bottomTab === tab && this.dockOpen && this.ui.view !== "mix";
     this.ui.bottomTab = tab;
     this.dockOpen = true;
     if (this.ui.view === "mix") this.setView("edit");
-    this.renderDock();
+    if (!same) this.renderDock();
     this.updateTransport();
   }
 
@@ -1260,10 +1306,6 @@ class SoundCraft {
             { label: "Clear All Mutes", action: () => this.clearMutes() }
           ]
         );
-        break;
-      case "dock-toggle":
-        this.dockOpen = !this.dockOpen;
-        this.renderDock();
         break;
       case "close-window":
         this.closeWindow(anchor.dataset.windowId as WindowKey);
@@ -1730,10 +1772,6 @@ class SoundCraft {
       };
       return;
     }
-    if (target.closest("[data-dock-resize]")) {
-      this.drag = { kind: "dock", startY: event.clientY, startHeight: this.dockHeight };
-      return;
-    }
     const fader = target.closest<HTMLElement>(".sc-fader");
     if (fader) {
       const track = trackById(this.session, fader.dataset.faderTrack ?? "");
@@ -1959,13 +1997,6 @@ class SoundCraft {
         this.syncEngineMix();
         break;
       }
-      case "dock":
-        this.dockHeight = clamp(drag.startHeight - (event.clientY - drag.startY), 140, 520);
-        {
-          const dock = document.querySelector<HTMLElement>("#sc-dock");
-          if (dock) dock.style.height = `${this.dockHeight}px`;
-        }
-        break;
       case "window": {
         const state = this.ui.windows[drag.key];
         if (!state) break;
@@ -2071,7 +2102,6 @@ class SoundCraft {
         this.commit("Set velocity");
         this.renderDock();
         break;
-      case "dock":
       case "window":
       case "puck":
         break;

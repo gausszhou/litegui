@@ -20,6 +20,10 @@
 
 #### Changed
 
+- soundcraft 底部停靠迁移到 `DockPanel`：删掉 `renderBottomDock()` 里自建的分隔条 / 标签栏 / 折叠按钮与
+  `drag.kind === "dock"` 的拖拽分支，改由组件派发 `resize` / `tabchange` / `collapse`；
+  `Session: …` 提示走 `extra` 槽位，`.sc-dock` / `.sc-dock-tab` 类名与 `#sc-dock-body` 保留（e2e 未改）。
+  收起仍然是「从插槽里摘掉」，从 View 菜单重新打开会恢复上次拖拽的高度。
 - designcraft 右侧停靠面板迁移到 `DockPanel`：删掉 `renderDockTabs()` 与 `#dc-dock-tabs` / `#dc-dock-body`
   两个宿主节点、`data-action="dock-tab"` 的点击分支（组件接管），`dockTab` 状态由 `onTabChange` 同步。
   面板内容仍是 `dockPanelHtml(app)` 返回的一段 HTML。
@@ -28,8 +32,6 @@
 
 designcraft / soundcraft / pdfcraft 各写了一套「标签栏 + 内容区 + 滚动条」的 DOM 与切换逻辑；
 `DockPanel` 把标签、尺寸拖拽、折叠这三件与应用无关的事收进来，应用的 `data-*` 契约与面板内容渲染保持原地。
-soundcraft 的底部停靠（MIDI 编辑器）待迁移 —— 它需要同时用到拖拽改高与折叠，组件已经支持。
-
 ### P1：deckcraft 迁移到 RibbonGroup（含 RibbonGallery 语义）
 
 #### Changed
