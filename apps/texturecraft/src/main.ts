@@ -1,7 +1,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, MenuBar } from "@gausszhou/litegui-components";
+import {
+  Container, HeaderBar, MenuBar 
+} from "@gausszhou/litegui-components";
 import {
   BRUSHES,
   GENERATORS,
@@ -231,7 +233,8 @@ class TextureCraft {
   constructor() {
     const host = document.querySelector<HTMLDivElement>("#app");
     if (!host) throw new Error("#app is missing");
-    host.innerHTML = MOUNT;
+    const container = new Container({ parent: host });
+    container.root.innerHTML = MOUNT;
     this.app = document.querySelector<HTMLElement>("#tc-app")!;
     this.parts = buildModel();
     this.bounds = modelBounds(this.parts);
