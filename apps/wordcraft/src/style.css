@@ -419,7 +419,7 @@ textarea:focus-visible {
   border-right: 0;
 }
 
-.wc-group__body {
+.wc-group .lg-ribbon-group__body {
   flex: 1;
   display: flex;
   align-items: flex-start;
@@ -427,7 +427,17 @@ textarea:focus-visible {
   min-width: 0;
 }
 
-.wc-group__label {
+.wc-group .lg-ribbon-group__title {
+  height: 17px;
+  line-height: 17px;
+  color: var(--wc-text-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wc-group .lg-ribbon-group__label {
   height: 17px;
   line-height: 17px;
   font-size: 10.5px;
@@ -464,22 +474,22 @@ textarea:focus-visible {
   gap: 3px;
 }
 
-.wc-rbtn__icon {
+.wc-rbtn .lg-ribbon-button__icon {
   display: inline-grid;
   place-items: center;
   color: #4a4a4a;
 }
 
-.wc-rbtn--large .wc-rbtn__icon {
+.wc-rbtn--large .lg-ribbon-button__icon {
   height: 34px;
 }
 
-.wc-rbtn:hover .wc-rbtn__icon,
-.wc-rbtn.is-active .wc-rbtn__icon {
+.wc-rbtn:hover .lg-ribbon-button__icon,
+.wc-rbtn.is-active .lg-ribbon-button__icon {
   color: var(--wc-accent);
 }
 
-.wc-rbtn__label {
+.wc-rbtn .lg-ribbon-button__label {
   font-size: 11px;
   line-height: 13px;
   text-align: center;
@@ -506,23 +516,25 @@ textarea:focus-visible {
   place-items: center;
 }
 
-.wc-stack {
+.wc-group .lg-ribbon-group__stack {
   display: flex;
   flex-direction: column;
   gap: 0;
   padding-top: 1px;
 }
 
-.wc-fontgroup {
+.wc-group .lg-ribbon-group__body.wc-fontgroup {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 3px;
   height: 88px;
   width: 296px;
 }
 
-.wc-fontgroup__row {
+.lg-ribbon-group__row.wc-fontgroup__row {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 2px;
 }
@@ -560,15 +572,17 @@ textarea:focus-visible {
   text-overflow: ellipsis;
 }
 
-.wc-paragraph {
+.wc-group .lg-ribbon-group__body.wc-paragraph {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 3px;
   height: 88px;
 }
 
-.wc-paragraph__row {
+.lg-ribbon-group__row.wc-paragraph__row {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 2px;
 }
@@ -666,6 +680,50 @@ textarea:focus-visible {
 
 .wc-styles__more:hover {
   background: var(--wc-hover);
+}
+
+/* 窄窗口溢出：组折成「标题 + 箭头」 */
+.wc-ribbon-row .lg-ribbon-group__collapsed {
+  height: 100%;
+  margin: 0 2px;
+  padding: 0 8px;
+  border-color: transparent;
+  border-radius: 3px;
+  color: var(--wc-text);
+  font-size: 11.5px;
+}
+
+.wc-ribbon-row .lg-ribbon-group__collapsed:hover {
+  background: var(--wc-hover);
+}
+
+.wc-ribbon-row .lg-ribbon-group__collapsed-caret {
+  color: var(--wc-text-muted);
+}
+
+.wc-ribbon-row .lg-ribbon-group--open .lg-ribbon-group__collapsed {
+  background: var(--wc-hover);
+}
+
+/* 折叠后内容区必须让位给「标题 + 箭头」（覆盖上面的 display: flex） */
+.wc-group.lg-ribbon-group--collapsed .lg-ribbon-group__body,
+.wc-group.lg-ribbon-group--collapsed .lg-ribbon-group__label {
+  display: none;
+}
+
+/* 折叠浮层（Popover 的浅色皮肤） */
+.lg-ribbon-group__popover {
+  padding: 6px;
+  border-color: var(--wc-border-strong);
+  border-radius: 4px;
+  background: var(--wc-page-bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  color: var(--wc-text);
+}
+
+.lg-ribbon-group__popover .lg-ribbon-group__body {
+  align-items: flex-start;
+  gap: 6px;
 }
 
 /* ------------------------------------------------------------------ navigation */
@@ -2894,7 +2952,7 @@ textarea:focus-visible {
     min-width: 260px;
   }
 
-  .wc-fontgroup {
+  .wc-group .lg-ribbon-group__body.wc-fontgroup {
     width: 274px;
   }
 

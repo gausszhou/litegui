@@ -25,7 +25,7 @@ test("ribbon tabs swap groups and keep the document mounted", async ({ page }) =
   await page.goto(WORDCRAFT_URL);
 
   await page.locator('[data-tab="insert"]').click();
-  await expect(page.locator(".wc-group__label", { hasText: "Tables" })).toBeVisible();
+  await expect(page.locator(".lg-ribbon-group__title", { hasText: "Tables" })).toBeVisible();
   await expect(page.locator(".wc-rbtn", { hasText: "Cover Page" })).toBeVisible();
 
   await page.locator('[data-tab="references"]').click();

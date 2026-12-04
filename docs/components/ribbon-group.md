@@ -17,7 +17,8 @@ description: 功能区的一个组：标题、大/小按钮、堆叠、自定义
 DOM 不重建，按钮状态也不丢。
 
 deckcraft（770 行）与 wordcraft（523 行）的 `ribbon.ts` 各写了一套 `group/stack/large/small` 拼字符串的辅助函数，
-现在这两层收敛到这里。
+现在这两层收敛到这里 —— **wordcraft 已经迁移完成**：10 个标签页、约 90 个按钮全部由 `RibbonGroup` / `RibbonButton` 构建，
+`data-command` / `data-popup` / `.is-active` 契约不变，弹层分发与 e2e 全部沿用。
 
 <ComponentDemo name="ribbon-group/basic" title="功能区组：按钮 / 堆叠 / 自定义控件 / 画廊 / 折叠" height="240px" />
 
@@ -77,10 +78,10 @@ group.addGallery({
 
 | 成员 | 说明 |
 | --- | --- |
-| `new RibbonGroup({ title?, className?, collapsed?, align?, more?, onMore? })` | `align: "center"` 让内容块垂直居中；`more: true` 在右上角加一个「更多」箭头（派发 `more`） |
+| `new RibbonGroup({ title?, className?, bodyClassName?, collapsed?, align?, more?, container?, onMore? })` | `align: "center"` 让内容块垂直居中；`bodyClassName` 给内容区挂应用自己的多行/宽度规则；`more: true` 在右上角加箭头（派发 `more`）；`container` 指定折叠浮层的挂载点 |
 | `addButton(options)` | 加一个按钮，返回 `RibbonButton` |
-| `addStack(buttons)` | 竖排一组小按钮 |
-| `addRow(buttons, { className? })` | 横排一行小按钮；多次调用就是多行 |
+| `addStack(items)` | 竖排一组小按钮，同样支持混放元素 |
+| `addRow(items, { className? })` | 横排一行；`items` 里可以混放按钮配置与现成元素（字号框、下拉组合框） |
 | `addContent(el, { className? })` | 放入自定义控件，返回该元素 |
 | `addSeparator()` | 分隔线 |
 | `addGallery(options)` | 加一个画廊，返回 `RibbonGallery` |
@@ -136,6 +137,32 @@ BEM：`.lg-ribbon-group`（`--collapsed` / `--open` / `--align-center`）、`__b
   --lg-ribbon-active-border: rgba(71, 114, 179, 0.5);
 }
 ```
+
+## 迁移示例
+
+wordcraft 的 Home 页（复合组 + 普通组混排）：
+
+```ts
+const home = (): HTMLElement =>
+  ribbon([
+    group("Clipboard", g => {
+      g.addButton(large("paste", "Paste", "paste", { caret: true, hint: "Ctrl+V" }));
+      g.addStack([small("cut", "Cut", "cut"), small("copy", "Copy", "copy")]);
+    }),
+    group(
+      "Font",
+      g => {
+        g.addRow([combo("font-family", "Aptos"), combo("font-size", "12"), ...tinyButtons], {
+          className: "wc-fontgroup__row"
+        });
+      },
+      { bodyClassName: "wc-fontgroup" }
+    )
+  ]);
+```
+
+按钮配置统一走一个 `build(size, icon, label, command, options)`：图标用应用自己的 `icon()`（内联 SVG），
+`className` 保留应用原有的 `.wc-rbtn`，所以样式表与 e2e 选择器都不用重写。
 
 ## 注意
 
