@@ -8,7 +8,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, MenuBar, StatusBar } from "@gausszhou/litegui-components";
+import {
+  Container, HeaderBar, MenuBar, StatusBar 
+} from "@gausszhou/litegui-components";
 import { MaterialEngine, textureToDataUrl, type CookResult, type Texture } from "./engine";
 import { GraphView, type GraphChangeReason, type GraphTool } from "./graph";
 import { icon, NODE_CATEGORY_ICONS } from "./icons";
@@ -227,7 +229,8 @@ class MaterialCraft {
   }
 
   start(): void {
-    document.querySelector<HTMLElement>("#app")!.innerHTML = MOUNT;
+    const container = new Container({ parent: document.querySelector<HTMLElement>("#app")! });
+    container.root.innerHTML = MOUNT;
     this.fileInput = el("input", "mc-hidden-input");
     this.fileInput.type = "file";
     this.fileInput.accept = ".json,.mcpack,application/json";
