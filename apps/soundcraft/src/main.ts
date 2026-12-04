@@ -1,7 +1,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { DockPanel, HeaderBar, MenuBar, PopupMenu, StatusBar, type PopupMenuItem } from "@gausszhou/litegui-components";
+import {
+  Container, DockPanel, HeaderBar, MenuBar, PopupMenu, StatusBar, type PopupMenuItem 
+} from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { AudioEngine, amplitudeToMeter, bounceWav, clipPeaks, trackAmplitude } from "./engine";
 import {
@@ -198,7 +200,8 @@ class SoundCraft {
   private dock!: DockPanel;
 
   start(): void {
-    document.querySelector<HTMLElement>("#app")!.innerHTML = MOUNT;
+    const container = new Container({ parent: document.querySelector<HTMLElement>("#app")! });
+    container.root.innerHTML = MOUNT;
     this.engine.attach(this.session);
     this.openInput = document.createElement("input");
     this.openInput.type = "file";
