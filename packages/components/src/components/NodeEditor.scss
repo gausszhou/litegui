@@ -9,7 +9,7 @@
 	min-width: 0;
 	min-height: 0;
 	height: 100%;
-	background: #2b2b2b;
+	background: var(--lg-node-editor-bg, #2b2b2b);
 	color: var(--lg-color-text);
 	font-family: var(--lg-font);
 	font-size: var(--lg-font-size-sm, 12px);
@@ -23,11 +23,11 @@
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow: hidden;
-	background-color: #2b2b2b;
-	background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-		linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+	background-color: var(--lg-node-editor-canvas-bg, #2b2b2b);
+	background-image: linear-gradient(var(--lg-node-editor-grid-strong, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
+		linear-gradient(90deg, var(--lg-node-editor-grid-strong, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
+		linear-gradient(var(--lg-node-editor-grid-soft, rgba(255, 255, 255, 0.025)) 1px, transparent 1px),
+		linear-gradient(90deg, var(--lg-node-editor-grid-soft, rgba(255, 255, 255, 0.025)) 1px, transparent 1px);
 	background-size: 80px 80px, 80px 80px, 20px 20px, 20px 20px;
 	cursor: default;
 	touch-action: none;
@@ -45,7 +45,7 @@
 
 .lg-node-editor__link {
 	fill: none;
-	stroke: #a8b4c4;
+	stroke: var(--lg-node-editor-link, #a8b4c4);
 	stroke-width: 1.5;
 	stroke-linecap: round;
 	opacity: 0.85;
@@ -67,17 +67,17 @@
 .lg-node-editor__node {
 	position: absolute;
 	width: 172px;
-	background: #2e2e2e;
-	border: 1px solid #1b1b1b;
+	background: var(--lg-node-editor-node-bg, #2e2e2e);
+	border: 1px solid var(--lg-node-editor-node-border, #1b1b1b);
 	border-radius: 4px;
-	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+	box-shadow: var(--lg-node-editor-node-shadow, 0 4px 14px rgba(0, 0, 0, 0.42));
 	overflow: hidden;
 	cursor: default;
 }
 
 .lg-node-editor__node--selected {
-	border-color: #f0a030;
-	box-shadow: 0 0 0 1px #f0a030, 0 4px 16px rgba(0, 0, 0, 0.5);
+	border-color: var(--lg-node-editor-selected-border, #f0a030);
+	box-shadow: var(--lg-node-editor-selected-shadow, 0 0 0 1px #f0a030, 0 4px 16px rgba(0, 0, 0, 0.5));
 }
 
 .lg-node-editor__node-header {
@@ -87,7 +87,7 @@
 	height: 26px;
 	padding: 0 8px;
 	background: var(--lg-node-color, #5b7d5b);
-	color: #f2f2f2;
+	color: var(--lg-node-editor-header-fg, #f2f2f2);
 	cursor: grab;
 }
 
@@ -108,14 +108,14 @@
 	width: 7px;
 	height: 7px;
 	border-radius: 50%;
-	background: rgba(255, 255, 255, 0.7);
-	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+	background: var(--lg-node-editor-dot-bg, rgba(255, 255, 255, 0.7));
+	box-shadow: 0 0 0 1px var(--lg-node-editor-dot-ring, rgba(0, 0, 0, 0.35));
 	flex: 0 0 7px;
 }
 
 .lg-node-editor__node-body {
 	padding: 6px;
-	background: #2e2e2e;
+	background: var(--lg-node-editor-body-bg, #2e2e2e);
 }
 
 .lg-node-editor__ports {

@@ -56,7 +56,7 @@
 	border: 1px solid transparent;
 	border-radius: var(--lg-radius, 2px);
 	background: transparent;
-	color: #c8c8c8;
+	color: var(--lg-toolbar-fg, #c8c8c8);
 	cursor: pointer;
 }
 
@@ -210,7 +210,7 @@
 	opacity: 0.42;
 	cursor: default;
 	background: transparent;
-	color: #c8c8c8;
+	color: var(--lg-toolbar-fg, #c8c8c8);
 }
 
 .lg-toolbar__tool--dropdown {

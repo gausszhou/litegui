@@ -8,7 +8,7 @@
 	min-width: 0;
 	min-height: 0;
 	height: 100%;
-	background: #1a1a1a;
+	background: var(--lg-image-editor-bg, #1a1a1a);
 	color: var(--lg-color-text);
 	font-family: var(--lg-font);
 	font-size: var(--lg-font-size-sm, 12px);
@@ -58,7 +58,7 @@
 
 .lg-image-editor__btn:hover {
 	background: var(--lg-color-header-2);
-	border-color: var(--lg-color-border);
+	border-color: var(--lg-image-editor-btn-hover-border, var(--lg-color-border));
 }
 
 .lg-image-editor__zoom {
@@ -74,11 +74,11 @@
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow: hidden;
-	background-color: #2a2a2a;
-	background-image: linear-gradient(45deg, #222 25%, transparent 25%),
-		linear-gradient(-45deg, #222 25%, transparent 25%),
-		linear-gradient(45deg, transparent 75%, #222 75%),
-		linear-gradient(-45deg, transparent 75%, #222 75%);
+	background-color: var(--lg-image-editor-checker-bg, #2a2a2a);
+	background-image: linear-gradient(45deg, var(--lg-image-editor-checker-cell, #222222) 25%, transparent 25%),
+		linear-gradient(-45deg, var(--lg-image-editor-checker-cell, #222222) 25%, transparent 25%),
+		linear-gradient(45deg, transparent 75%, var(--lg-image-editor-checker-cell, #222222) 75%),
+		linear-gradient(-45deg, transparent 75%, var(--lg-image-editor-checker-cell, #222222) 75%);
 	background-size: 18px 18px;
 	background-position: 0 0, 0 9px, 9px -9px, -9px 0;
 	cursor: grab;
@@ -87,7 +87,7 @@
 
 .lg-image-editor:not(.lg-image-editor--checkerboard) .lg-image-editor__viewport {
 	background-image: none;
-	background-color: #232323;
+	background-color: var(--lg-image-editor-viewport-bg, #232323);
 }
 
 .lg-image-editor .lg-image-editor__viewport.lg-canvas-viewport--panning {
@@ -113,7 +113,7 @@
 	left: 50%;
 	top: 50%;
 	transform: translate(-50%, -50%);
-	color: #777;
+	color: var(--lg-image-editor-empty-fg, #777777);
 	font-size: 12px;
 	pointer-events: none;
 }

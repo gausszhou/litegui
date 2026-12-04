@@ -8,8 +8,8 @@
 	min-width: 0;
 	min-height: 0;
 	height: 100%;
-	background: #1e1e1e;
-	color: #d8d8d8;
+	background: var(--lg-text-editor-bg, #1e1e1e);
+	color: var(--lg-text-editor-fg, #d8d8d8);
 	font-family: var(--lg-font);
 	font-size: var(--lg-font-size-sm, 12px);
 	overflow: hidden;
@@ -43,7 +43,8 @@
 }
 
 .lg-text-editor__tab--active {
-	color: var(--lg-color-text-strong);
+	color: var(--lg-text-editor-tab-active-fg, var(--lg-color-text-strong));
+	background: var(--lg-text-editor-tab-active-bg, transparent);
 	border-bottom-color: var(--lg-color-accent);
 }
 
@@ -60,7 +61,7 @@
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow: hidden;
-	background: #1e1e1e;
+	background: var(--lg-text-editor-bg, #1e1e1e);
 }
 
 .lg-text-editor__gutter {
@@ -68,9 +69,9 @@
 	flex: 0 0 46px;
 	padding: 8px 8px 8px 0;
 	text-align: right;
-	color: #5a5a5a;
-	background: #252525;
-	border-right: 1px solid #333;
+	color: var(--lg-text-editor-gutter-fg, #5a5a5a);
+	background: var(--lg-text-editor-gutter-bg, #252525);
+	border-right: 1px solid var(--lg-text-editor-gutter-border, #333333);
 	font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	white-space: pre;
 	overflow: hidden;
@@ -84,8 +85,8 @@
 	border: 0;
 	outline: 0;
 	resize: none;
-	background: #1e1e1e;
-	color: #d8d8d8;
+	background: var(--lg-text-editor-bg, #1e1e1e);
+	color: var(--lg-text-editor-fg, #d8d8d8);
 	font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	tab-size: 4;
 	white-space: pre;
@@ -94,7 +95,7 @@
 }
 
 .lg-text-editor__textarea::selection {
-	background: rgba(71, 114, 179, 0.55);
+	background: var(--lg-text-editor-selection, rgba(71, 114, 179, 0.55));
 }
 
 .lg-text-editor__footer {
@@ -103,12 +104,12 @@
 	height: 24px;
 	min-height: 24px;
 	padding: 0 8px;
-	background: #252525;
-	border-top: 1px solid #333;
-	color: #8a8a8a;
+	background: var(--lg-text-editor-footer-bg, #252525);
+	border-top: 1px solid var(--lg-text-editor-footer-border, #333333);
+	color: var(--lg-text-editor-footer-fg, #8a8a8a);
 	font-size: 11px;
 }
 
 .lg-text-editor__status {
-	color: #b8b8b8;
+	color: var(--lg-text-editor-status-fg, #b8b8b8);
 }
