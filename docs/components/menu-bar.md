@@ -115,3 +115,10 @@ bar.appendTo(header.left);
   这样迁移时不用重写样式表。
 - 菜单条目里的世界（图标、快捷键、勾选、子菜单、色板网格）全部来自 `PopupMenu`，`MenuBar` 只负责「栏」。
 - 应用如果想在打开时做副作用（例如暂停动画），听 `open` 事件；关闭时同理。
+
+## 已迁移的应用
+
+`soundcraft`、`cadcraft`、`vectorcraft`、`figcraft`、`texturecraft`、`blender`、`photocraft`、
+`materialcraft`、`designcraft`、`anicraft` 的顶部菜单栏均使用本组件（10 个应用）。
+
+`pdfcraft` 没有迁移：它是「单个 Menu 按钮 + 两级级联」的 Photos 式结构，不属于菜单栏。

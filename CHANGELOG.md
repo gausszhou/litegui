@@ -5,6 +5,23 @@
 自 `1.0.1` 起累积的版本：通用 UI 原语（P0）、P1 组件（PropertyPanel / ColorPicker / Toolbar v2 / Outliner）、
 18 个示例应用的菜单与模态框迁移，以及 monorepo、BEM、Web Components、Vue 绑定等工程改造。以下按批次倒序排列。
 
+### P2：MenuBar 落地到 9 个应用
+
+#### Changed
+
+- cadcraft / vectorcraft / figcraft / texturecraft / blender / photocraft / materialcraft / designcraft / anicraft
+  的菜单栏逐个迁到 `MenuBar`，加上已在上一批迁移的 soundcraft，共 **10 个应用**不再各自手写标题循环。
+- 每个应用的迁移套路一致：标题数组换成 `menus`，条目继续走应用自己的「现算」函数（禁用态、勾选态跟着文档状态），
+  标题类名用 `itemClassName` 保留、弹层类名用 `menuOptions` 保留 —— **e2e 选择器全部未改**。
+- 删掉的重复代码：anicraft 本地 109 行 `MenuBar` 实现、texturecraft 手工挂 `document` 监听清 `.is-open`、
+  designcraft `onClick` 里的 `[data-menu]` 委托分支、各应用自己维护的「当前打开的菜单」状态。
+- 打开态统一由组件写 `.is-active`（`aria-expanded` 同步），应用 CSS 把旧的 `.is-open` / `.active` 选择器对齐。
+
+#### Not changed
+
+- pdfcraft 的「Menu」是单个汉堡按钮 + 两级级联弹层（Photos 式），不是菜单栏结构，因此**有意不迁移**；
+  它的临时弹层本来就跑在 `PopupMenu` 上。
+
 ### P2：MenuBar
 
 #### Added
