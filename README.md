@@ -4,7 +4,7 @@
 
 LiteGUI 面向编辑器、调试器、工具台这类需要菜单、面板、分栏、对话框、属性检查器、树和表格的 Web 应用。项目从 [jagenjo/litegui.js](https://github.com/jagenjo/litegui.js)（MIT）重构而来，并拆分为「core + 组件库 + 示例应用 + 文档站」的 pnpm monorepo。
 
-- 在线 Demo：https://gausszhou.github.io/litegui/vscode/
+- 在线 VSCode：https://gausszhou.github.io/litegui/vscode/
 - 在线 VectorCraft：https://gausszhou.github.io/litegui/vectorcraft/
 - 在线 LightCraft：https://gausszhou.github.io/litegui/lightcraft/
 - 在线 GridCraft：https://gausszhou.github.io/litegui/gridcraft/
