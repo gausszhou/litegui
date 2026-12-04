@@ -25,7 +25,13 @@
 - `Split` / `NumberField` 的拖拽交互态优先写入最近容器（`data-lg-state`），
   没有容器时仍回退到原来的 `body` 类，未迁移应用行为不变。
 - 文档站 demo 作用域从 `.lg-demo` 切到 `.lg-container`；`ComponentDemo` 新增 `theme` 属性。
-- `apps/blender`、`apps/designcraft` 迁移到 `Container`；designcraft 保留自身 11px / normal 排版基线。
+- **18 个示例应用全部迁移到 `Container`**（逐个应用一个提交）：vscode、blender、photocraft、filmcraft、
+  vectorcraft、lightcraft、cadcraft、gridcraft、wordcraft、pdfcraft、deckcraft、soundcraft、
+  materialcraft、texturecraft、figcraft、anicraft、effectcraft、designcraft。
+  每个应用在 `#app` 内创建容器、应用 DOM 渲染进 `container.root`，并在应用样式里让容器继承原有的
+  字体/行高/颜色（designcraft 保留 11px / normal，其他应用保留各自的 11–13px 基线）。
+- 视觉回归：迁移前后整页截图逐应用比对，16 个应用 AE=0；effectcraft / materialcraft / vectorcraft
+  只有动态计数/画布区域少量像素差，无布局变化。
 - 文档站 `/vue` 页的 11 个 demo 外层补 `lg-container`，与新的作用域一致。
 
 ### Fixed
