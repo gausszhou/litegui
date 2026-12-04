@@ -131,6 +131,18 @@ export function closePopovers(): void {
 }
 
 /** 弹出菜单：委托组件的 PopupMenu，保留 app 侧 MenuItem 与定位语义 */
+/** 把 app 的 MenuItem 映射成组件条目（菜单栏与临时浮层共用） */
+export function toPopupItems(items: MenuItem[]): PopupMenuItem[] {
+  return items.map(item => ({
+    label: item.label,
+    shortcut: item.shortcut,
+    checked: item.checked,
+    disabled: item.disabled,
+    separator: item.separator,
+    action: item.action
+  }));
+}
+
 export function openPopover(
   x: number,
   y: number,

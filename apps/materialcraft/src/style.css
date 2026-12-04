@@ -285,6 +285,7 @@ body.mc-resizing-y * {
 }
 
 .mc-menubar__item:hover,
+.mc-menubar__item.is-active,
 .mc-menubar__item:focus-visible {
   background: var(--mc-panel-3);
   color: var(--mc-text-strong);
