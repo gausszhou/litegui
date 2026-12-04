@@ -1,3 +1,4 @@
+import { RibbonButton, RibbonGroup, type RibbonButtonOptions } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { ANIMATION_GROUPS, LAYOUTS, SHAPE_GROUPS, TRANSITIONS, SLIDE_SIZES } from "./layouts";
 import { paintShapePreview } from "./render";
@@ -12,65 +13,104 @@ interface ButtonOptions {
   menu?: boolean;
   title?: string;
   className?: string;
+  swatch?: string;
 }
 
-function largeButton(action: string, iconName: string, label: string, options: ButtonOptions = {}): string {
-  const classes = ["dc-rb-btn", "dc-rb-btn--large"];
-  if (options.active) classes.push("is-active");
-  if (options.disabled) classes.push("is-disabled");
+/** 应用自己的分发契约：菜单走 `data-menu`，普通命令走 `data-action` */
+function actionAttrs(action: string, menu?: boolean): Record<string, string> {
+  return menu ? { "data-menu": action } : { "data-action": action };
+}
+
+function buttonOptions(
+  size: "large" | "small" | "tiny",
+  action: string,
+  iconName: string,
+  label: string,
+  options: ButtonOptions = {}
+): RibbonButtonOptions {
+  const px = size === "large" ? 26 : size === "small" ? 15 : 16;
+  const classes = ["dc-rb-btn", `dc-rb-btn--${size}`];
   if (options.className) classes.push(options.className);
-  const attribute = options.menu ? `data-menu="${action}"` : `data-action="${action}"`;
-  return `<button type="button" class="${classes.join(" ")}" ${attribute} title="${options.title ?? label}" ${
-    options.disabled ? "disabled" : ""
-  }>
-    <span class="dc-rb-btn__icon">${icon(iconName, 26)}</span>
-    <span class="dc-rb-btn__label">${label}</span>
-    ${options.menu ? `<span class="dc-rb-caret">${icon("chevronDown", 9)}</span>` : ""}
-  </button>`;
+  return {
+    label,
+    size,
+    title: options.title ?? label,
+    icon: icon(iconName, px),
+    iconSize: px,
+    menu: options.menu,
+    active: options.active,
+    disabled: options.disabled,
+    swatch: options.swatch,
+    className: classes.join(" "),
+    attrs: actionAttrs(action, options.menu)
+  };
 }
 
-function smallButton(action: string, iconName: string, label: string, options: ButtonOptions = {}): string {
-  const classes = ["dc-rb-btn", "dc-rb-btn--small"];
-  if (options.active) classes.push("is-active");
-  if (options.disabled) classes.push("is-disabled");
-  const attribute = options.menu ? `data-menu="${action}"` : `data-action="${action}"`;
-  return `<button type="button" class="${classes.join(" ")}" ${attribute} title="${options.title ?? label}" ${
-    options.disabled ? "disabled" : ""
-  }>
-    <span class="dc-rb-btn__icon">${icon(iconName, 15)}</span>
-    <span class="dc-rb-btn__text">${label}</span>
-    ${options.menu ? `<span class="dc-rb-caret">${icon("chevronDown", 8)}</span>` : ""}
-  </button>`;
+const large = (action: string, iconName: string, label: string, options: ButtonOptions = {}) =>
+  buttonOptions("large", action, iconName, label, options);
+
+const small = (action: string, iconName: string, label: string, options: ButtonOptions = {}) =>
+  buttonOptions("small", action, iconName, label, options);
+
+/** 只有图标的方形开关（原来是 `.dc-rb-toggle`），`menu` 时会带箭头和色块 */
+function toggle(
+  action: string,
+  iconName: string,
+  label: string,
+  active: boolean,
+  size = 16,
+  options: { menu?: boolean; swatch?: string } = {}
+): RibbonButtonOptions {
+  return {
+    label,
+    size: "tiny",
+    title: label,
+    icon: icon(iconName, size),
+    iconSize: size,
+    active,
+    menu: options.menu,
+    swatch: options.swatch,
+    className: `dc-rb-toggle${options.menu ? " dc-rb-toggle--menu" : ""}`,
+    attrs: actionAttrs(action, options.menu)
+  };
 }
 
-function toggleButton(action: string, iconName: string, label: string, active: boolean, size = 16): string {
-  return `<button type="button" class="dc-rb-toggle ${
-    active ? "is-active" : ""
-  }" data-action="${action}" title="${label}" aria-pressed="${active}">
-    ${icon(iconName, size)}
-  </button>`;
+/** 行内分隔线（占位元素，和按钮混排在同一行里） */
+function sep(): HTMLElement {
+  const element = document.createElement("span");
+  element.className = "lg-ribbon-group__separator";
+  element.setAttribute("role", "separator");
+  return element;
 }
 
-function menuToggle(action: string, iconName: string, label: string, active: boolean, swatch = ""): string {
-  return `<button type="button" class="dc-rb-toggle dc-rb-toggle--menu ${
-    active ? "is-active" : ""
-  }" data-menu="${action}" title="${label}">
-    ${icon(iconName, 16)}
-    ${swatch ? `<span class="dc-rb-toggle__swatch" style="--swatch:${swatch}"></span>` : ""}
-    <span class="dc-rb-caret">${icon("chevronDown", 8)}</span>
-  </button>`;
+/** 把一段画廊 / 复合控件的 HTML 变成元素，交给 RibbonGroup 的内容区 */
+function el(html: string): HTMLElement {
+  const template = document.createElement("template");
+  template.innerHTML = html.trim();
+  return (template.content.firstElementChild as HTMLElement) ?? document.createElement("span");
 }
 
-function group(label: string, body: string, extraClass = ""): string {
-  return `<div class="dc-rb-group ${extraClass}"><div class="dc-rb-group__body">${body}</div><div class="dc-rb-group__label">${label}</div></div>`;
+function group(
+  label: string,
+  build: (group: RibbonGroup) => void,
+  options: { className?: string; bodyClassName?: string } = {}
+): RibbonGroup {
+  const ribbonGroup = new RibbonGroup({
+    title: label,
+    className: `dc-rb-group ${options.className ?? ""}`.trim(),
+    bodyClassName: options.bodyClassName
+  });
+  build(ribbonGroup);
+  return ribbonGroup;
 }
 
-function stack(...items: string[]): string {
-  return `<div class="dc-rb-stack">${items.join("")}</div>`;
-}
-
-function separator(): string {
-  return `<span class="dc-rb-sep"></span>`;
+/** 组内容是一段现成 HTML（画廊、计时控件、尺寸输入框……）时用这个 */
+function groupHtml(
+  label: string,
+  html: string,
+  options: { className?: string; bodyClassName?: string } = {}
+): RibbonGroup {
+  return group(label, g => g.addContent(el(html)), options);
 }
 
 function fontSelect(value: string): string {
@@ -293,7 +333,7 @@ const BASE_TABS: TabDef[] = [
 
 /* ------------------------------------------------------------------ 面板内容 */
 
-function homeTab(state: EditorState, elements: SlideElement[]): string {
+function homeTab(state: EditorState, elements: SlideElement[]): RibbonGroup[] {
   const first = elements[0];
   const text = first?.text;
   const theme = themeById(state.deck.themeId);
@@ -303,425 +343,342 @@ function homeTab(state: EditorState, elements: SlideElement[]): string {
       : first.fill.color
     : theme.accents[1];
   const textColor = text?.color || theme.text;
+
   return [
-    group(
-      "Clipboard",
-      stack(
-        `<div class="dc-rb-stack-row">${largeButton("paste", "paste", "Paste")}${stack(
-          smallButton("cut", "cut", "Cut", { title: "Cut (Ctrl+X)" }),
-          smallButton("copy", "copy", "Copy", { title: "Copy (Ctrl+C)" }),
-          smallButton("formatPainter", "formatPainter", "Format Painter")
-        )}</div>`
-      )
-    ),
-    group(
-      "Slides",
-      `<div class="dc-rb-stack-row">${largeButton("newSlide", "newSlide", "New Slide")}${stack(
-        smallButton("layout", "layout", "Layout", { menu: true }),
-        smallButton("reset", "reset", "Reset"),
-        smallButton("section", "section", "Section", { menu: true })
-      )}</div>`
-    ),
+    group("Clipboard", g => {
+      g.addButton(large("paste", "paste", "Paste"));
+      g.addStack([
+        small("cut", "cut", "Cut", { title: "Cut (Ctrl+X)" }),
+        small("copy", "copy", "Copy", { title: "Copy (Ctrl+C)" }),
+        small("formatPainter", "formatPainter", "Format Painter")
+      ]);
+    }),
+    group("Slides", g => {
+      g.addButton(large("newSlide", "newSlide", "New Slide"));
+      g.addStack([
+        small("layout", "layout", "Layout", { menu: true }),
+        small("reset", "reset", "Reset"),
+        small("section", "section", "Section", { menu: true })
+      ]);
+    }),
     group(
       "Font",
-      `<div class="dc-rb-font">
-        <div class="dc-rb-row">
-          ${fontSelect(text?.fontFamily ?? "")}
-          ${fontSizeBox(text?.fontSize ?? "")}
-          ${toggleButton("growFont", "plus", "Increase font size", false, 13)}
-          ${toggleButton("shrinkFont", "minus", "Decrease font size", false, 13)}
-        </div>
-        <div class="dc-rb-row">
-          ${toggleButton("bold", "bold", "Bold (Ctrl+B)", Boolean(text?.bold))}
-          ${toggleButton("italic", "italic", "Italic (Ctrl+I)", Boolean(text?.italic))}
-          ${toggleButton("underline", "underline", "Underline (Ctrl+U)", Boolean(text?.underline))}
-          ${toggleButton("strike", "strike", "Strikethrough", Boolean(text?.strike))}
-          ${separator()}
-          ${menuToggle("fontColor", "fontColor", "Font Color", false, textColor)}
-          ${menuToggle("highlight", "highlight", "Text Highlight", false, text?.highlight || "#fff3a3")}
-          ${separator()}
-          ${toggleButton("superscript", "superscript", "Superscript", false, 14)}
-          ${toggleButton("subscript", "subscript", "Subscript", false, 14)}
-        </div>
-      </div>`
+      g => {
+        g.addRow(
+          [
+            el(fontSelect(text?.fontFamily ?? "")),
+            el(fontSizeBox(text?.fontSize ?? "")),
+            toggle("growFont", "plus", "Increase font size", false, 13),
+            toggle("shrinkFont", "minus", "Decrease font size", false, 13)
+          ],
+          { className: "dc-rb-row" }
+        );
+        g.addRow(
+          [
+            toggle("bold", "bold", "Bold (Ctrl+B)", Boolean(text?.bold)),
+            toggle("italic", "italic", "Italic (Ctrl+I)", Boolean(text?.italic)),
+            toggle("underline", "underline", "Underline (Ctrl+U)", Boolean(text?.underline)),
+            toggle("strike", "strike", "Strikethrough", Boolean(text?.strike)),
+            sep(),
+            toggle("fontColor", "fontColor", "Font Color", false, 16, { menu: true, swatch: textColor }),
+            toggle("highlight", "highlight", "Text Highlight", false, 16, {
+              menu: true,
+              swatch: text?.highlight || "#fff3a3"
+            }),
+            sep(),
+            toggle("superscript", "superscript", "Superscript", false, 14),
+            toggle("subscript", "subscript", "Subscript", false, 14)
+          ],
+          { className: "dc-rb-row" }
+        );
+      },
+      { bodyClassName: "dc-rb-font" }
     ),
     group(
       "Paragraph",
-      `<div class="dc-rb-font">
-        <div class="dc-rb-row">
-          ${toggleButton("alignLeft", "alignLeft", "Align Left", text?.align === "left")}
-          ${toggleButton("alignCenter", "alignCenter", "Center", text?.align === "center")}
-          ${toggleButton("alignRight", "alignRight", "Align Right", text?.align === "right")}
-          ${toggleButton("alignJustify", "alignJustify", "Justify", text?.align === "justify")}
-          ${separator()}
-          ${toggleButton("bullets", "bullets", "Bullets", Boolean(text?.bullets))}
-          ${toggleButton("numbering", "numbering", "Numbering", Boolean(text?.numbered))}
-          ${menuToggle("lineSpacing", "lineSpacing", "Line Spacing", false)}
-        </div>
-        <div class="dc-rb-row">
-          ${menuToggle("textDirection", "textDirection", "Text Direction", false)}
-          ${toggleButton("textAlignTop", "chevronDown", "Align Top", text?.valign === "top", 13)}
-          ${toggleButton("textAlignMiddle", "minus", "Align Middle", text?.valign === "middle", 13)}
-          ${toggleButton("textAlignBottom", "chevronRight", "Align Bottom", text?.valign === "bottom", 13)}
-        </div>
-      </div>`
+      g => {
+        g.addRow(
+          [
+            toggle("alignLeft", "alignLeft", "Align Left", text?.align === "left"),
+            toggle("alignCenter", "alignCenter", "Center", text?.align === "center"),
+            toggle("alignRight", "alignRight", "Align Right", text?.align === "right"),
+            toggle("alignJustify", "alignJustify", "Justify", text?.align === "justify"),
+            sep(),
+            toggle("bullets", "bullets", "Bullets", Boolean(text?.bullets)),
+            toggle("numbering", "numbering", "Numbering", Boolean(text?.numbered)),
+            toggle("lineSpacing", "lineSpacing", "Line Spacing", false, 16, { menu: true })
+          ],
+          { className: "dc-rb-row" }
+        );
+        g.addRow(
+          [
+            toggle("textDirection", "textDirection", "Text Direction", false, 16, { menu: true }),
+            toggle("textAlignTop", "chevronDown", "Align Top", text?.valign === "top", 13),
+            toggle("textAlignMiddle", "minus", "Align Middle", text?.valign === "middle", 13),
+            toggle("textAlignBottom", "chevronRight", "Align Bottom", text?.valign === "bottom", 13)
+          ],
+          { className: "dc-rb-row" }
+        );
+      },
+      { bodyClassName: "dc-rb-font" }
     ),
-    group(
-      "Insert",
-      `${largeButton("picture", "picture", "Picture")}${largeButton("shapes", "shapes", "Shapes", {
-        menu: true
-      })}${largeButton("textBox", "textBox", "Text Box")}`
-    ),
-    group(
-      "Drawing",
-      `${largeButton("arrange", "arrange", "Arrange", { menu: true })}${largeButton(
-        "quickStyles",
-        "quickStyles",
-        "Quick Styles",
-        {
-          menu: true
-        }
-      )}${stack(
-        menuButtonSmall("shapeFill", "shapeFill", "Shape Fill", fillSwatch),
-        menuButtonSmall("shapeOutline", "shapeOutline", "Shape Outline"),
-        menuButtonSmall("shapeEffects", "shapeEffects", "Shape Effects")
-      )}`
-    ),
-    group("Ideas", largeButton("designIdeas", "designIdeas", "Design Ideas"))
-  ].join("");
+    group("Insert", g => {
+      g.addButton(large("picture", "picture", "Picture"));
+      g.addButton(large("shapes", "shapes", "Shapes", { menu: true }));
+      g.addButton(large("textBox", "textBox", "Text Box"));
+    }),
+    group("Drawing", g => {
+      g.addButton(large("arrange", "arrange", "Arrange", { menu: true }));
+      g.addButton(large("quickStyles", "quickStyles", "Quick Styles", { menu: true }));
+      g.addStack([
+        small("shapeFill", "shapeFill", "Shape Fill", { menu: true, swatch: fillSwatch }),
+        small("shapeOutline", "shapeOutline", "Shape Outline", { menu: true }),
+        small("shapeEffects", "shapeEffects", "Shape Effects", { menu: true })
+      ]);
+    }),
+    group("Ideas", g => g.addButton(large("designIdeas", "designIdeas", "Design Ideas")))
+  ];
 }
 
-function menuButtonSmall(action: string, iconName: string, label: string, swatch = ""): string {
-  return `<button type="button" class="dc-rb-btn dc-rb-btn--small" data-menu="${action}" title="${label}">
-    <span class="dc-rb-btn__icon">${icon(iconName, 15)}</span>
-    <span class="dc-rb-btn__text">${label}</span>
-    ${swatch ? `<span class="dc-rb-swatch" style="--swatch:${swatch}"></span>` : ""}
-    <span class="dc-rb-caret">${icon("chevronDown", 8)}</span>
-  </button>`;
-}
-
-function insertTab(): string {
+function insertTab(): RibbonGroup[] {
   return [
-    group("Tables", largeButton("insertTable", "table", "Table", { menu: true })),
-    group(
-      "Images",
-      `${largeButton("insertPicture", "picture", "Pictures")}${largeButton("insertShapes", "shapes", "Shapes", {
-        menu: true
-      })}`
-    ),
-    group(
-      "Illustrations",
-      `${largeButton("insertIcons", "icons", "Icons", { menu: true })}${largeButton(
-        "insertChart",
-        "chart",
-        "Chart"
-      )}${largeButton("insertSmartArt", "smartart", "SmartArt", { menu: true })}`
-    ),
-    group(
-      "Text",
-      `${largeButton("insertTextBox", "textBox", "Text Box")}${largeButton(
-        "insertWordArt",
-        "wordart",
-        "WordArt"
-      )}${stack(
-        smallButton("insertHeaderFooter", "headerFooter", "Header & Footer"),
-        smallButton("insertDate", "date", "Date & Time"),
-        smallButton("insertLink", "link", "Link")
-      )}`
-    ),
-    group(
-      "Media & more",
-      `${stack(
-        smallButton("insertComment", "comment", "Comment"),
-        smallButton("insertEquation", "equation", "Equation"),
-        smallButton("insertVideo", "video", "Video", { disabled: true, title: "Video is not available in this demo" }),
-        smallButton("insertAudio", "audio", "Audio", { disabled: true, title: "Audio is not available in this demo" })
-      )}`
+    group("Tables", g => g.addButton(large("insertTable", "table", "Table", { menu: true }))),
+    group("Images", g => {
+      g.addButton(large("insertPicture", "picture", "Pictures"));
+      g.addButton(large("insertShapes", "shapes", "Shapes", { menu: true }));
+    }),
+    group("Illustrations", g => {
+      g.addButton(large("insertIcons", "icons", "Icons", { menu: true }));
+      g.addButton(large("insertChart", "chart", "Chart"));
+      g.addButton(large("insertSmartArt", "smartart", "SmartArt", { menu: true }));
+    }),
+    group("Text", g => {
+      g.addButton(large("insertTextBox", "textBox", "Text Box"));
+      g.addButton(large("insertWordArt", "wordart", "WordArt"));
+      g.addStack([
+        small("insertHeaderFooter", "headerFooter", "Header & Footer"),
+        small("insertDate", "date", "Date & Time"),
+        small("insertLink", "link", "Link")
+      ]);
+    }),
+    group("Media & more", g =>
+      g.addStack([
+        small("insertComment", "comment", "Comment"),
+        small("insertEquation", "equation", "Equation"),
+        small(
+          "insertVideo",
+          "video",
+          "Video",
+          { disabled: true, title: "Video is not available in this demo" }
+        ),
+        small("insertAudio", "audio", "Audio", { disabled: true, title: "Audio is not available in this demo" })
+      ])
     )
-  ].join("");
+  ];
 }
 
-function drawTab(state: EditorState): string {
+function drawTab(state: EditorState): RibbonGroup[] {
   return [
-    group(
-      "Drawing tools",
-      `${largeButton("toolSelect", "cursor", "Select", { active: state.tool === "select" })}${largeButton(
-        "toolPen",
-        "pen",
-        "Pen",
-        {
-          active: state.tool === "pen"
-        }
-      )}${largeButton("toolHighlighter", "highlighter", "Highlighter", {
-        active: state.tool === "highlighter"
-      })}${largeButton("toolEraser", "eraser", "Eraser", { active: state.tool === "eraser" })}`
-    ),
-    group(
-      "Convert",
-      `${largeButton("drawToShapes", "shapes", "Ink to Shapes", { disabled: true })}${largeButton(
-        "clearInk",
-        "trash",
-        "Clear Ink",
-        { title: "Clear ink on this slide" }
-      )}`
-    ),
-    group(
-      "Assist",
-      `${largeButton("toolLasso", "lasso", "Lasso", { disabled: true })}${largeButton("ruler", "ruler", "Ruler", {
-        disabled: true
-      })}`
-    )
-  ].join("");
+    group("Drawing tools", g => {
+      g.addButton(large("toolSelect", "cursor", "Select", { active: state.tool === "select" }));
+      g.addButton(large("toolPen", "pen", "Pen", { active: state.tool === "pen" }));
+      g.addButton(large("toolHighlighter", "highlighter", "Highlighter", { active: state.tool === "highlighter" }));
+      g.addButton(large("toolEraser", "eraser", "Eraser", { active: state.tool === "eraser" }));
+    }),
+    group("Convert", g => {
+      g.addButton(large("drawToShapes", "shapes", "Ink to Shapes", { disabled: true }));
+      g.addButton(large("clearInk", "trash", "Clear Ink", { title: "Clear ink on this slide" }));
+    }),
+    group("Assist", g => {
+      g.addButton(large("toolLasso", "lasso", "Lasso", { disabled: true }));
+      g.addButton(large("ruler", "ruler", "Ruler", { disabled: true }));
+    })
+  ];
 }
 
-function designTab(state: EditorState): string {
+function variantGallery(theme: Theme): string {
+  return `<div class="dc-variant-gallery">${["Auto", "Light", "Dark", "Contrast"]
+    .map(
+      (name, index) =>
+        `<button type="button" class="dc-variant-tile" data-variant="${index}" title="${name}">
+          <span class="dc-variant-tile__preview" style="background:${
+            index === 0 ? theme.background : index === 1 ? "#ffffff" : index === 2 ? "#1a1f27" : "#0b1120"
+          }"><span style="background:${theme.accents[index % 6]}"></span></span>
+          <span class="dc-variant-tile__name">${name}</span>
+        </button>`
+    )
+    .join("")}</div>`;
+}
+
+function designTab(state: EditorState): RibbonGroup[] {
   const theme = themeById(state.deck.themeId);
   return [
-    group("Themes", themeGalleryWeb(state.deck.themeId), "dc-rb-group--wide"),
-    group(
-      "Variants",
-      `<div class="dc-variant-gallery">${["Auto", "Light", "Dark", "Contrast"]
-        .map(
-          (name, index) =>
-            `<button type="button" class="dc-variant-tile" data-variant="${index}" title="${name}">
-              <span class="dc-variant-tile__preview" style="background:${
-                index === 0 ? theme.background : index === 1 ? "#ffffff" : index === 2 ? "#1a1f27" : "#0b1120"
-              }"><span style="background:${theme.accents[index % 6]}"></span></span>
-              <span class="dc-variant-tile__name">${name}</span>
-            </button>`
-        )
-        .join("")}</div>`
-    ),
-    group(
-      "Customize",
-      `${largeButton("slideSize", "slideSize", "Slide Size", { menu: true })}${largeButton(
-        "background",
-        "background",
-        "Background",
-        {
-          menu: true
-        }
-      )}`
-    ),
-    group("Ideas", largeButton("designIdeas", "designIdeas", "Design Ideas"))
-  ].join("");
+    groupHtml("Themes", themeGalleryWeb(state.deck.themeId), { className: "dc-rb-group--wide" }),
+    groupHtml("Variants", variantGallery(theme), { className: "dc-rb-group--wide" }),
+    group("Customize", g => {
+      g.addButton(large("slideSize", "slideSize", "Slide Size", { menu: true }));
+      g.addButton(large("background", "background", "Background", { menu: true }));
+    }),
+    group("Ideas", g => g.addButton(large("designIdeas", "designIdeas", "Design Ideas")))
+  ];
 }
 
-function transitionsTab(state: EditorState): string {
+function transitionsTab(state: EditorState): RibbonGroup[] {
   const slide = state.deck.slides[state.slideIndex];
+  const timing = `<div class="dc-rb-column">
+    <label class="dc-rb-field">Duration
+      <input class="dc-rb-number" type="number" data-field="transitionDuration" min="0.1" max="5" step="0.1" value="${
+        slide?.transitionDuration ?? 0.7
+      }" /> s
+    </label>
+    <div class="dc-rb-row">
+      <button type="button" class="dc-btn dc-btn--small" data-action="applyTransitionAll">Apply To All</button>
+      <label class="dc-rb-check"><input type="checkbox" checked disabled /> On Click</label>
+    </div>
+  </div>`;
   return [
-    group("Transition", transitionGallery(slide?.transition ?? "none"), "dc-rb-group--wide"),
-    group(
-      "Timing",
-      `<div class="dc-rb-column">
-        <label class="dc-rb-field">Duration
-          <input class="dc-rb-number" type="number" data-field="transitionDuration" min="0.1" max="5" step="0.1" value="${
-            slide?.transitionDuration ?? 0.7
-          }" /> s
-        </label>
-        <div class="dc-rb-row">
-          <button type="button" class="dc-btn dc-btn--small" data-action="applyTransitionAll">Apply To All</button>
-          <label class="dc-rb-check"><input type="checkbox" checked disabled /> On Click</label>
-        </div>
-      </div>`
-    ),
-    group(
-      "Preview",
-      `${largeButton("previewTransition", "play", "Preview")}${smallButton("transitionOptions", "settings", "Options", {
-        menu: true
-      })}`
-    )
-  ].join("");
+    groupHtml("Transition", transitionGallery(slide?.transition ?? "none"), { className: "dc-rb-group--wide" }),
+    groupHtml("Timing", timing),
+    group("Preview", g => {
+      g.addButton(large("previewTransition", "play", "Preview"));
+      g.addButton(small("transitionOptions", "settings", "Options", { menu: true }));
+    })
+  ];
 }
 
-function animationsTab(state: EditorState): string {
+function animationsTab(state: EditorState): RibbonGroup[] {
   const elements = state.deck.slides[state.slideIndex]?.elements ?? [];
   const activeName = elements.flatMap(element => (element.animation ? [element.animation.name] : [])).find(Boolean);
+  const timing = `<div class="dc-rb-column">
+    <label class="dc-rb-field">Duration
+      <input class="dc-rb-number" type="number" data-field="animationDuration" min="0.1" max="5" step="0.1" value="${
+        elements.find(element => element.animation)?.animation?.duration ?? 0.5
+      }" /> s
+    </label>
+    <div class="dc-rb-row">
+      <button type="button" class="dc-btn dc-btn--small" data-action="animationPane">Pane</button>
+      <button type="button" class="dc-btn dc-btn--small" data-action="removeAnimation">Remove</button>
+    </div>
+  </div>`;
   return [
-    group("Animation", animationGallery(activeName), "dc-rb-group--wide"),
-    group(
-      "Timing",
-      `<div class="dc-rb-column">
-        <label class="dc-rb-field">Duration
-          <input class="dc-rb-number" type="number" data-field="animationDuration" min="0.1" max="5" step="0.1" value="${
-            elements.find(element => element.animation)?.animation?.duration ?? 0.5
-          }" /> s
-        </label>
-        <div class="dc-rb-row">
-          <button type="button" class="dc-btn dc-btn--small" data-action="animationPane">Pane</button>
-          <button type="button" class="dc-btn dc-btn--small" data-action="removeAnimation">Remove</button>
-        </div>
-      </div>`
-    ),
-    group("Preview", largeButton("previewAnimation", "play", "Preview"))
-  ].join("");
+    groupHtml("Animation", animationGallery(activeName), { className: "dc-rb-group--wide" }),
+    groupHtml("Timing", timing),
+    group("Preview", g => g.addButton(large("previewAnimation", "play", "Preview")))
+  ];
 }
 
-function slideshowTab(state: EditorState, presenter: boolean): string {
+function slideshowTab(state: EditorState, presenter: boolean): RibbonGroup[] {
   return [
-    group(
-      "Start Slide Show",
-      `${largeButton("showStart", "playStart", "From Beginning")}${largeButton(
-        "showCurrent",
-        "playCurrent",
-        "From Current Slide"
-      )}${largeButton("showPresenter", "presenter", "Presenter View", { active: presenter })}`
-    ),
-    group(
-      "Set Up",
-      `${largeButton("rehearse", "rehearse", "Rehearse Timings")}${largeButton(
-        "hideSlide",
-        "hideSlide",
-        state.deck.slides[state.slideIndex]?.hidden ? "Unhide Slide" : "Hide Slide"
-      )}${largeButton("setupShow", "setupShow", "Set Up Slide Show")}`
-    ),
-    group(
-      "Monitors",
-      `<label class="dc-rb-check"><input type="checkbox" data-field="usePresenter" ${
-        presenter ? "checked" : ""
-      } /> Use Presenter View</label>
-       <label class="dc-rb-check"><input type="checkbox" data-field="showLoop" /> Loop until Esc</label>`
-    )
-  ].join("");
+    group("Start Slide Show", g => {
+      g.addButton(large("showStart", "playStart", "From Beginning"));
+      g.addButton(large("showCurrent", "playCurrent", "From Current Slide"));
+      g.addButton(large("showPresenter", "presenter", "Presenter View", { active: presenter }));
+    }),
+    group("Set Up", g => {
+      g.addButton(large("rehearse", "rehearse", "Rehearse Timings"));
+      g.addButton(
+        large("hideSlide", "hideSlide", state.deck.slides[state.slideIndex]?.hidden ? "Unhide Slide" : "Hide Slide")
+      );
+      g.addButton(large("setupShow", "setupShow", "Set Up Slide Show"));
+    }),
+    group("Monitors", g => {
+      g.addContent(
+        el(`<label class="dc-rb-check"><input type="checkbox" data-field="usePresenter" ${
+          presenter ? "checked" : ""
+        } /> Use Presenter View</label>`)
+      );
+      g.addContent(el(`<label class="dc-rb-check"><input type="checkbox" data-field="showLoop" /> Loop until Esc</label>`));
+    })
+  ];
 }
 
-function recordTab(): string {
+function recordTab(): RibbonGroup[] {
   return [
-    group(
-      "Record",
-      `${largeButton("recordStart", "record", "From Beginning", { disabled: true })}${largeButton(
-        "recordCurrent",
-        "playCurrent",
-        "From Current",
-        {
-          disabled: true
-        }
-      )}${largeButton("recordPresenter", "presenter", "Presenter", { disabled: true })}`
-    ),
-    group(
-      "Options",
-      `${largeButton("recordNarration", "audio", "Narrations", { disabled: true })}${largeButton(
-        "recordCameo",
-        "video",
-        "Cameo",
-        { disabled: true }
-      )}`
-    ),
-    group(
+    group("Record", g => {
+      g.addButton(large("recordStart", "record", "From Beginning", { disabled: true }));
+      g.addButton(large("recordCurrent", "playCurrent", "From Current", { disabled: true }));
+      g.addButton(large("recordPresenter", "presenter", "Presenter", { disabled: true }));
+    }),
+    group("Options", g => {
+      g.addButton(large("recordNarration", "audio", "Narrations", { disabled: true }));
+      g.addButton(large("recordCameo", "video", "Cameo", { disabled: true }));
+    }),
+    groupHtml(
       "Info",
       `<p class="dc-rb-note">Recording is not part of this demo. Use Rehearse Timings to track slide durations.</p>`
     )
-  ].join("");
+  ];
 }
 
-function reviewTab(state: EditorState): string {
+function reviewTab(state: EditorState): RibbonGroup[] {
   const comments = state.deck.slides.reduce((sum, slide) => sum + slide.comments.length, 0);
   return [
-    group(
-      "Comments",
-      `${largeButton("newComment", "comment", "New Comment")}${largeButton(
-        "showComments",
-        "comments",
-        `Comments (${comments})`
-      )}`
-    ),
-    group(
-      "Proofing",
-      `${largeButton("spellcheck", "spellcheck", "Spelling")}${largeButton("thesaurus", "thesaurus", "Thesaurus")}`
-    ),
-    group(
-      "Accessibility",
-      `${largeButton("accessibility", "accessibility", "Check Accessibility")}${largeButton(
-        "compare",
-        "compare",
-        "Compare"
-      )}`
-    )
-  ].join("");
+    group("Comments", g => {
+      g.addButton(large("newComment", "comment", "New Comment"));
+      g.addButton(large("showComments", "comments", `Comments (${comments})`));
+    }),
+    group("Proofing", g => {
+      g.addButton(large("spellcheck", "spellcheck", "Spelling"));
+      g.addButton(large("thesaurus", "thesaurus", "Thesaurus"));
+    }),
+    group("Accessibility", g => {
+      g.addButton(large("accessibility", "accessibility", "Check Accessibility"));
+      g.addButton(large("compare", "compare", "Compare"));
+    })
+  ];
 }
 
-function viewTab(state: EditorState, actions: { toggleDark: string; formatPane: boolean }): string {
+function viewTab(state: EditorState, actions: { toggleDark: string; formatPane: boolean }): RibbonGroup[] {
   return [
-    group(
-      "Presentation Views",
-      `${largeButton("viewNormal", "normalView", "Normal", { active: state.view === "normal" })}${largeButton(
-        "viewSorter",
-        "sorterView",
-        "Slide Sorter",
-        { active: state.view === "sorter" }
-      )}${largeButton("viewReading", "readingView", "Reading View", { active: state.view === "reading" })}`
-    ),
-    group(
-      "Show",
-      `${largeButton("toggleNotes", "notes", "Notes", { active: state.notesOpen })}${largeButton(
-        "toggleGridlines",
-        "gridlines",
-        "Gridlines",
-        {
-          active: state.gridlines
-        }
-      )}`
-    ),
-    group(
-      "Zoom",
-      `${largeButton("zoomMenu", "zoomIn", "Zoom", { menu: true })}${largeButton("zoomFit", "fit", "Fit to Window")}`
-    ),
-    group(
-      "Window",
-      `${largeButton(
-        actions.toggleDark,
-        state.dark ? "light" : "dark",
-        state.dark ? "Light Mode" : "Dark Mode"
-      )}${largeButton("toggleInspector", "formatPane", "Format Pane", { active: actions.formatPane })}`
-    )
-  ].join("");
+    group("Presentation Views", g => {
+      g.addButton(large("viewNormal", "normalView", "Normal", { active: state.view === "normal" }));
+      g.addButton(large("viewSorter", "sorterView", "Slide Sorter", { active: state.view === "sorter" }));
+      g.addButton(large("viewReading", "readingView", "Reading View", { active: state.view === "reading" }));
+    }),
+    group("Show", g => {
+      g.addButton(large("toggleNotes", "notes", "Notes", { active: state.notesOpen }));
+      g.addButton(large("toggleGridlines", "gridlines", "Gridlines", { active: state.gridlines }));
+    }),
+    group("Zoom", g => {
+      g.addButton(large("zoomMenu", "zoomIn", "Zoom", { menu: true }));
+      g.addButton(large("zoomFit", "fit", "Fit to Window"));
+    }),
+    group("Window", g => {
+      g.addButton(large(actions.toggleDark, state.dark ? "light" : "dark", state.dark ? "Light Mode" : "Dark Mode"));
+      g.addButton(large("toggleInspector", "formatPane", "Format Pane", { active: actions.formatPane }));
+    })
+  ];
 }
 
-function shapeFormatTab(state: EditorState, elements: SlideElement[]): string {
+function shapeFormatTab(state: EditorState, elements: SlideElement[]): RibbonGroup[] {
   const first = elements[0];
   const width = first ? (first.w / 120).toFixed(2) : "";
   const height = first ? (first.h / 120).toFixed(2) : "";
+  const size = `<div class="dc-rb-col-pair">
+    <label class="dc-rb-field">Height <input class="dc-rb-number" data-field="heightIn" type="number" step="0.01" value="${height}" /> in</label>
+    <label class="dc-rb-field">Width <input class="dc-rb-number" data-field="widthIn" type="number" step="0.01" value="${width}" /> in</label>
+  </div>`;
   return [
-    group(
-      "Shape Styles",
-      `${largeButton("shapeFill", "shapeFill", "Shape Fill", { menu: true })}${largeButton(
-        "shapeOutline",
-        "shapeOutline",
-        "Shape Outline",
-        {
-          menu: true
-        }
-      )}${largeButton("shapeEffects", "shapeEffects", "Shape Effects", { menu: true })}${largeButton(
-        "quickStyles",
-        "quickStyles",
-        "Quick Styles",
-        {
-          menu: true
-        }
-      )}`
-    ),
-    group(
-      "Arrange",
-      `${largeButton("arrange", "arrange", "Arrange", { menu: true })}${largeButton(
-        "selectionPane",
-        "selectionPane",
-        "Selection Pane"
-      )}${largeButton("align", "align", "Align", { menu: true })}${largeButton("rotate", "rotate", "Rotate", {
-        menu: true
-      })}`
-    ),
-    group(
-      "Size",
-      `<div class="dc-rb-col-pair">
-        <label class="dc-rb-field">Height <input class="dc-rb-number" data-field="heightIn" type="number" step="0.01" value="${height}" /> in</label>
-        <label class="dc-rb-field">Width <input class="dc-rb-number" data-field="widthIn" type="number" step="0.01" value="${width}" /> in</label>
-      </div>`
-    ),
-    group("Format", largeButton("toggleInspector", "formatPane", "Format Pane", { active: state.inspectorOpen }))
-  ].join("");
+    group("Shape Styles", g => {
+      g.addButton(large("shapeFill", "shapeFill", "Shape Fill", { menu: true }));
+      g.addButton(large("shapeOutline", "shapeOutline", "Shape Outline", { menu: true }));
+      g.addButton(large("shapeEffects", "shapeEffects", "Shape Effects", { menu: true }));
+      g.addButton(large("quickStyles", "quickStyles", "Quick Styles", { menu: true }));
+    }),
+    group("Arrange", g => {
+      g.addButton(large("arrange", "arrange", "Arrange", { menu: true }));
+      g.addButton(large("selectionPane", "selectionPane", "Selection Pane"));
+      g.addButton(large("align", "align", "Align", { menu: true }));
+      g.addButton(large("rotate", "rotate", "Rotate", { menu: true }));
+    }),
+    groupHtml("Size", size),
+    group("Format", g =>
+      g.addButton(large("toggleInspector", "formatPane", "Format Pane", { active: state.inspectorOpen }))
+    )
+  ];
 }
 
-function bodyForTab(state: EditorState, elements: SlideElement[], presenter: boolean): string {
+function bodyForTab(state: EditorState, elements: SlideElement[], presenter: boolean): RibbonGroup[] {
   switch (state.tab) {
     case "home":
       return homeTab(state, elements);
@@ -752,19 +709,44 @@ function bodyForTab(state: EditorState, elements: SlideElement[], presenter: boo
 
 /* ------------------------------------------------------------------ 入口 */
 
-export function renderRibbon(state: EditorState, elements: SlideElement[], options: { presenter: boolean }): string {
+export interface RenderedRibbon {
+  /** 标签栏 `<nav class="dc-tabs">` */
+  tabs: HTMLElement;
+  /** 一条 ribbon `<div class="dc-ribbon-body">` */
+  body: HTMLElement;
+  /** 这一页的组，窄窗口溢出时可按需折叠 */
+  groups: RibbonGroup[];
+}
+
+export function renderRibbon(
+  state: EditorState,
+  elements: SlideElement[],
+  options: { presenter: boolean }
+): RenderedRibbon {
   const tabs = [...BASE_TABS];
   if (elements.length) tabs.push({ id: "shapeFormat", label: "Shape Format" });
-  const tabsHtml = `<nav class="dc-tabs" role="tablist">${tabs
-    .map(tab => {
-      const active = tab.id === state.tab;
-      return `<button type="button" role="tab" aria-selected="${active}" class="dc-tab ${
-        tab.id === "shapeFormat" ? "dc-tab--contextual" : ""
-      } ${active ? "is-active" : ""}" data-tab="${tab.id}">${tab.label}</button>`;
-    })
-    .join("")}</nav>`;
-  const body = `<div class="dc-ribbon-body">${bodyForTab(state, elements, options.presenter)}</div>`;
-  return tabsHtml + body;
+
+  const nav = document.createElement("nav");
+  nav.className = "dc-tabs";
+  nav.setAttribute("role", "tablist");
+  for (const tab of tabs) {
+    const active = tab.id === state.tab;
+    const button = new RibbonButton({
+      label: tab.label,
+      size: "small",
+      className: `dc-tab${tab.id === "shapeFormat" ? " dc-tab--contextual" : ""}`,
+      active,
+      attrs: { "data-tab": tab.id, role: "tab", "aria-selected": String(active) }
+    });
+    nav.append(button.root);
+  }
+
+  const groups = bodyForTab(state, elements, options.presenter);
+  const body = document.createElement("div");
+  body.className = "dc-ribbon-body";
+  for (const ribbonGroup of groups) body.append(ribbonGroup.root);
+
+  return { tabs: nav, body, groups };
 }
 
 export { SLIDE_SIZES };

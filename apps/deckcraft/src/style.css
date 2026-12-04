@@ -296,7 +296,11 @@ svg {
 .dc-tab {
   position: relative;
   height: 32px;
+  min-height: 0;
   padding: 0 13px;
+  gap: 0;
+  border-radius: 0;
+  font-family: inherit;
   border: none;
   background: transparent;
   color: var(--dc-text-2);
@@ -354,7 +358,7 @@ svg {
   min-width: 0;
 }
 
-.dc-rb-group__body {
+.dc-rb-group .lg-ribbon-group__body {
   display: flex;
   align-items: flex-start;
   gap: 3px;
@@ -363,7 +367,7 @@ svg {
   padding-top: 2px;
 }
 
-.dc-rb-group__label {
+.dc-rb-group .lg-ribbon-group__title {
   height: 13px;
   line-height: 13px;
   font-size: 9.5px;
@@ -374,7 +378,18 @@ svg {
   text-overflow: ellipsis;
 }
 
-.dc-rb-stack {
+.dc-rb-group .lg-ribbon-group__label {
+  height: 13px;
+  line-height: 13px;
+  font-size: 9.5px;
+  color: var(--dc-ribbon-label);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dc-rb-group .lg-ribbon-group__stack {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -415,7 +430,7 @@ svg {
   padding-top: 5px;
 }
 
-.dc-rb-sep {
+.lg-ribbon-group__separator {
   width: 1px;
   height: 16px;
   margin: 0 3px;
@@ -425,6 +440,32 @@ svg {
 }
 
 /* Ribbon 按钮 */
+
+/* 组折叠（窄窗口溢出）：浅色皮肤 */
+.dc-ribbon-body .lg-ribbon-group--collapsed .lg-ribbon-group__body,
+.dc-ribbon-body .lg-ribbon-group--collapsed .lg-ribbon-group__label {
+  display: none;
+}
+
+.dc-ribbon-body .lg-ribbon-group__collapsed {
+  height: 100%;
+  padding: 0 8px;
+  color: var(--dc-text-2);
+  font-size: 11px;
+}
+
+.dc-ribbon-body .lg-ribbon-group__collapsed:hover {
+  background: var(--dc-hover);
+}
+
+.lg-ribbon-group__popover {
+  padding: 6px;
+  border-color: var(--dc-border);
+  border-radius: 6px;
+  background: var(--dc-surface);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+  color: var(--dc-text);
+}
 
 .dc-rb-btn {
   position: relative;
@@ -470,18 +511,18 @@ svg {
   padding: 4px 5px 3px;
 }
 
-.dc-rb-btn--large .dc-rb-btn__icon {
+.dc-rb-btn--large .lg-ribbon-button__icon {
   display: grid;
   place-items: center;
   height: 28px;
   color: var(--dc-text);
 }
 
-.dc-rb-btn--large.is-active .dc-rb-btn__icon {
+.dc-rb-btn--large.is-active .lg-ribbon-button__icon {
   color: var(--dc-accent);
 }
 
-.dc-rb-btn--large .dc-rb-btn__label {
+.dc-rb-btn--large .lg-ribbon-button__label {
   font-size: 10px;
   line-height: 1.12;
   max-height: 23px;
@@ -491,6 +532,7 @@ svg {
 
 .dc-rb-btn--small {
   height: 18px;
+  min-height: 0;
   gap: 4px;
   padding: 0 4px;
   width: 100%;
@@ -498,7 +540,7 @@ svg {
   text-align: left;
 }
 
-.dc-rb-btn--small .dc-rb-btn__icon {
+.dc-rb-btn--small .lg-ribbon-button__icon {
   display: grid;
   place-items: center;
   width: 14px;
@@ -506,13 +548,13 @@ svg {
   flex: 0 0 auto;
 }
 
-.dc-rb-btn__text {
+.dc-rb-btn .lg-ribbon-button__label {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.dc-rb-caret {
+.lg-ribbon-button__caret {
   position: absolute;
   right: 2px;
   bottom: 2px;
@@ -521,13 +563,13 @@ svg {
   color: var(--dc-text-3);
 }
 
-.dc-rb-btn--small .dc-rb-caret {
+.dc-rb-btn--small .lg-ribbon-button__caret {
   position: static;
   margin-left: auto;
 }
 
-.dc-rb-swatch,
-.dc-rb-toggle__swatch {
+.lg-ribbon-button__swatch,
+.lg-ribbon-button__swatch {
   width: 13px;
   height: 3px;
   border-radius: 1px;
@@ -538,6 +580,7 @@ svg {
 
 .dc-rb-toggle {
   position: relative;
+  min-height: 0;
   display: grid;
   place-items: center;
   width: 24px;
@@ -568,7 +611,7 @@ svg {
   gap: 2px;
 }
 
-.dc-rb-toggle--menu .dc-rb-caret {
+.dc-rb-toggle--menu .lg-ribbon-button__caret {
   position: static;
 }
 

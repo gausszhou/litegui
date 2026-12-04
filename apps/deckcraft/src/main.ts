@@ -607,9 +607,10 @@ class DeckCraftApp {
     this.renderTopbar();
     const ribbonScroll = this.dom.ribbon.querySelector<HTMLElement>(".dc-ribbon-body")?.scrollLeft ?? 0;
     const sameTab = this.lastTab === this.state.tab;
-    this.dom.ribbon.innerHTML = renderRibbon(this.state, this.selectedElements(), {
+    const ribbon = renderRibbon(this.state, this.selectedElements(), {
       presenter: this.showSetup.presenter
     });
+    this.dom.ribbon.replaceChildren(ribbon.tabs, ribbon.body);
     if (sameTab) {
       const body = this.dom.ribbon.querySelector<HTMLElement>(".dc-ribbon-body");
       if (body) body.scrollLeft = ribbonScroll;

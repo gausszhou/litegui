@@ -28,6 +28,11 @@ export interface RibbonButtonOptions {
   /** 颜色小方块（填充 / 高亮色） */
   swatch?: string;
   className?: string;
+  /**
+   * 额外的 HTML 属性，例如应用自己的分发契约 `{ "data-action": "paste" }`。
+   * 组件自己的 `command` / `popup` 写的是 `data-command` / `data-popup`，两者可以并存。
+   */
+  attrs?: Record<string, string>;
   onClick?: (button: RibbonButton, event: MouseEvent) => void;
 }
 
@@ -134,6 +139,7 @@ export class RibbonButton extends EventMitter {
     if (options.command) this.root.dataset.command = options.command;
     if (options.popup) this.root.dataset.popup = options.popup;
     if (options.disabled) this.root.disabled = true;
+    for (const [name, value] of Object.entries(options.attrs ?? {})) this.root.setAttribute(name, value);
 
     const title = options.title ?? options.label ?? "";
     if (title) this.root.title = title;
