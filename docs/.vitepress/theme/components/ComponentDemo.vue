@@ -8,6 +8,8 @@ const props = withDefaults(
     name: string;
     title?: string;
     height?: string;
+    /** 显式主题；不传则继承页面主题 */
+    theme?: "dark" | "light";
   }>(),
   { height: "220px" },
 );
@@ -56,7 +58,9 @@ onErrorCaptured((cause) => {
     <div v-if="title" class="lg-demo-title">{{ title }}</div>
     <div class="lg-demo" :style="{ minHeight: height }">
       <ClientOnly>
-        <component :is="demo" v-if="demo" />
+        <div v-if="demo" class="lg-container" :data-lg-theme="theme ?? undefined">
+          <component :is="demo" />
+        </div>
         <p v-else-if="error" class="lg-demo-error">示例加载失败：{{ error }}</p>
         <p v-else class="lg-demo-loading">示例加载中…</p>
       </ClientOnly>

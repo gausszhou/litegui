@@ -5,10 +5,13 @@ description: LiteGUI 的 Blender 暗色/亮色主题与 CSS 变量
 
 # 主题
 
-LiteGUI 默认使用 **Blender Dark**。所有颜色、字号、尺寸都通过 CSS 变量（design tokens）控制；在 `<html>` 上加 `data-lg-theme="light"` 即切换到 **Blender Light**。
+LiteGUI 默认使用 **Blender Dark**。所有颜色、字号、尺寸都通过 CSS 变量（design tokens）控制。
+主题有两个锚点：页面级的 `<html>` 和容器级的 `.lg-container`，两者都读 `data-lg-theme`。
 
 - 默认暗色：无需设置属性，或设置 `data-lg-theme="dark"`。
 - 浅色：设置 `data-lg-theme="light"`。
+- 容器级：`new Container({ theme: "light" })` 或手写 `<div class="lg-container" data-lg-theme="light">`，
+  只影响容器子树；不设属性则继承页面。
 - token 源文件：`packages/components/src/styles/blender.scss`；构建后位于 `@gausszhou/litegui-components/style.css`。
 - `packages/components/src/styles/theme.scss` 保留基础兜底 token，方便单独引用 theme；实际默认主题以 `blender.scss` 为准。
 
@@ -37,6 +40,33 @@ LiteGUI.init({
 <html data-lg-theme="light">
 ```
 
+## 容器级主题
+
+同一个页面里可以并存多个主题。`Container` 把 token 写在容器上，组件只读取、不覆盖，
+因此主题跟随最近的锚点，暗/亮容器可以嵌套：
+
+```html
+<div class="lg-container" data-lg-theme="dark">…</div>
+<div class="lg-container" data-lg-theme="light">…</div>
+```
+
+```ts
+import { Container } from "@gausszhou/litegui-components";
+
+const container = new Container({ theme: "light", parent: "#stage" });
+container.setTheme("dark"); // 运行时切换
+container.getTheme();       // "dark"
+```
+
+锚点的 CSS 结构（由 `blender.scss` 生成）：
+
+```css
+:root { /* Blender Dark */ }
+:root[data-lg-theme="light"] { /* Blender Light */ }
+.lg-container[data-lg-theme="dark"] { /* Blender Dark */ }
+.lg-container[data-lg-theme="light"] { /* Blender Light */ }
+```
+
 ## Blender Dark（默认）
 
 | 变量 | 值 | 用途 |
@@ -62,6 +92,7 @@ LiteGUI.init({
 | `--lg-header-height` | `30px` | 面板/区域头 |
 | `--lg-row-height` | `26px` | 属性行、树/列表行 |
 | `--lg-control-height` | `26px` | 按钮、输入、下拉 |
+| `--lg-line-height` | `1.45` | 容器排版基线（13 × 1.45 = 18.85px） |
 
 ## Blender Light（`data-lg-theme="light"`）
 
@@ -98,7 +129,9 @@ LiteGUI.init({
 
 ## 组件级 token
 
-除核心 token 外，组件样式还会读取以下 token；它们都在 `blender.scss` 中同时给出暗/亮两套值，覆盖主题时可按需修改：
+除核心 token 外，组件样式还会读取以下 token；它们都定义在主题锚点上（`blender.scss` 的
+`lg-theme-dark` / `lg-theme-light` mixin），组件里只有暗色兜底值，所以覆盖主题时改锚点即可，
+不要改组件样式：
 
 | 变量 | 作用 |
 | --- | --- |
@@ -117,6 +150,11 @@ LiteGUI.init({
 | `--lg-shadow-panel` / `--lg-shadow-menu` | 面板 / 菜单阴影 |
 | `--lg-viewport-bg` / `--lg-viewport-bg-wire` / `--lg-viewport-grid` / `--lg-viewport-grid-axis` / `--lg-viewport-outline` | Viewport 背景、网格与描边 |
 | `--lg-viewport-axis-*` / `--lg-viewport-gizmo-*` / `--lg-viewport-selection*` / `--lg-viewport-edit*` / `--lg-viewport-face-1..6` / `--lg-viewport-camera` / `--lg-viewport-light` / `--lg-viewport-brush*` | Viewport 3D 场景配色 |
+| `--lg-toolbar-fg` | Toolbar 工具图标颜色 |
+| `--lg-timeline-bg` / `--lg-timeline-ruler` / `--lg-timeline-line` / `--lg-timeline-text` / `--lg-timeline-key` | Timeline（canvas 会读取这些变量绘制） |
+| `--lg-text-editor-*` | TextEditor 背景、正文、行号槽、页脚、状态与选区 |
+| `--lg-image-editor-*` | ImageEditor 背景、棋盘格、空状态与按钮描边 |
+| `--lg-node-editor-*` | NodeEditor 画布、网格、连线、节点与选中态 |
 
 ## 覆盖主题
 

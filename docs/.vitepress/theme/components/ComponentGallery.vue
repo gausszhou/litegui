@@ -5,6 +5,7 @@ const groups = [
   {
     title: "布局",
     items: [
+      { name: "Container", slug: "container", desc: "应用根容器：主题作用域与浮层宿主" },
       { name: "Area", slug: "area", desc: "可分割、可拖拽的布局容器" },
       { name: "Box", slug: "box", desc: "极简 div 容器" },
       { name: "Panel", slug: "panel", desc: "带标题与关闭按钮的面板" },
