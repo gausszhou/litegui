@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Split } from "@gausszhou/litegui-components";
+import { Container, Split } from "@gausszhou/litegui-components";
 
 function stubRect(element: HTMLElement, width: number, height = 400): void {
   element.getBoundingClientRect = () =>
@@ -100,5 +100,39 @@ describe("Split (draggable)", () => {
     stubRect(split.sections[1].element, 700);
 
     expect(split.getSizes().map(size => Math.round(size))).toEqual([30, 70]);
+  });
+
+  it("writes the resize state on the nearest container instead of body", () => {
+    const split = new Split([50, 50], { vertical: false });
+    stubRect(split.root, 1000);
+    stubRect(split.sections[0].element, 500);
+    stubRect(split.sections[1].element, 500);
+
+    const container = new Container();
+    container.append(split.root);
+    document.body.appendChild(container.root);
+
+    split.bars[0].dispatchEvent(new MouseEvent("pointerdown", { button: 0, clientX: 100, bubbles: true, cancelable: true }));
+
+    expect(container.root.getAttribute("data-lg-state")).toBe("split-resize-x");
+    expect(document.body.classList.contains("lg-split-resizing-x")).toBe(false);
+
+    window.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
+
+    expect(container.root.hasAttribute("data-lg-state")).toBe(false);
+  });
+
+  it("falls back to the legacy body class when there is no container", () => {
+    const split = new Split([50, 50], { vertical: true });
+    stubRect(split.root, 500);
+    stubRect(split.sections[0].element, 250);
+    stubRect(split.sections[1].element, 250);
+    document.body.appendChild(split.root);
+
+    split.bars[0].dispatchEvent(new MouseEvent("pointerdown", { button: 0, clientY: 100, bubbles: true, cancelable: true }));
+    expect(document.body.classList.contains("lg-split-resizing-y")).toBe(true);
+
+    window.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
+    expect(document.body.classList.contains("lg-split-resizing-y")).toBe(false);
   });
 });

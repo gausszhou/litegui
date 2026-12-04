@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { NumberField } from "@gausszhou/litegui-components";
+import { Container, NumberField } from "@gausszhou/litegui-components";
 
 function keydown(input: HTMLInputElement, key: string, modifiers: Partial<KeyboardEvent> = {}) {
   input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...modifiers }));
@@ -115,5 +115,22 @@ describe("NumberField", () => {
     field.input.value = "abc";
     keydown(field.input, "Enter");
     expect(field.value).toBe(8);
+  });
+
+  it("writes the scrubbing state on the nearest container instead of body", () => {
+    const field = new NumberField({ value: 0, step: 1 });
+    const container = new Container();
+    container.append(field.root);
+    document.body.appendChild(container.root);
+
+    field.input.dispatchEvent(new MouseEvent("pointerdown", { button: 0, clientX: 0, bubbles: true, cancelable: true }));
+    window.dispatchEvent(new MouseEvent("pointermove", { clientX: 20, bubbles: true }));
+
+    expect(container.root.getAttribute("data-lg-state")).toBe("number-drag");
+    expect(document.body.classList.contains("lg-number-field-dragging")).toBe(false);
+
+    window.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
+
+    expect(container.root.hasAttribute("data-lg-state")).toBe(false);
   });
 });

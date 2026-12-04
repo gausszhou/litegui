@@ -30,6 +30,7 @@
     "./inspector": "./src/entries/inspector.ts",
     "./tree": "./src/entries/tree.ts",
     "./box": "./src/entries/box.ts",
+    "./container": "./src/entries/container.ts",
     "./complex-list": "./src/entries/complex-list.ts",
     "./context-menu": "./src/entries/context-menu.ts",
     "./dragger": "./src/entries/dragger.ts",
@@ -151,6 +152,10 @@
       "./box": {
         "types": "./dist/types/entries/box.d.ts",
         "import": "./dist/entries/box.js"
+      },
+      "./container": {
+        "types": "./dist/types/entries/container.d.ts",
+        "import": "./dist/entries/container.js"
       },
       "./complex-list": {
         "types": "./dist/types/entries/complex-list.d.ts",

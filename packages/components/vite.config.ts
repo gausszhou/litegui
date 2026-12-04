@@ -19,6 +19,7 @@ const entry = {
   inspector: resolve(__dirname, "src/entries/inspector.ts"),
   tree: resolve(__dirname, "src/entries/tree.ts"),
   box: resolve(__dirname, "src/entries/box.ts"),
+  container: resolve(__dirname, "src/entries/container.ts"),
   "complex-list": resolve(__dirname, "src/entries/complex-list.ts"),
   "context-menu": resolve(__dirname, "src/entries/context-menu.ts"),
   dragger: resolve(__dirname, "src/entries/dragger.ts"),
