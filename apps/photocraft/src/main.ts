@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { CurveEditor, PopupMenu, type CurvePoint, type PopupMenuItem } from "@gausszhou/litegui-components";
+import { CurveEditor, MenuBar, PopupMenu, type CurvePoint, type PopupMenuItem } from "@gausszhou/litegui-components";
 
 import { ART_HEIGHT, ART_WIDTH, createArtwork, createEffectsOverlay, makeThumbnails } from "./artwork";
 import { icon } from "./icons";
@@ -1119,15 +1119,17 @@ function buildMenus(): MenuSpec[] {
 }
 
 function renderMenubar(): void {
-  menubarEl.innerHTML = "";
-  for (const spec of buildMenus()) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "pc-menu-btn";
-    button.textContent = spec.label;
-    button.addEventListener("click", () => openMenuFrom(button, spec.items()));
-    menubarEl.appendChild(button);
-  }
+  const bar = new MenuBar({
+    className: "pc-menubar-nav",
+    itemClassName: "pc-menu-btn",
+    menuOptions: { className: "pc-popup-menu", minWidth: 208, placement: "bottom-start" },
+    menus: buildMenus().map(spec => ({
+      id: spec.label,
+      label: spec.label,
+      items: () => toPopupItems(spec.items())
+    }))
+  });
+  menubarEl.replaceChildren(bar.root);
 }
 
 /* --------------------------------------------------------------- chrome events */
