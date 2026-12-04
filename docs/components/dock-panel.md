@@ -18,8 +18,8 @@ description: 停靠面板：标签栏 + 内容区 + 可拖拽尺寸 + 折叠，�
 
 应用只负责「某个标签要渲染什么」，标签切换、尺寸拖拽与折叠都由组件处理：
 
-- designcraft 的右侧面板（Properties / Pages / Layers / Styles / Swatches）
-- soundcraft 的底部面板（MIDI Editor / Memory Locations / Undo History，带拖拽改高与折叠）
+- designcraft 的右侧面板（Properties / Pages / Layers / Styles / Swatches）——已迁移
+- soundcraft 的底部面板（MIDI Editor / Memory Locations / Undo History，带拖拽改高与折叠）——已迁移
 
 <ComponentDemo name="dock-panel/basic" title="停靠面板：标签切换 / 拖拽尺寸 / 折叠" height="320px" />
 

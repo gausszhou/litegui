@@ -94,10 +94,14 @@ describe("DockPanel", () => {
     expect(panel.body.firstElementChild).toBe(first);
   });
 
-  it("passes extra tab attributes through", () => {
-    const panel = dock({ tabs: [{ id: "pages", label: "Pages", attrs: { "data-action": "dock-tab" } }] });
+  it("passes extra tab attributes and class names through", () => {
+    const panel = dock({
+      tabs: [{ id: "pages", label: "Pages", className: "app-dock-tab", attrs: { "data-action": "dock-tab" } }]
+    });
     const tab = panel.root.querySelector<HTMLElement>('.lg-dock-panel__tab[data-tab="pages"]')!;
     expect(tab.getAttribute("data-action")).toBe("dock-tab");
+    expect(tab.classList.contains("app-dock-tab")).toBe(true);
+    expect(tab.classList.contains("lg-dock-panel__tab")).toBe(true);
   });
 
   it("adds tabs and jumps to them", () => {

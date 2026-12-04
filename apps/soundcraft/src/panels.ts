@@ -2,7 +2,7 @@
 
 import { BEATS_PER_BAR, barsBeatsTicks, clamp, type Clip, type Session, type Track } from "./project";
 import { midiGeometry } from "./editView";
-import { escapeHtml, type BottomTab, type UiState } from "./ui";
+import { escapeHtml, type UiState } from "./ui";
 
 export interface UndoEntry {
   label: string;
@@ -178,35 +178,12 @@ function undoHistory(entries: UndoEntry[], index: number): string {
   </div>`;
 }
 
-export function renderBottomDock(
-  session: Session,
-  ui: UiState,
-  undoEntries: UndoEntry[],
-  undoIndex: number,
-  height: number
-): string {
+/** 底部停靠面板的当前标签内容（标签栏、拖拽与折叠由 DockPanel 负责） */
+export function bottomDockHtml(session: Session, ui: UiState, undoEntries: UndoEntry[], undoIndex: number): string {
   const tab = ui.bottomTab;
-  const body =
-    tab === "midi" ? midiEditor(session, ui) : tab === "memory" ? memoryLocations(session) : undoHistory(undoEntries, undoIndex);
-  return `<section class="sc-dock" id="sc-dock" style="height:${height}px">
-    <div class="sc-dock-splitter" data-dock-resize title="Drag to resize"></div>
-    <nav class="sc-dock-tabs">
-      ${(
-        [
-          ["midi", "MIDI Editor"],
-          ["memory", "Memory Locations"],
-          ["undo", "Undo History"]
-        ] as Array<[BottomTab, string]>
-      )
-        .map(
-          ([id, label]) =>
-            `<button class="sc-dock-tab${tab === id ? " is-active" : ""}" data-action="dock-tab" data-tab="${id}">${label}</button>`
-        )
-        .join("")}
-      <span class="sc-spacer"></span>
-      <span class="sc-dock-hint">Session: ${escapeHtml(session.name)}</span>
-      <button class="sc-dock-collapse" data-action="dock-toggle" title="Collapse">▾</button>
-    </nav>
-    <div class="sc-dock-body" id="sc-dock-body">${body}</div>
-  </section>`;
+  return tab === "midi"
+    ? midiEditor(session, ui)
+    : tab === "memory"
+      ? memoryLocations(session)
+      : undoHistory(undoEntries, undoIndex);
 }
