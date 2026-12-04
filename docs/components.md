@@ -20,4 +20,4 @@ P0 新增的 `Toast`、`Popover`、`PopupMenu`、`Modal`、`NumberField`、`Slid
 `Split` 的可拖拽能力与 `StatusBar` 的 items API 是向后兼容的增量扩展。
 
 P1 新增的 `PropertyPanel`、`ColorPicker` / `SwatchGrid`、`Toolbar` v2、`Outliner`、`CanvasViewport`、
-`CurveEditor`、`RibbonGroup`、`DockPanel` 同为稳定 API；`ImageEditor` 的视图逻辑已改为 `CanvasViewport` 的薄封装，公开 API 不变。
+`CurveEditor`、`RibbonGroup`、`DockPanel`、`MenuBar` 同为稳定 API；`ImageEditor` 的视图逻辑已改为 `CanvasViewport` 的薄封装，公开 API 不变。

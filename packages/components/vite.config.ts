@@ -34,6 +34,7 @@ const entry = {
   "curve-editor": resolve(__dirname, "src/entries/curve-editor.ts"),
   "ribbon-group": resolve(__dirname, "src/entries/ribbon-group.ts"),
   "dock-panel": resolve(__dirname, "src/entries/dock-panel.ts"),
+  "menu-bar": resolve(__dirname, "src/entries/menu-bar.ts"),
   viewport: resolve(__dirname, "src/entries/viewport.ts"),
   icons: resolve(__dirname, "src/entries/icons.ts"),
   toast: resolve(__dirname, "src/entries/toast.ts"),

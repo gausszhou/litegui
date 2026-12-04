@@ -45,6 +45,7 @@
     "./curve-editor": "./src/entries/curve-editor.ts",
     "./ribbon-group": "./src/entries/ribbon-group.ts",
     "./dock-panel": "./src/entries/dock-panel.ts",
+    "./menu-bar": "./src/entries/menu-bar.ts",
     "./viewport": "./src/entries/viewport.ts",
     "./icons": "./src/entries/icons.ts",
     "./toast": "./src/entries/toast.ts",
@@ -210,6 +211,10 @@
       "./dock-panel": {
         "types": "./dist/types/entries/dock-panel.d.ts",
         "import": "./dist/entries/dock-panel.js"
+      },
+      "./menu-bar": {
+        "types": "./dist/types/entries/menu-bar.d.ts",
+        "import": "./dist/entries/menu-bar.js"
       },
       "./viewport": {
         "types": "./dist/types/entries/viewport.d.ts",

@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { DockPanel, HeaderBar, PopupMenu, StatusBar, type PopupMenuItem } from "@gausszhou/litegui-components";
+import { DockPanel, HeaderBar, MenuBar, PopupMenu, StatusBar, type PopupMenuItem } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { AudioEngine, amplitudeToMeter, bounceWav, clipPeaks, trackAmplitude } from "./engine";
 import {
@@ -228,13 +228,13 @@ class SoundCraft {
     brand.innerHTML = `<span class="sc-brand-mark">${icon("waveform", 15)}</span><span class="sc-brand-name">SoundCraft</span>`;
     left.appendChild(brand);
 
-    for (const name of MENUS) {
-      const button = document.createElement("button");
-      button.className = "sc-menu-btn";
-      button.dataset.menu = name;
-      button.textContent = name;
-      left.appendChild(button);
-    }
+    this.menubar = new MenuBar({
+      className: "sc-menubar",
+      itemClassName: "sc-menu-btn",
+      menuOptions: { className: "sc-popup-menu", minWidth: 226, placement: "bottom-start" },
+      menus: MENUS.map(name => ({ id: name, label: name, items: () => this.popupMenuItems(name) }))
+    });
+    this.menubar.appendTo(left);
 
     const right = this.topbar.right;
     const switcher = document.createElement("div");
@@ -854,17 +854,6 @@ class SoundCraft {
 
   /* ------------------------- menus ------------------------- */
 
-  private openMenuFor(name: string, anchor: HTMLElement): void {
-    if (anchor.classList.contains("is-open")) {
-      this.closeMenus();
-      return;
-    }
-    this.closeMenus();
-    anchor.classList.add("is-open");
-    const rect = anchor.getBoundingClientRect();
-    this.openMenuAt(rect.left, rect.bottom + 2, this.buildMenu(name));
-  }
-
   private buildMenu(name: string): MenuItem[] {
     const selectedTrack = trackById(this.session, this.ui.selectedTrack);
     const hasClip = Boolean(this.ui.selectedClip);
@@ -1054,10 +1043,22 @@ class SoundCraft {
     return items;
   }
 
-  private menu: PopupMenu | null = null;
+  private menubar!: MenuBar;
 
+  /** 把应用自己的 MenuItem 转成弹层条目；条目每次打开现算，禁用/勾选跟着当前状态走 */
+  private popupMenuItems(name: string): PopupMenuItem[] {
+    return this.buildMenu(name).map(item => ({
+      label: item.label,
+      shortcut: item.shortcut,
+      checked: item.checked,
+      disabled: item.disabled,
+      separator: item.divider,
+      action: item.action
+    }));
+  }
+
+  /** 右键 / 坐标锚定的临时菜单（不是菜单栏条目，自己管理生命周期） */
   private openMenuAt(x: number, y: number, items: MenuItem[]): void {
-    this.closeMenus();
     const popupItems: PopupMenuItem[] = items.map(item => ({
       label: item.label,
       shortcut: item.shortcut,
@@ -1067,19 +1068,11 @@ class SoundCraft {
       action: item.action
     }));
     const popup = new PopupMenu(popupItems, { className: "sc-popup-menu", minWidth: 226, placement: "bottom-start" });
-    popup.on("close", () => {
-      if (this.menu !== popup) return;
-      this.menu = null;
-      document.querySelectorAll(".sc-menu-btn.is-open").forEach(button => button.classList.remove("is-open"));
-    });
     popup.open({ x, y });
-    this.menu = popup;
   }
 
   private closeMenus(): void {
-    this.menu?.close();
-    this.menu = null;
-    document.querySelectorAll(".sc-menu-btn.is-open").forEach(button => button.classList.remove("is-open"));
+    this.menubar?.close();
   }
 
   /* ------------------------- actions ------------------------- */
@@ -1168,14 +1161,8 @@ class SoundCraft {
 
   private onClick = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
-    if (!target.closest(".sc-menu") && !target.closest("[data-menu]")) this.closeMenus();
     if (target.closest("input, select, textarea")) return;
 
-    const menuButton = target.closest<HTMLElement>("[data-menu]");
-    if (menuButton) {
-      this.openMenuFor(menuButton.dataset.menu ?? "", menuButton);
-      return;
-    }
     const viewButton = target.closest<HTMLElement>("[data-view]");
     if (viewButton) {
       this.setView(viewButton.dataset.view === "mix" ? "mix" : "edit");

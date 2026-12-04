@@ -470,3 +470,36 @@
   font: inherit;
   font-size: 12px;
 }
+
+/* ---------------------------------------------------------------- MenuBar 演示 */
+.doc-demo-menubar-host {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  margin: 6px 0 10px;
+  padding: 0 6px;
+  border: 1px solid var(--lg-color-border);
+  border-radius: var(--lg-radius-sm);
+  background: var(--lg-color-panel-2);
+}
+
+.doc-demo-menubar {
+  --lg-menu-hover: rgba(0, 0, 0, 0.06);
+  --lg-menu-active: rgba(71, 114, 179, 0.16);
+  --lg-color-text-muted: #4a4f57;
+  --lg-color-text-strong: #14181f;
+}
+
+.dark .doc-demo-menubar {
+  --lg-menu-hover: rgba(255, 255, 255, 0.1);
+  --lg-menu-active: rgba(71, 114, 179, 0.35);
+  --lg-color-text-muted: #b8b8b8;
+  --lg-color-text-strong: #f0f0f0;
+}
+
+.doc-demo-menubar__item {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: var(--lg-radius-sm);
+}
