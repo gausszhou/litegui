@@ -10,6 +10,7 @@ import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
 import {
+  Container,
   Console,
   ContextMenu,
   Dialog,
@@ -18,6 +19,7 @@ import {
   StatusBar,
   Tabs,
   type PopupMenuItem
+
 } from "@gausszhou/litegui-components";
 
 import { CommandEngine, type CommandHost, type LogKind } from "./commands";
@@ -108,7 +110,8 @@ declare global {
 
 const app = document.querySelector<HTMLElement>("#app");
 if (!app) throw new Error("#app missing");
-app.innerHTML = `<div class="cad-app" id="cad-app">
+const container = new Container({ parent: app });
+container.root.innerHTML = `<div class="cad-app" id="cad-app">
   <header class="cad-titlebar">
     <div class="cad-titlebar__quick">
       <button class="cad-quick-btn" data-action="new" title="New drawing (Ctrl+N)">${icon("new", 15)}</button>

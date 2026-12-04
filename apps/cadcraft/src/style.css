@@ -1792,3 +1792,12 @@ select:focus-visible {
     display: none;
   }
 }
+
+/* 应用根容器：铺满 #app，并沿用应用自己的排版（容器默认 13px / 1.45 让位于应用基线） */
+#app > .lg-container {
+  height: 100%;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
