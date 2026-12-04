@@ -231,15 +231,13 @@ button {
   border-radius: 2px;
 }
 
-.ac-menubar__item:hover,
-.ac-menubar__item.is-open {
+.ac-menubar__item:hover {
   background: var(--ac-panel-2);
   color: #f0eff3;
 }
 
-.ac-menubar__panel {
-  position: absolute;
-  z-index: 60;
+/* 菜单弹层：组件 PopupMenu 的皮肤（保留 ac 的深色面板观感） */
+.ac-popup-menu {
   min-width: 216px;
   padding: 4px;
   background: #232228;
@@ -248,55 +246,40 @@ button {
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
 }
 
-.ac-menubar__entry {
-  display: flex;
-  align-items: center;
-  width: 100%;
+.ac-popup-menu .lg-popup-menu__item {
   height: 24px;
   padding: 0 8px 0 2px;
-  border: 0;
   border-radius: 2px;
-  background: transparent;
   color: #d2d1d8;
   font-size: 11.5px;
-  text-align: left;
 }
 
-.ac-menubar__entry:hover:not(:disabled) {
+.ac-popup-menu .lg-popup-menu__item:hover:not(:disabled) {
   background: var(--ac-accent);
   color: #fff;
 }
 
-.ac-menubar__entry:disabled {
+.ac-popup-menu .lg-popup-menu__item:disabled {
   color: var(--ac-dim);
-  cursor: default;
 }
 
-.ac-menubar__entry.is-danger {
+.ac-popup-menu .lg-popup-menu__item--danger {
   color: var(--ac-danger);
 }
 
-.ac-menubar__mark {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  flex: 0 0 16px;
-  color: currentColor;
-}
-
-.ac-menubar__label {
-  flex: 1 1 auto;
-  white-space: nowrap;
-}
-
-.ac-menubar__key {
+.ac-popup-menu .lg-popup-menu__shortcut {
   margin-left: 20px;
   color: var(--ac-muted);
   font-size: 10.5px;
 }
 
-.ac-menubar__entry:hover:not(:disabled) .ac-menubar__key {
+.ac-popup-menu .lg-popup-menu__item:hover:not(:disabled) .lg-popup-menu__shortcut {
   color: rgba(255, 255, 255, 0.75);
+}
+
+.ac-menubar__item.is-active {
+  background: var(--ac-panel-2);
+  color: #f0eff3;
 }
 
 .ac-menubar__sep {

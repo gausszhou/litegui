@@ -7,10 +7,23 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { StatusBar } from "@gausszhou/litegui-components";
 import { EASE_PRESETS, type EaseId } from "./easing";
 import { icon } from "./icons";
-import { MenuBar, type MenuEntry, type MenuSpec } from "./menus";
+import { MenuBar, StatusBar, type PopupMenuItem } from "@gausszhou/litegui-components";
+import type { MenuEntry, MenuSpec } from "./menus";
+
+/** 菜单条目：app 模型 → 组件条目（key → shortcut，danger 保留） */
+function toPopupItem(entry: MenuEntry): PopupMenuItem {
+  return {
+    label: entry.label,
+    shortcut: entry.key,
+    checked: entry.checked,
+    disabled: entry.disabled,
+    separator: entry.separator,
+    danger: entry.danger,
+    action: entry.action
+  };
+}
 import {
   LAYER_COLORS,
   activeScene,
@@ -331,6 +344,8 @@ class AniCraftApp {
 
   /* ------------------------------------------------------------------ 菜单 */
 
+  /* ------------------------------------------------------------------ 菜单 */
+
   private buildMenuBar(): void {
     const menus: MenuSpec[] = [
       { label: "File", items: () => this.fileMenu() },
@@ -342,8 +357,17 @@ class AniCraftApp {
       { label: "Window", items: () => this.windowMenu() },
       { label: "Help", items: () => this.helpMenu() }
     ];
-    this.menubar = new MenuBar(menus);
-    q<HTMLElement>("#ac-menubar").appendChild(this.menubar.root);
+    this.menubar = new MenuBar({
+      className: "ac-menubar",
+      itemClassName: "ac-menubar__item",
+      menuOptions: { className: "ac-popup-menu", minWidth: 216, placement: "bottom-start" },
+      menus: menus.map((menu, index) => ({
+        id: `menu-${index}`,
+        label: menu.label,
+        items: () => menu.items().map(toPopupItem)
+      }))
+    });
+    q<HTMLElement>("#ac-menubar").replaceChildren(this.menubar.root);
   }
 
   private fileMenu(): MenuEntry[] {
@@ -1760,7 +1784,7 @@ class AniCraftApp {
     if (event.key === "Escape") {
       if (document.querySelector(".ac-modal-backdrop")) return;
       if (this.palette.isOpen()) return;
-      if (this.menubar.isOpen()) return;
+      if (this.menubar.isOpen) return;
       closeMenu();
       if (!this.stage.cancelPending()) {
         this.setSelection(null);
