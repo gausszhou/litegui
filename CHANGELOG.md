@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Inspector 进入废弃期（计划 2.0 移除）
+
+三个应用的属性面板迁移完成后，`Inspector` 不再有仓库内依赖，正式进入废弃期：
+
+- 命名导出、`./inspector` 子路径入口与 `LiteGUI.Inspector` 静态成员标注 `@deprecated`，不打印运行时警告；
+- 新增 [Inspector 删除计划](/design/inspector-removal)：盘点 components / elements / vue 三包的依赖
+  （含 `<lg-inspector>`、`LiteGuiInspector`）、1.2 废弃 → 1.3 可选包装 → 2.0 删除的排期、逐项删除清单、
+  验收命令与风险对策；
+- 文档同步：[实验性组件](/experimental) 加废弃横幅，`API 稳定性`、组件总览与 ROADMAP 链接到计划。
+
+`Inspector` 本体、样式与测试在 1.2.x 保持不变；2.0 删除时按计划清单一次性清理。
+
 ### Ruler 标尺组件
 
 新增 `Ruler`：水平 / 垂直标尺，负责刻度、区间与指针标记，画布内容仍归应用。designcraft / vectorcraft /

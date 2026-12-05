@@ -21,7 +21,9 @@ LiteGUI 使用 [Semantic Versioning](https://semver.org/)：
 
 ## Experimental
 
-`Inspector`、`ContextMenu`、`Dragger`、`LineEditor`、`ComplexList`、`Viewport` 暂不承诺 API 稳定，可能在 minor 版本调整。
+`Inspector` 是唯一仍标记为 experimental 的组件，且自 **1.2.0** 起进入废弃期：只修阻塞性 bug、不新增能力，
+计划在 **2.0.0** 移除（见 [Inspector 删除计划](/design/inspector-removal)）。其余当年同批 experimental 的组件
+（`Tree`、`ContextMenu`、`Dragger`、`LineEditor`、`ComplexList`、`Viewport`）均已转正。
 
 `Tree` 自 1.2 起转为稳定：去掉 `@ts-nocheck`、纳入覆盖率与单元测试、补齐[文档页](/components/tree)。
 

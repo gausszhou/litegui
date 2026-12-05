@@ -74,6 +74,7 @@ export class LiteGUI {
   static ComplexList = ComplexList;
   // Inspector 与 Tree 依赖本命名空间（sizeToCSS、trigger、Dragger 等），由入口
   // `src/index.ts` 挂载，避免 litegui.ts ↔ components 形成循环依赖。
+  /** @deprecated 自 1.2 起废弃、计划在 2.0 移除，请改用 {@link PropertyPanel}。 */
   declare static Inspector: typeof InspectorComponent;
   declare static Tree: typeof TreeComponent;
 
