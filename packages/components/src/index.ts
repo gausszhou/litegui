@@ -14,6 +14,8 @@ export { LiteGUI };
 // 按组件子路径（`@gausszhou/litegui-components/table`）仍然可用，适合只要单个组件的场景。
 export { Area } from "./components/Area";
 export { LiteBox } from "./components/Box";
+export { Container } from "./components/Container";
+export type { ContainerOptions, ContainerTheme } from "./components/Container";
 export { Button } from "./components/Button";
 export type { ButtonOptions } from "./components/Button";
 export { Checkbox } from "./components/Checkbox";

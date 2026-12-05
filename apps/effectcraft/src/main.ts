@@ -1,7 +1,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, Modal, PopupMenu, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
+import {
+  Container, HeaderBar, Modal, PopupMenu, ToastHost, type PopupMenuItem 
+} from "@gausszhou/litegui-components";
 import {
   EFFECTS,
   EFFECT_CATEGORY_ORDER,
@@ -339,7 +341,8 @@ class EffectCraft {
   private projectInput!: HTMLInputElement;
 
   start(): void {
-    el("#app").innerHTML = MOUNT;
+    const container = new Container({ parent: el<HTMLElement>("#app") });
+    container.root.innerHTML = MOUNT;
     this.stageCanvas = el<HTMLCanvasElement>("#ec-stage");
     this.stageCtx = this.stageCanvas.getContext("2d")!;
     this.stageWrap = el("#ec-stage-wrap");

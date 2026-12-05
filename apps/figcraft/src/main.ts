@@ -8,7 +8,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, MenuBar } from "@gausszhou/litegui-components";
+import {
+  Container, HeaderBar, MenuBar 
+} from "@gausszhou/litegui-components";
 import {
   TYPE_LABEL,
   cloneNode,
@@ -139,7 +141,8 @@ export class FigCraftApp implements StageHost, PanelHost {
   start(): void {
     const app = document.querySelector<HTMLElement>("#app");
     if (!app) throw new Error("缺少 #app 挂载点");
-    app.innerHTML = `
+    const container = new Container({ parent: app });
+container.root.innerHTML = `
       <div class="fc-app">
         <div class="fc-topbar-slot" id="fc-topbar"></div>
         <div class="fc-body">

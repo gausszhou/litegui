@@ -65,6 +65,9 @@
 	user-select: none;
 }
 
+/* 容器内的拖动状态见 `.lg-container[data-lg-state="number-drag"]`（Container.scss）；
+ * 下面的 body.* 规则保留给没有容器的旧页面。 */
+
 body.lg-number-field-dragging {
 	cursor: ew-resize;
 	user-select: none;

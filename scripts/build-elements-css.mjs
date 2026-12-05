@@ -21,7 +21,10 @@ const outDir = join(root, "packages/elements/src/styles/generated");
 
 const compiled = sass.compile(source, { style: "expanded" });
 
-const tokens = compiled.css.match(/:root(?:\[[^\]]*\])?\s*\{[^}]*\}/g) ?? [];
+const tokens =
+  compiled.css.match(
+    /:root(?:\[[^\]]*\])?\s*\{[^}]*\}|\.lg-container\[data-lg-theme=(?:"[^"]*"|[^\]]+)\]\s*\{[^}]*\}/g
+  ) ?? [];
 
 const result = await postcss([
   {
@@ -38,6 +41,8 @@ const result = await postcss([
           // 文档级 reset 与主题变量不进 shadow 样式
           if (/^(html|body)(\W|$)/.test(text)) continue;
           if (text === ":root" || text.startsWith(":root[")) continue;
+          // 容器级主题锚点只在 light DOM 里匹配，shadow 内没有意义
+          if (text.startsWith(".lg-container[")) continue;
           kept.push(text);
         }
         if (!kept.length) rule.remove();

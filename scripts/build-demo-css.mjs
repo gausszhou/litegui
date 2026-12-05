@@ -2,7 +2,7 @@
 /**
  * 生成文档站专用的 LiteGUI 演示样式：
  *   1. 编译 packages/components/src/styles/index.scss；
- *   2. 给所有选择器加 `.lg-demo` 前缀（`:root` 主题变量保持全局），
+ *   2. 给所有选择器加 `.lg-container` 前缀（主题 token 与容器自身样式保持全局），
  *      并丢弃 body/html 级别的全局 reset，避免污染 VitePress；
  *   3. 输出到 docs/.vitepress/theme/generated/litegui-demo.css。
  *
@@ -19,7 +19,7 @@ import * as sass from "sass";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const source = join(root, "packages/components/src/styles/index.scss");
 const outFile = join(root, "docs/.vitepress/theme/generated/litegui-demo.css");
-const PREFIX = ".lg-demo";
+const PREFIX = ".lg-container";
 
 const compiled = sass.compile(source, { style: "expanded" });
 
@@ -36,8 +36,9 @@ const result = await postcss([
           for (const selector of parsed.nodes) {
             const text = selector.toString().trim();
             if (!text) continue;
-            // 主题 token 保持全局：变量名都带 --lg- 前缀，不会和站点冲突
-            if (text === ":root" || text.startsWith(":root[")) {
+            // 主题 token 与容器自身样式保持全局：变量名都带 --lg- 前缀，
+            // `.lg-container` 规则本来就只作用于演示容器，不能再加一层前缀。
+            if (text === ":root" || text.startsWith(":root[") || text.startsWith(".lg-container")) {
               selectors.push(text);
               continue;
             }

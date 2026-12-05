@@ -1,7 +1,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar, PopupMenu, StatusBar, ToastHost, type PopupMenuItem } from "@gausszhou/litegui-components";
+import {
+  Container, HeaderBar, PopupMenu, StatusBar, ToastHost, type PopupMenuItem 
+} from "@gausszhou/litegui-components";
 import { CITATIONS, COMMENTS, DOC_THEMES, DOC_TITLE, PAGE_COLORS, PAGE_ONE, PAGE_TWO, STYLE_PRESETS } from "./content";
 import {
   acceptChange,
@@ -201,7 +203,8 @@ const THEME_ACCENTS: Record<string, string> = {
 
 const app = q<HTMLDivElement>(document, "#app");
 
-app.innerHTML = `
+const container = new Container({ parent: app });
+container.root.innerHTML = `
   <div class="wc-app" id="wc-app">
     <div class="wc-titlebar-slot" id="titlebar-slot"></div>
 

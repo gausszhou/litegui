@@ -5,6 +5,20 @@ description: LiteGUI 版本变更
 
 # 更新日志
 
+## 1.2.0
+
+容器化（Container）：
+
+- 新增 `Container`（`.lg-container`）：主题作用域、13px / 18.85px 排版基线、页面级 reset、浮层宿主；
+  `activate()` / `dispose()` 显式接管与恢复全局根，容器自带 `.lg-modal-backdrop`
+- 主题 token 改为 `lg-theme-dark/light` mixin，锚点扩为 `:root` 与 `.lg-container[data-lg-theme]` 两类；
+  删除 34 条祖先选择器覆盖，暗/亮容器可嵌套
+- 新增 `--lg-line-height: 1.45`；Shadow DOM 下的亮色组件 token 恢复
+- `Split` / `NumberField` 拖拽态写入最近容器（无容器时保留 body 回退）
+- 新增 `@gausszhou/litegui-components/container` 子路径与 Container 文档页
+- 文档站 demo 改用容器作用域；18 个示例应用全部迁移完成（逐个应用提交，截图逐应用回归）
+
+
 ## 1.1.0
 
 工程改造：

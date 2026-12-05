@@ -1,0 +1,74 @@
+/* Container — 应用根容器（`.lg-container`）。
+ *
+ * 这里只放“页面级 / 会被继承”的样式：排版基线、box-sizing、user-select、滚动条、交互态。
+ * 布局由调用方决定（容器不设尺寸、不裁剪、不生成内部包裹层）。
+ * 主题 token 定义在 blender.scss 的 `@mixin lg-theme-*` 中，由 `.lg-container[data-lg-theme]` 复用。
+ * 旧 `.lg-app` / `.lg-app__wrap` / `.lg-app__main` 保持不变，属于 legacy API。
+ */
+
+.lg-container {
+	position: relative;
+	isolation: isolate;
+	box-sizing: border-box;
+	background: var(--lg-color-bg);
+	color: var(--lg-color-text);
+	font-family: var(--lg-font);
+	font-size: var(--lg-font-size);
+	line-height: var(--lg-line-height, 1.45);
+	user-select: none;
+}
+
+.lg-container *,
+.lg-container *::before,
+.lg-container *::after {
+	box-sizing: border-box;
+}
+
+/* 控件和可编辑区域仍要能选中文本 */
+.lg-container :where(input, textarea, select, [contenteditable="true"]) {
+	user-select: text;
+}
+
+/* 滚动条：容器自身与后代分别声明，::-webkit-scrollbar 不能靠继承生效 */
+.lg-container {
+	scrollbar-width: thin;
+	scrollbar-color: var(--lg-color-scrollbar-thumb) var(--lg-color-scrollbar-track);
+}
+
+.lg-container::-webkit-scrollbar,
+.lg-container ::-webkit-scrollbar {
+	width: 9px;
+	height: 9px;
+	background: var(--lg-color-scrollbar-track);
+}
+
+.lg-container::-webkit-scrollbar-thumb,
+.lg-container ::-webkit-scrollbar-thumb {
+	background: var(--lg-color-scrollbar-thumb);
+	border-radius: 8px;
+}
+
+.lg-container::-webkit-scrollbar-corner,
+.lg-container ::-webkit-scrollbar-corner {
+	background: var(--lg-color-scrollbar-track);
+}
+
+/* 交互态：由 Split / NumberField 写在最近的容器上，避免全页生效 */
+.lg-container[data-lg-state="split-resize-x"] {
+	cursor: col-resize;
+	user-select: none;
+}
+
+.lg-container[data-lg-state="split-resize-y"] {
+	cursor: row-resize;
+	user-select: none;
+}
+
+.lg-container[data-lg-state="number-drag"] {
+	cursor: ew-resize;
+	user-select: none;
+}
+
+.lg-container[data-lg-state="number-drag"] * {
+	cursor: ew-resize !important;
+}

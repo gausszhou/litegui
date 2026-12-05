@@ -1,6 +1,8 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
+import { Container } from "@gausszhou/litegui-components";
+
 import { cloneDoc, createFieldNotes, createShowcase, nextId, pageLabel, rotatePage } from "./document";
 import { buildPdf, downloadPdf, type ExportPage } from "./export";
 import { icon, type IconName } from "./icons";
@@ -239,7 +241,8 @@ function redo(): void {
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("#app missing");
 
-app.innerHTML = `
+const container = new Container({ parent: app });
+container.root.innerHTML = `
   <div class="pf-app" id="pf-app">
     <header class="pf-titlebar">
       <div class="pf-traffic" aria-hidden="true">

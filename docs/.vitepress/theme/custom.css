@@ -48,12 +48,33 @@
 
 .lg-demo {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   padding: 16px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 8px;
-  background: var(--lg-color-bg);
-  color: var(--lg-color-text);
+  background: var(--vp-c-bg-soft);
   font-family: var(--lg-font);
+}
+
+/* 真正的组件作用域：主题、排版、页面级 reset 都在这里 */
+.lg-demo > .lg-container {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--vp-c-divider);
+}
+
+.lg-demo-host-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lg-demo-host-split > .lg-container {
+  width: 300px;
+  min-height: 200px;
 }
 
 .lg-demo-loading,
@@ -502,4 +523,13 @@
   padding: 0 10px;
   font-size: 12px;
   border-radius: var(--lg-radius-sm);
+}
+
+.doc-container-host {
+  width: 300px;
+  height: 200px;
+}
+
+.doc-container-host > .lg-container {
+  height: 100%;
 }

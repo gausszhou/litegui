@@ -1,5 +1,52 @@
 # Changelog
 
+## 1.2.0 (2026-12-05)
+
+### Added
+
+- **`Container`（`.lg-container`）**：应用根容器。把主题 token、13px / 18.85px 排版基线、
+  `box-sizing`、`user-select`、滚动条与拖拽态限制在容器子树里；`theme` 选项写 `data-lg-theme`，
+  未设置时继承页面。
+- `Container.activate()`：显式把容器登记为 `getRoot()` / `getContent()` / `getModalBackground()` 的目标，
+  返回撤销函数；`dispose()` 撤销并移除。容器自带懒显示的 `.lg-modal-backdrop`。
+- `@gausszhou/litegui-core`：`findContainer()`（穿透 Shadow DOM）、`setContainerState()`、
+  `activateRootScope()`（撤销时只还原仍属于本次作用域的值）。
+- `@gausszhou/litegui-components/container` 子路径入口与主入口导出。
+- 文档站新增 [Container](/components/container) 页面与两个 demo（同页 dark/light、`activate()` 后的容器内 Dialog）。
+
+### Changed
+
+- 主题 token 改为 `@mixin lg-theme-dark` / `lg-theme-light`，锚点扩为四个：
+  `:root`、`:root[data-lg-theme="light"]`、`.lg-container[data-lg-theme="dark|light"]`。
+- 删除 34 条 `:root[data-lg-theme="light"] .lg-x` 祖先选择器覆盖，改为组件级 token
+  （toolbar / timeline / text-editor / image-editor / node-editor / viewport）；
+  组件只读取 token 并保留暗色兜底，暗/亮容器可嵌套。
+- 新增 `--lg-line-height: 1.45`（13 × 1.45 = 18.85px）。
+- `Split` / `NumberField` 的拖拽交互态优先写入最近容器（`data-lg-state`），
+  没有容器时仍回退到原来的 `body` 类，未迁移应用行为不变。
+- 文档站 demo 作用域从 `.lg-demo` 切到 `.lg-container`；`ComponentDemo` 新增 `theme` 属性。
+- **18 个示例应用全部迁移到 `Container`**（逐个应用一个提交）：vscode、blender、photocraft、filmcraft、
+  vectorcraft、lightcraft、cadcraft、gridcraft、wordcraft、pdfcraft、deckcraft、soundcraft、
+  materialcraft、texturecraft、figcraft、anicraft、effectcraft、designcraft。
+  每个应用在 `#app` 内创建容器、应用 DOM 渲染进 `container.root`，并在应用样式里让容器继承原有的
+  字体/行高/颜色（designcraft 保留 11px / normal，其他应用保留各自的 11–13px 基线）。
+- 视觉回归：迁移前后整页截图逐应用比对，16 个应用 AE=0；effectcraft / materialcraft / vectorcraft
+  只有动态计数/画布区域少量像素差，无布局变化。
+- 文档站 `/vue` 页的 11 个 demo 外层补 `lg-container`，与新的作用域一致。
+
+### Fixed
+
+- Shadow DOM 下浅色主题的组件级 token 现在从 `tokens.css` 的容器锚点继承；
+  `build-elements-css.mjs` 会收集 `.lg-container[data-lg-theme]` 块，并从 shadow 样式中剔除容器选择器。
+- 同页多应用/嵌套主题：主题以最近的锚点为准，不再依赖 `html` 祖先。
+
+### Compatibility
+
+- `LiteGUI.init()` 与 `.lg-app` / `.lg-app__wrap` / `.lg-app__main` 不变，属于 legacy API。
+- `new Container()` 不写任何全局状态；只有 `activate()` 会登记全局根。
+- 未迁移的 16 个应用零改动、零样式变化。
+
+
 ## 1.1.0 (2026-12-02)
 
 自 `1.0.1` 起累积的版本：通用 UI 原语（P0）、P1 组件（PropertyPanel / ColorPicker / Toolbar v2 / Outliner）、

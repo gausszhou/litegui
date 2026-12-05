@@ -74,6 +74,9 @@
 	outline-offset: 1px;
 }
 
+/* 容器内的拖动状态见 `.lg-container[data-lg-state]`（Container.scss）；
+ * 下面的 body.* 规则保留给没有容器的旧页面。 */
+
 body.lg-split-resizing-x {
 	cursor: col-resize;
 	user-select: none;

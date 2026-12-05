@@ -7,7 +7,9 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { HeaderBar } from "@gausszhou/litegui-components";
+import {
+  Container, HeaderBar 
+} from "@gausszhou/litegui-components";
 import { SlideCanvas } from "./canvas";
 import {
   DEFAULT_SIZE,
@@ -184,7 +186,8 @@ class DeckCraftApp {
   constructor() {
     const appRoot = document.getElementById("app");
     if (!appRoot) throw new Error("#app missing");
-    appRoot.innerHTML = SHELL;
+    const container = new Container({ parent: appRoot });
+    container.root.innerHTML = SHELL;
     this.dom = {
       app: document.getElementById("dc-app")!,
       topbar: document.getElementById("dc-topbar")!,

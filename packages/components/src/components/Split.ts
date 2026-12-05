@@ -1,4 +1,4 @@
-import { EventMitter } from "@gausszhou/litegui-core";
+import { EventMitter, findContainer } from "@gausszhou/litegui-core";
 
 interface SplitOptions {
   id?: string;
@@ -170,10 +170,13 @@ export class Split extends EventMitter {
     const containerSize = this.axisSize(this.root);
     const pairTotal = startPrevious + startNext;
     const min = Math.min(this.minSectionSize, pairTotal / 2);
+    // 交互态优先写在最近的容器上；没有容器时回退到旧的全局 body 类（兼容未迁移的应用）
+    const container = findContainer(this.root);
     const body = document.body;
 
     bar.classList.add("lg-split__bar--active");
-    body.classList.add(this.vertical ? "lg-split-resizing-y" : "lg-split-resizing-x");
+    if (container) container.setAttribute("data-lg-state", this.vertical ? "split-resize-y" : "split-resize-x");
+    else body.classList.add(this.vertical ? "lg-split-resizing-y" : "lg-split-resizing-x");
     bar.setPointerCapture?.(event.pointerId);
 
     const onMove = (moveEvent: PointerEvent) => {
@@ -187,7 +190,8 @@ export class Split extends EventMitter {
 
     const finish = () => {
       bar.classList.remove("lg-split__bar--active");
-      body.classList.remove("lg-split-resizing-x", "lg-split-resizing-y");
+      if (container) container.removeAttribute("data-lg-state");
+      else body.classList.remove("lg-split-resizing-x", "lg-split-resizing-y");
       window.removeEventListener("pointermove", onMove, true);
       window.removeEventListener("pointerup", finish, true);
       window.removeEventListener("pointercancel", finish, true);

@@ -1,4 +1,4 @@
-import { EventMitter } from "@gausszhou/litegui-core";
+import { EventMitter, findContainer } from "@gausszhou/litegui-core";
 
 export interface NumberFieldChangeMeta {
   /** 拖拽/输入过程中的实时值（未提交） */
@@ -54,6 +54,7 @@ export class NumberField extends EventMitter {
   private startX = 0;
   private startValue = 0;
   private pointerId: number | null = null;
+  private dragContainer: HTMLElement | null = null;
   private cleanupDrag: Array<() => void> = [];
 
   constructor(valueOrOptions: number | NumberFieldOptions = 0, options: NumberFieldOptions = {}) {
@@ -238,7 +239,9 @@ export class NumberField extends EventMitter {
         this.scrubbing = true;
         this.input.blur();
         this.root.classList.add("lg-number-field--scrubbing");
-        document.body.classList.add("lg-number-field-dragging");
+        this.dragContainer = findContainer(this.root);
+        if (this.dragContainer) this.dragContainer.setAttribute("data-lg-state", "number-drag");
+        else document.body.classList.add("lg-number-field-dragging");
         this.input.setPointerCapture?.(this.pointerId!);
       }
       moveEvent.preventDefault();
@@ -263,7 +266,12 @@ export class NumberField extends EventMitter {
       this.dragging = false;
       this.pointerId = null;
       this.root.classList.remove("lg-number-field--scrubbing");
-      document.body.classList.remove("lg-number-field-dragging");
+      if (this.dragContainer) {
+        this.dragContainer.removeAttribute("data-lg-state");
+        this.dragContainer = null;
+      } else {
+        document.body.classList.remove("lg-number-field-dragging");
+      }
       if (this.scrubbing) {
         this.scrubbing = false;
         this.options.onChange?.(this.currentValue, { live: false });

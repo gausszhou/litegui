@@ -54,6 +54,7 @@ export default defineConfig({
             text: "布局",
             collapsed: false,
             items: [
+              { text: "Container", link: "/components/container" },
               { text: "Area", link: "/components/area" },
               { text: "Box", link: "/components/box" },
               { text: "Panel", link: "/components/panel" },
