@@ -1028,47 +1028,6 @@ kbd {
   padding-bottom: 90px;
 }
 
-/* 区块 */
-.fc-section {
-  border-bottom: 1px solid var(--fc-border-soft);
-  padding: 0 12px 12px;
-}
-
-.fc-section__header {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: 34px;
-}
-
-.fc-section__title {
-  margin: 0;
-  color: var(--fc-text);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
-}
-
-.fc-section__tools,
-.fc-section__actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 1px;
-}
-
-.fc-section__tools .fc-icon-button,
-.fc-section__actions .fc-icon-button {
-  width: 22px;
-  height: 22px;
-}
-
-.fc-section__caret {
-  display: grid;
-  place-items: center;
-  color: var(--fc-text-dim);
-}
-
 .fc-subsection {
   display: flex;
   align-items: center;
@@ -1109,7 +1068,6 @@ kbd {
 }
 
 .fc-grid-2,
-.fc-grid-3,
 .fc-grid-4 {
   display: grid;
   gap: 6px;
@@ -1120,25 +1078,8 @@ kbd {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.fc-grid-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .fc-grid-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.fc-inline-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.fc-inline-actions {
-  display: flex;
-  gap: 2px;
-  margin-left: auto;
 }
 
 .fc-number {
@@ -1207,17 +1148,6 @@ kbd {
   flex: 0 0 auto;
 }
 
-.fc-size-modes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 6px;
-}
-
-.fc-size-modes .fc-select {
-  width: 100%;
-}
-
 .fc-segmented {
   display: inline-flex;
   align-items: center;
@@ -1248,50 +1178,6 @@ kbd {
   background: var(--fc-accent);
   color: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-
-.fc-toggle {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 4px 0;
-  color: var(--fc-text-muted);
-  font-size: 10.5px;
-  cursor: pointer;
-}
-
-.fc-toggle input {
-  display: none;
-}
-
-.fc-toggle__track {
-  position: relative;
-  width: 26px;
-  height: 15px;
-  border-radius: 8px;
-  background: var(--fc-panel-2);
-  transition: background 0.15s ease;
-  flex: 0 0 auto;
-}
-
-.fc-toggle__track::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: 2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform 0.15s ease;
-}
-
-.fc-toggle input:checked + .fc-toggle__track {
-  background: var(--fc-accent);
-}
-
-.fc-toggle input:checked + .fc-toggle__track::after {
-  transform: translateX(11px);
 }
 
 /* 自动布局 */
@@ -1368,30 +1254,6 @@ kbd {
 .fc-align-row__group .fc-icon-button {
   width: 22px;
   height: 22px;
-}
-
-/* 页面信息 & 多选 */
-.fc-page-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.fc-page-info__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: 4px;
-  background: var(--fc-input);
-  color: var(--fc-text-muted);
-  font-size: 10.5px;
-}
-
-.fc-page-info__row strong {
-  color: var(--fc-text);
-  font-weight: 500;
 }
 
 .fc-shortcut-list {
@@ -3108,4 +2970,180 @@ kbd {
   font-size: inherit;
   line-height: inherit;
   color: inherit;
+}
+
+/* ---------------- 检查器：PropertyPanel 桥接 ----------------
+ * 分区/字段/控件由 PropertyPanel 渲染，这里把 LiteGUI 的 token 映射到 figcraft
+ * 的配色与密度，并让分区外观保持 Figma 风格（无折叠、无卡片）。
+ */
+.fc-inspector.pc-insp-panel {
+  height: 100%;
+  padding-bottom: 90px;
+  background: var(--fc-panel);
+  --lg-font-size-sm: 11px;
+  --lg-font-size-xs: 10px;
+  --lg-radius-sm: 4px;
+  --lg-color-surface: var(--fc-panel);
+  --lg-color-surface-raised: var(--fc-hover);
+  --lg-color-header: var(--fc-panel);
+  --lg-color-border: var(--fc-border);
+  --lg-color-border-subtle: var(--fc-border-soft);
+  --lg-color-input: var(--fc-input);
+  --lg-color-text: var(--fc-text);
+  --lg-color-text-strong: var(--fc-text);
+  --lg-color-text-muted: var(--fc-text-dim);
+  --lg-color-accent: var(--fc-accent);
+}
+
+.fc-inspector .lg-property-panel__section {
+  border-bottom: 1px solid var(--fc-border-soft);
+  padding: 0 12px 12px;
+}
+
+.fc-inspector .lg-property-panel__section-header {
+  height: 34px;
+  padding: 0;
+  gap: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.fc-inspector .lg-property-panel__section-header:hover {
+  background: transparent;
+}
+
+.fc-inspector .lg-property-panel__section-chevron {
+  display: none;
+}
+
+.fc-inspector .lg-property-panel__section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  color: var(--fc-text);
+}
+
+.fc-inspector .lg-property-panel__section-actions {
+  gap: 1px;
+}
+
+.fc-inspector .lg-property-panel__section-action {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 4px;
+  color: var(--fc-text-dim);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.fc-inspector .lg-property-panel__section-action:hover {
+  background: var(--fc-hover);
+  color: var(--fc-text);
+}
+
+.fc-inspector .lg-property-panel__section-body {
+  gap: 6px;
+  padding: 0;
+}
+
+.fc-inspector .lg-property-panel__row {
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 5px;
+  min-height: 24px;
+}
+
+.fc-inspector .lg-property-panel__row:has(> .lg-property-panel__label:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fc-inspector .lg-property-panel__label {
+  font-size: 10px;
+  color: var(--fc-text-dim);
+}
+
+.fc-inspector .lg-property-panel__label:empty {
+  display: none;
+}
+
+.fc-inspector .lg-property-panel__custom {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.fc-inspector .fc-panel-widget {
+  width: 100%;
+  min-width: 0;
+}
+
+.fc-inspector .fc-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.fc-inspector .lg-property-panel__select,
+.fc-inspector .lg-property-panel__text {
+  height: 24px;
+  padding: 0 5px;
+  border-color: transparent;
+  border-radius: 4px;
+  background: var(--fc-input);
+  font-size: 10.5px;
+}
+
+.fc-inspector .lg-property-panel__select:hover,
+.fc-inspector .lg-property-panel__text:hover {
+  border-color: var(--fc-input-border);
+}
+
+.fc-inspector .lg-property-panel__textarea {
+  padding: 4px 5px;
+  border-color: transparent;
+  border-radius: 4px;
+  background: var(--fc-input);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.fc-inspector .lg-property-panel__readonly {
+  font-size: 10.5px;
+  color: var(--fc-text-muted);
+  white-space: normal;
+}
+
+.fc-inspector .lg-property-panel__toggle {
+  appearance: none;
+  position: relative;
+  width: 30px;
+  height: 17px;
+  border-radius: 9px;
+  background: var(--fc-input-border);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.fc-inspector .lg-property-panel__toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+
+.fc-inspector .lg-property-panel__toggle:checked {
+  background: var(--fc-accent);
+}
+
+.fc-inspector .lg-property-panel__toggle:checked::after {
+  transform: translateX(13px);
+}
+
+.fc-inspector .fc-hint {
+  margin: 2px 0 0;
 }

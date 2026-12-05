@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### FigCraft 检查器迁移到 PropertyPanel
+
+figcraft 右侧的设计 / 原型 / 开发三个检查器原是 `panels.ts` 里 1200 多行手写 DOM，现在分区与字段交给 `PropertyPanel`：
+
+- 设计：对齐、位置与尺寸、自动布局、外观、文本、组件实例、组件、填充、描边、效果、导出共 17 种分区
+  （按选中对象组合）；无选中时的页面 / 快速开始 / 文件信息，以及多选面板同样 schema 化；
+- 原型：交互、滚动行为、流程；开发：Inspect、开发状态、代码、尺寸与样式、交付；
+- 数值、下拉、开关、文本、多行文本改用原生字段，对齐按钮组、自动布局方向 / 换行、内边距、
+  布局网格、油漆行（渐变 / 变量绑定）、效果卡、交互卡、代码块、流程列表等继续用 `custom` 字段承载；
+- 分段、开关、颜色、代码等控件保留原有 class 与交互，e2e 的 `[data-prop]` 选择器改为面板行
+  `[data-key]`，其余断言不变；检查器滚动位置在重建后恢复；
+- 清理旧检查器专用 CSS（`.fc-section*`、`.fc-toggle*`、`.fc-grid-3`、`.fc-inline-row`、
+  `.fc-size-modes`、`.fc-page-info`），新增 `--lg-*` → `--fc-*` token 桥接。
+
+顺带修掉 `PropertyPanel` 的一个可访问性问题：不可折叠分组的标题原来标 `aria-disabled="true"`，
+导致标题里的 `actions` 按钮被辅助技术（以及 Playwright 的 enabled 检查）当成禁用。现在改为
+`role="heading"` + `aria-level="3"`、退出 tab 序列，按钮保持可用；文档与单测同步更新。
+
 ### Photocraft 属性面板迁移到 PropertyPanel
 
 photocraft 右侧的 Adjustments / Properties 面板原是 `renderInspector()` 拼 HTML 字符串 + `bindAdjustments()` 事后绑定，
