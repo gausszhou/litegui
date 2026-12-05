@@ -1,26 +1,29 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { ComplexList } from "@gausszhou/litegui-components";
 
 const host = ref<HTMLElement>();
 const selected = ref("（未选择）");
+let list: ComplexList | null = null;
 
 onMounted(() => {
-  const list = new ComplexList({ height: 220 });
+  list = new ComplexList({ height: 200 });
   list.addTitle("图层");
-  list.addItem({ name: "背景" }, "背景", true);
-  list.addItem({ name: "角色" }, "角色", true);
-  list.addItem({ name: "特效" }, "特效", true);
+  for (const name of ["背景", "角色", "特效"]) {
+    list.addItem({ name }, name, true);
+  }
   list.onItemSelected = (item: { name: string }) => {
     selected.value = item.name;
   };
   host.value?.appendChild(list.root);
 });
+
+onUnmounted(() => list?.root.remove());
 </script>
 
 <template>
   <div class="doc-demo">
-    <div ref="host" class="doc-demo-list-host" />
+    <div ref="host" style="max-width: 260px" />
     <p class="doc-demo-hint">当前选中：{{ selected }}</p>
   </div>
 </template>
