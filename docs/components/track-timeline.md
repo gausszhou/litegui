@@ -69,7 +69,9 @@ timeline.appendTo(panel);
 | `time` | `number` | `0` | 播放头位置 |
 | `zoom` | `number` | `24` | 每秒像素 |
 | `minZoom` / `maxZoom` | `number` | `4` / `2000` | 缩放边界 |
-| `snap` | `number \| false` | `0.5` | 吸附步长（秒），`false` 关闭 |
+| `snap` | `number \| false` | `0.5` | 网格吸附步长（秒），`false` 关闭 |
+| `snapPoints` | `number[] \| () => number[]` | — | 额外吸附目标（片段边界、标记、播放头…） |
+| `snapPx` | `number` | `6` | 吸附的像素容差（换算成秒后比较） |
 | `fps` | `number` | `24` | 时间码与方向键步长 |
 | `headerWidth` | `number` | `132` | 轨道头宽度，`0` 隐藏 |
 | `trackHeight` | `number` | `34` | 默认轨道高度 |
@@ -77,6 +79,7 @@ timeline.appendTo(panel);
 | `followPlayhead` | `boolean` | `true` | 播放时自动横向跟随 |
 | `minClipDuration` | `number` | `0.1` | 拖拽缩短的最小片段时长 |
 | `renderClip` / `renderTrackHeader` | 回调 | — | 接管片段内容 / 轨道头内容 |
+| `renderRulerExtra` | 回调 | — | 标尺附加内容（标记、in/out 区间），每次重绘标尺后调用 |
 | `onSelect` / `onTimeChange` / `onPlayChange` / `onZoomChange` | 回调 | — | 状态变化 |
 | `onClipMove` / `onClipResize` | 回调 | — | 拖拽结束，载荷 `{ clip, trackId, previous }` |
 | `onTrackClick` / `onSelectTrack` | 回调 | — | 空白处点击 / 轨道头点击 |
@@ -125,6 +128,7 @@ interface TrackTimelineClip {
 | `setSnap(value)` | 改吸附步长 |
 | `select(clip \| id \| null)` / `selectedClip` | 选中片段 |
 | `scrollToTime(sec)` | 横向滚动到指定时间 |
+| `timeFromClientX(x)` | 客户端坐标 → 时间（已吸附、已夹取），供应用做命中判断 |
 | `appendTo(parent)` / `destroy()` | 挂载 / 销毁 |
 
 ### 事件
@@ -144,7 +148,7 @@ interface TrackTimelineClip {
 
 | 操作 | 行为 |
 | --- | --- |
-| 点 / 拖标尺 | 设置播放头（吸附） |
+| 点 / 拖标尺 | 设置播放头（先试 `snapPoints`，再退到网格吸附） |
 | 拖播放头 | 同上 |
 | 点片段 | 选中（锁定轨道也能选中，只是不能拖） |
 | 拖片段 | 水平移动（吸附、夹在 `[0, duration - 时长]`），松手发 `clipmove` |
@@ -205,3 +209,5 @@ interface TrackTimelineClip {
 - 拖拽过程中不逐帧发事件（只有一次 `clipmove` / `clipresize`）；需要实时反馈就读 `getClip(id)`，几何已经更新。
 - `duration` 不会小于最晚片段终点：`addClip` 一个超出末尾的片段会把总时长撑大。
 - 缩放保持锚点时间在屏幕上的位置，滚动位置会跟着补偿。
+- 吸附顺序是**先 `snapPoints` 后网格**：只有落进 `snapPx` 像素容差的吸附点才会抢走，否则继续用 `snap` 网格。
+  两者的容差是同一个，所以放大后吸附会更「粘」，缩小时不会误吸。

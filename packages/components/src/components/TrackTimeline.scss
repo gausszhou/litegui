@@ -93,6 +93,12 @@
 	white-space: nowrap;
 }
 
+.lg-track-timeline__ruler-extra {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
 .lg-track-timeline__tracks {
 	position: relative;
 }

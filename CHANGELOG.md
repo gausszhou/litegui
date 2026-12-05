@@ -17,6 +17,12 @@
 - 轨道头与标尺用 `position: sticky` 固定，因此**只有一个滚动容器**，不需要同步两个 `scrollLeft`。
 - 上传 `formatTimecode(seconds, fps)` 工具函数（`HH:MM:SS:FF`）。
 
+#### 增量（同日）
+
+- `snapPoints`（数组或函数）+ `snapPx`：支持「吸附到片段边界 / 标记 / 播放头」，先试吸附点、再退到网格；
+- `renderRulerExtra(host, timeline)`：标尺上的附加内容（标记、in/out 区间），每次重绘标尺后调用；
+- 公开 `timeFromClientX(clientX)`，应用不用再自己拿 `#content` 的 rect 算时间。
+
 #### Why
 
 filmcraft 与 soundcraft 各写了一套「标尺刻度 + 轨道行 + 片段块 + 播放头 + 缩放」的几何与拖拽逻辑

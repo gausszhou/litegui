@@ -57,8 +57,12 @@ export interface TrackTimelineOptions {
   zoom?: number;
   minZoom?: number;
   maxZoom?: number;
-  /** 吸附步长（秒），默认 0.5；传 false 关闭 */
+  /** 吸附步长（秒），默认 0.5；传 false 关闭网格吸附 */
   snap?: number | false;
+  /** 额外吸附目标（片段边界、标记、播放头…），与网格吸附同时生效 */
+  snapPoints?: number[] | (() => number[]);
+  /** 额外吸附的像素容差，默认 6px（换算成秒后与 snapPoints 比较） */
+  snapPx?: number;
   /** 时间显示用的帧率，默认 24 */
   fps?: number;
   /** 轨道头宽度（px），默认 132；传 0 隐藏轨道头 */
@@ -75,6 +79,8 @@ export interface TrackTimelineOptions {
   renderClip?: (clip: TrackTimelineClip, host: HTMLElement, timeline: TrackTimeline) => void;
   /** 应用接管轨道头内容 */
   renderTrackHeader?: (track: TrackTimelineTrack, host: HTMLElement, timeline: TrackTimeline) => void;
+  /** 标尺上的附加内容（标记、in/out 区间…），每次重绘标尺后调用 */
+  renderRulerExtra?: (host: HTMLElement, timeline: TrackTimeline) => void;
   onSelect?: (clip: TrackTimelineClip | null, timeline: TrackTimeline) => void;
   onTimeChange?: (time: number, timeline: TrackTimeline) => void;
   onPlayChange?: (playing: boolean, timeline: TrackTimeline) => void;
@@ -466,10 +472,30 @@ export class TrackTimeline extends EventMitter {
     return undefined;
   }
 
+  private snapPointsValue(): number[] {
+    const points = this.options.snapPoints;
+    if (!points) return [];
+    return typeof points === "function" ? points() : points;
+  }
+
+  /** 先试额外吸附点（像素容差），再退到网格吸附 */
   private snap(value: number): number {
+    const tolerance = (this.options.snapPx ?? 6) / this.zoomValue;
+    let best = value;
+    let bestDistance = tolerance;
+    for (const point of this.snapPointsValue()) {
+      const distance = Math.abs(point - value);
+      if (distance < bestDistance) {
+        best = point;
+        bestDistance = distance;
+      }
+    }
+    if (best !== value) return best;
+
     const snap = this.options.snap;
     if (snap === false || !snap) return value;
-    return Math.round(value / snap) * snap;
+    const grid = Math.round(value / snap) * snap;
+    return Math.abs(grid - value) <= tolerance ? grid : value;
   }
 
   private renderRuler(): void {
@@ -497,6 +523,13 @@ export class TrackTimeline extends EventMitter {
     end.className = "lg-track-timeline__tick is-end";
     end.style.left = `${this.durationValue * this.zoomValue}px`;
     this.ruler.append(end);
+
+    if (this.options.renderRulerExtra) {
+      const slot = document.createElement("div");
+      slot.className = "lg-track-timeline__ruler-extra";
+      this.options.renderRulerExtra(slot, this);
+      this.ruler.append(slot);
+    }
   }
 
   private formatTick(seconds: number): string {
@@ -639,6 +672,11 @@ export class TrackTimeline extends EventMitter {
   }
 
   /* ---------------------------------------------------------------- 交互 */
+
+  /** 客户端坐标 → 时间（已吸附、已夹在时长内），供应用做命中判断 */
+  timeFromClientX(clientX: number): number {
+    return this.timeAt(clientX);
+  }
 
   private timeAt(clientX: number): number {
     const rect = this.ruler.getBoundingClientRect();
