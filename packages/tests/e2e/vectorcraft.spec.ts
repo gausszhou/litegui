@@ -84,6 +84,8 @@ test("menus open and close, view toggles update the stage", async ({ page }) => 
   await page.locator("[data-menu='View']").click();
   await page.locator('[data-command="show-rulers"]').click();
   await expect(page.locator(".vc-rulers")).toBeVisible();
+  await expect(page.locator(".vc-ruler-top .lg-ruler__tick").first()).toBeVisible();
+  await expect(page.locator(".vc-ruler-top .lg-ruler__range")).toHaveCount(1);
 
   await page.locator("[data-menu='View']").click();
   await page.locator('[data-command="outline-mode"]').click();
