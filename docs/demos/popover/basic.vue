@@ -2,19 +2,25 @@
 import { onUnmounted, ref } from "vue";
 import { Popover } from "@gausszhou/litegui-components";
 
-const trigger = ref<HTMLElement>();
+const host = ref<HTMLElement>();
+const trigger = ref<HTMLButtonElement>();
 const picked = ref("（尚未选择）");
 let popover: Popover | null = null;
 
 function toggle() {
+  if (!trigger.value) return;
   if (!popover) {
     popover = new Popover({
-      anchor: trigger.value!,
+      anchor: trigger.value,
+      container: host.value,
       placement: "bottom-start",
-      width: 200,
+      width: 180,
+      role: "dialog",
+      ariaLabel: "对齐方式"
     });
-    const content = document.createElement("div");
-    content.className = "doc-demo-actions";
+
+    const list = document.createElement("div");
+    list.className = "doc-demo-actions";
     for (const label of ["居左", "居中", "居右"]) {
       const button = document.createElement("button");
       button.type = "button";
@@ -23,21 +29,26 @@ function toggle() {
         picked.value = label;
         popover?.close();
       });
-      content.appendChild(button);
+      list.appendChild(button);
     }
-    popover.contentElement.appendChild(content);
+    // 内容由使用方填充：contentElement 是 .lg-popover__content
+    popover.contentElement.appendChild(list);
   }
-  popover.toggle(trigger.value!);
+  popover.toggle(trigger.value);
 }
 
-onUnmounted(() => popover?.close());
+onUnmounted(() => {
+  popover?.close();
+  popover?.root.remove();
+  popover = null;
+});
 </script>
 
 <template>
-  <div class="doc-demo">
+  <div ref="host" class="doc-demo">
     <div class="doc-demo-actions">
       <button ref="trigger" type="button" @click="toggle">对齐方式 ▾</button>
     </div>
-    <p class="doc-demo-hint">选择结果：{{ picked }}</p>
+    <p class="doc-demo-hint">内容：{{ picked }}</p>
   </div>
 </template>
