@@ -287,3 +287,105 @@ describe("Viewport", () => {
     expect(() => viewport.dispose()).not.toThrow();
   });
 });
+
+describe("Viewport overlays", () => {
+  function hud(text: string): HTMLElement {
+    const element = document.createElement("span");
+    element.textContent = text;
+    return element;
+  }
+
+  function wrapperOf(viewport: Viewport, id: string): HTMLElement {
+    const wrapper = viewport.root.querySelector<HTMLElement>(`[data-overlay-id="${id}"]`);
+    if (!wrapper) throw new Error(`overlay ${id} not found`);
+    return wrapper;
+  }
+
+  it("exposes the overlay layer and pins HUD slots", () => {
+    const viewport = create();
+    const layer = viewport.root.querySelector<HTMLElement>(".lg-viewport__overlays");
+    expect(layer).not.toBeNull();
+    expect(layer).toBe(viewport.getOverlayLayer());
+    expect(layer!.className).toBe("lg-viewport__overlays");
+
+    viewport.addOverlay({ id: "hud", element: hud("HUD"), anchor: "top-right" });
+    const wrapper = wrapperOf(viewport, "hud");
+    expect(wrapper.textContent).toBe("HUD");
+    expect(wrapper.style.left).toBe("388px");
+    expect(wrapper.style.top).toBe("12px");
+    expect(wrapper.style.transform).toBe("translate(-100%, 0)");
+
+    viewport.addOverlay({ id: "center", element: hud("center"), anchor: "center" });
+    const center = wrapperOf(viewport, "center");
+    expect(center.style.left).toBe("200px");
+    expect(center.style.top).toBe("150px");
+    expect(center.style.transform).toBe("translate(-50%, -50%)");
+  });
+
+  it("projects world-anchored overlays and follows the camera", async () => {
+    const viewport = create({ selected: null });
+    viewport.addOverlay({ id: "label", element: hud("Cube"), position: [1.5, 0.5, 1], offset: [6, -6] });
+    const wrapper = wrapperOf(viewport, "label");
+    expect(wrapper.hidden).toBe(false);
+    expect(wrapper.style.transform).toBe("translate(-50%, -50%)");
+    const left = parseFloat(wrapper.style.left);
+    const top = parseFloat(wrapper.style.top);
+    expect(Number.isFinite(left)).toBe(true);
+    expect(Number.isFinite(top)).toBe(true);
+    expect(left).toBeGreaterThan(0);
+    expect(left).toBeLessThan(400);
+
+    viewport.setView(-2.2, 0.2, 10);
+    viewport.invalidate();
+    await nextFrame();
+
+    expect(wrapper.hidden).toBe(false);
+    expect(parseFloat(wrapper.style.left)).not.toBe(left);
+    expect(parseFloat(wrapper.style.top)).not.toBe(top);
+  });
+
+  it("updates, hides, removes and clears overlays", () => {
+    const viewport = create();
+    viewport.addOverlay({ id: "hud", element: hud("HUD"), anchor: "top-left" });
+    const wrapper = wrapperOf(viewport, "hud");
+    expect(wrapper.style.left).toBe("12px");
+
+    viewport.updateOverlay("hud", { anchor: "bottom-right" });
+    expect(wrapper.style.left).toBe("388px");
+    expect(wrapper.style.top).toBe("288px");
+    expect(wrapper.style.transform).toBe("translate(-100%, -100%)");
+    expect(viewport.getOverlayItems().map(item => item.id)).toEqual(["hud"]);
+
+    viewport.updateOverlay("hud", { visible: false });
+    expect(wrapper.hidden).toBe(true);
+    viewport.updateOverlay("hud", { visible: true });
+    expect(wrapper.hidden).toBe(false);
+
+    viewport.updateOverlay("hud", { interactive: true });
+    expect(wrapper.style.pointerEvents).toBe("auto");
+
+    const replacement = hud("HUD 2");
+    viewport.updateOverlay("hud", { element: replacement });
+    expect(wrapper.textContent).toBe("HUD 2");
+
+    viewport.removeOverlay("missing");
+    viewport.updateOverlay("missing", { anchor: "center" });
+    expect(viewport.getOverlayItems()).toHaveLength(1);
+
+    viewport.clearOverlays();
+    expect(viewport.getOverlayItems()).toEqual([]);
+    expect(viewport.root.querySelector('[data-overlay-id="hud"]')).toBeNull();
+  });
+
+  it("hides overlays behind the camera or off screen", () => {
+    const viewport = create();
+    viewport.addOverlay({ id: "far", element: hud("far"), position: [1000, 0, 0] });
+    expect(wrapperOf(viewport, "far").hidden).toBe(true);
+
+    viewport.addOverlay({ id: "behind", element: hud("behind"), position: [0, 0, -100] });
+    expect(wrapperOf(viewport, "behind").hidden).toBe(true);
+
+    viewport.addOverlay({ id: "free", element: hud("free"), position: [0, 0, 1], visible: false });
+    expect(wrapperOf(viewport, "free").hidden).toBe(true);
+  });
+});

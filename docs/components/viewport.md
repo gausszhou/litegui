@@ -25,6 +25,14 @@ description: 3D 场景画布：轨道操作、拾取、着色模式与编辑模�
 
 <ComponentDemo name="viewport/objects" title="增删对象、取景与截图" height="400px" />
 
+## DOM overlay 插槽
+
+`addOverlay()` 把任意节点挂进 `.lg-viewport__overlays` 层：带 `position` 时按世界坐标投影、随相机更新；
+不带时按 `anchor` 固定到屏幕角（`top-left` / `top-right` / `bottom-left` / `bottom-right` / `center`）。
+`interactive: true` 才接收指针事件，默认不挡画布交互。
+
+<ComponentDemo name="viewport/overlay" title="HUD 角标与世界坐标标签" height="420px" />
+
 ## API
 
 ### Attributes
@@ -66,6 +74,10 @@ description: 3D 场景画布：轨道操作、拾取、着色模式与编辑模�
 | `setEditElementMode(v)` / `getEditElementMode()` | `(...) => void` | 编辑元素类型 |
 | `setSidebarOpen(v)` / `getSidebarOpen()` | `(...) => void` | 右侧栏预留空间 |
 | `setBrush(id)` / `getBrush()` | `(...) => void` | 画笔光标 |
+| `addOverlay(overlay)` | `(overlay: ViewportOverlay) => this` | 追加 DOM 叠加项（世界坐标或屏幕锚点） |
+| `updateOverlay(id, patch)` | `(id, patch) => this` | 更新叠加项，立即重新布局 |
+| `removeOverlay(id)` / `clearOverlays()` | `(id?) => this` | 移除一项 / 清空 |
+| `getOverlayItems()` / `getOverlayLayer()` | `(...) => ViewportOverlay[] / HTMLElement` | 读取叠加项 / 直接拿容器 |
 | `setView(yaw, pitch, distance?)` | `(yaw, pitch, distance?) => void` | 设置轨道相机 |
 | `frameAll()` / `focusSelection()` / `zoom(delta)` | `(...) => void` | 取景全部 / 聚焦选中 / 缩放 |
 | `resize()` / `invalidate()` | `() => void` | 重新测量画布 / 请求重绘 |
@@ -75,10 +87,10 @@ description: 3D 场景画布：轨道操作、拾取、着色模式与编辑模�
 
 ### 交互
 
-拖动旋转视图、右键平移、滚轮缩放；点击对象拾取，点空白处取消选中。变换进行中由 `transform` 事件的 `phase` 通知开始与结束。
+中键（MMB）拖动旋转视图、`Shift+MMB` 平移、滚轮缩放；左键点击对象拾取，点空白处取消选中。变换进行中由 `transform` 事件的 `phase` 通知开始与结束。
 
 ### 样式钩子
 
-`.lg-viewport`、`__canvas`、`__info`、`__muted`；3D 配色走 `--lg-viewport-*` token（背景、网格、坐标轴、gizmo、选中、编辑、立方体各面）。
+`.lg-viewport`、`__canvas`、`__overlays`、`__overlay`、`__info`、`__muted`；3D 配色走 `--lg-viewport-*` token（背景、网格、坐标轴、gizmo、选中、编辑、立方体各面）。
 
-> Viewport 属于 experimental API，API 可能在 minor 版本调整。
+`ViewportOverlay` 的字段：`id`、`element`、`position?`、`anchor?`、`offset?`、`centered?`、`interactive?`、`visible?`、`className?`。

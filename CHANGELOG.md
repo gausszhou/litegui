@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Viewport 的 DOM overlay 插槽
+
+`Viewport` 以前只有 canvas 里画的 gizmo / 编辑叠加，应用想加标签、角标或 HUD 只能自己往根节点塞绝对定位元素，
+相机变化时不会跟着走。现在提供一层 DOM 叠加：
+
+- `ViewportOverlay`：`element` + 可选 `position`（世界坐标，随相机投影）、`anchor`（`top-left` / `top-right` /
+  `bottom-left` / `bottom-right` / `center`）、`offset`、`centered`、`interactive`、`visible`、`className`；
+- `addOverlay()` / `updateOverlay()` / `removeOverlay()` / `clearOverlays()` / `getOverlayItems()`，以及
+  `getOverlayLayer()` 直接拿 `.lg-viewport__overlays` 容器；
+- 世界坐标的项在绘制后重新投影，相机后方或画面外的项自动隐藏；屏幕锚点按 `anchor` 定位，
+  默认不接收指针事件，不挡画布交互；
+- 文档页新增「DOM overlay 插槽」示例（HUD 角标、世界坐标标签、旋转 / 重置），补 4 条单元测试；
+- blender 的快捷键提示从手动 `viewport.root.appendChild` 改为 `addOverlay({ anchor: "bottom-left" })`，
+  位置与各工作区的隐藏规则保持不变。
+
 ### Inspector 进入废弃期（计划 2.0 移除）
 
 三个应用的属性面板迁移完成后，`Inspector` 不再有仓库内依赖，正式进入废弃期：
@@ -26,7 +41,7 @@ figcraft 里各自手写的标尺刻度、单位换算与拖拽逻辑可以收�
 - 指针点击 / 拖动与键盘（方向键、Shift ×10、PageUp / PageDown、Home / End）都会吸附后派发 `seek`，
   标记变化派发 `markerchange`；根节点是 `role="slider"`，带 `aria-valuemin/max/now`；
 - 不传 `length` 时按容器尺寸测量，并用 `ResizeObserver` 跟随布局变化；
-- 文档页含 3 个示例（缩放与偏移、单位与方向、区间与吸附），14 条单元测试。
+- 文档页含 3 个示例（缩放与偏移、单位与方向、区间与吸附），15 条单元测试。
 - designcraft 迁移：顶部 / 左侧标尺从 canvas 手绘改为 `Ruler`，厘米刻度、选中框高亮区间与缩放 / 平移同步；
   `Ruler.setView({ zoom, offset, ranges })` 用于一次更新、只重绘一次。
 
