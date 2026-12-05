@@ -30,6 +30,32 @@ test("designcraft mounts the page-layout workspace", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("rulers render through Ruler and follow zoom", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(DESIGNCRAFT_URL);
+
+  const top = page.locator("#dc-ruler-top .lg-ruler");
+  const left = page.locator("#dc-ruler-left .lg-ruler");
+  await expect(top).toBeVisible();
+  await expect(left).toBeVisible();
+  await expect(page.locator("#dc-ruler-top .lg-ruler__tick")).not.toHaveCount(0);
+  // 选中框在两条标尺上都有一处高亮区间
+  await expect(page.locator("#dc-ruler-top .lg-ruler__range")).toHaveCount(1);
+  await expect(page.locator("#dc-ruler-left .lg-ruler__range")).toHaveCount(1);
+
+  const before = (await page.locator("#dc-ruler-top .lg-ruler__label").allTextContents()).join(",");
+  await page.locator(".dc-status-slider").evaluate((el: HTMLInputElement) => {
+    el.value = "160";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect
+    .poll(async () => (await page.locator("#dc-ruler-top .lg-ruler__label").allTextContents()).join(","))
+    .not.toBe(before);
+
+  expect(errors).toEqual([]);
+});
+
 test("text wrap reflows the threaded story and undo restores it", async ({ page }) => {
   await page.goto(DESIGNCRAFT_URL);
   await page.keyboard.press("Escape");

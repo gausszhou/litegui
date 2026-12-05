@@ -208,6 +208,27 @@ describe("Ruler", () => {
     expect(ruler.zoom).toBe(1);
   });
 
+  it("batches zoom / offset / ranges through setView", () => {
+    const ruler = new Ruler({ length: 400, zoom: 1 });
+    ruler.setView({
+      zoom: 2,
+      offset: 50,
+      ranges: [{ start: 60, end: 90, color: "#123456" }]
+    });
+
+    expect(ruler.zoom).toBe(2);
+    expect(ruler.offset).toBe(50);
+    expect(ruler.ranges).toHaveLength(1);
+    expect(ruler.root.getAttribute("aria-valuemin")).toBe("50");
+    // 400px / 2 = 200 单位（50–250），主刻度 50、次刻度 10
+    expect(ruler.band.querySelectorAll(".lg-ruler__tick")).toHaveLength(21);
+    expect(ruler.rangesLayer.querySelector<HTMLElement>(".lg-ruler__range")!.style.left).toBe("20px");
+
+    ruler.setView({ zoom: 0, offset: Number.NaN });
+    expect(ruler.zoom).toBe(2);
+    expect(ruler.offset).toBe(50);
+  });
+
   it("falls back to a measured length when none is given", () => {
     const ruler = new Ruler();
     expect(ruler.root.getAttribute("aria-valuemax")).toBe("600");

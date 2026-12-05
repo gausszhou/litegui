@@ -503,11 +503,30 @@ button:disabled {
   overflow: hidden;
 }
 
-.dc-ruler-top canvas,
-.dc-ruler-left canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
+.dc-ruler {
+  --lg-ruler-bg: #1b1b1b;
+  --lg-ruler-border: #3a3a3a;
+  --lg-ruler-tick: #6d6d6d;
+  --lg-ruler-label: #9a9a9a;
+  --lg-ruler-range: rgba(91, 156, 255, 0.55);
+}
+
+.dc-ruler .lg-ruler__label {
+  font-size: 8px;
+}
+
+/* 选中框高亮只占标尺边缘 3px，保留原来的视觉 */
+.dc-ruler.lg-ruler--horizontal .lg-ruler__range {
+  top: auto;
+  bottom: 0;
+  height: 3px;
+}
+
+.dc-ruler.lg-ruler--vertical .lg-ruler__range {
+  left: auto;
+  right: 0;
+  width: 3px;
+  height: auto;
 }
 
 .dc-canvas-wrap {

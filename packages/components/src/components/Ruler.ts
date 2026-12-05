@@ -241,6 +241,15 @@ export class Ruler extends EventMitter {
 		return this;
 	}
 
+	/** 一次性更新缩放 / 偏移 / 区间并只重绘一次（滚动同步时用）。 */
+	setView(view: { zoom?: number; offset?: number; ranges?: RulerRange[] }): this {
+		if (view.zoom !== undefined && Number.isFinite(view.zoom) && view.zoom > 0) this.zoomValue = view.zoom;
+		if (view.offset !== undefined && Number.isFinite(view.offset)) this.offsetValue = view.offset;
+		if (view.ranges) this.rangeValues = view.ranges.map(range => ({ ...range }));
+		this.render();
+		return this;
+	}
+
 	setMarker(value: number | null, options: { silent?: boolean } = {}): this {
 		this.markerValue = value !== null && Number.isFinite(value) ? value : null;
 		this.renderMarker();
