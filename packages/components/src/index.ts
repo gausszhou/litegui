@@ -73,6 +73,14 @@ export type {
   TrackTimelineOptions,
   TrackTimelineTrack
 } from "./components/TrackTimeline";
+export { Ruler, formatRulerValue } from "./components/Ruler";
+export type {
+  RulerOptions,
+  RulerOrientation,
+  RulerRange,
+  RulerSeekPayload,
+  RulerUnit
+} from "./components/Ruler";
 export { CommandPalette } from "./components/CommandPalette";
 export type { CommandPaletteItem, CommandPaletteOptions } from "./components/CommandPalette";
 export { MenuBar } from "./components/MenuBar";

@@ -52,6 +52,7 @@
     "./menu-bar": "./src/entries/menu-bar.ts",
     "./command-palette": "./src/entries/command-palette.ts",
     "./track-timeline": "./src/entries/track-timeline.ts",
+    "./ruler": "./src/entries/ruler.ts",
     "./viewport": "./src/entries/viewport.ts",
     "./icons": "./src/entries/icons.ts",
     "./toast": "./src/entries/toast.ts",
@@ -245,6 +246,10 @@
       "./track-timeline": {
         "types": "./dist/types/entries/track-timeline.d.ts",
         "import": "./dist/entries/track-timeline.js"
+      },
+      "./ruler": {
+        "types": "./dist/types/entries/ruler.d.ts",
+        "import": "./dist/entries/ruler.js"
       },
       "./viewport": {
         "types": "./dist/types/entries/viewport.d.ts",

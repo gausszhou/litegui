@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Ruler 标尺组件
+
+新增 `Ruler`：水平 / 垂直标尺，负责刻度、区间与指针标记，画布内容仍归应用。designcraft / vectorcraft /
+figcraft 里各自手写的标尺刻度、单位换算与拖拽逻辑可以收敛到这一份实现。
+
+- 刻度按「标签间至少 `minLabelGap` 像素」自动挑 1 / 2 / 5 × 10ⁿ 的主刻度与 4 / 5 等分的次刻度，
+  `zoom`（每单位像素）/ `offset`（滚动偏移）变化后重算；
+- `unit`（`px` / `mm` / `cm` / `in`）只影响标签格式：`px` 取整，物理单位最多两位小数并去尾零；
+- `ranges` 画 in/out、选中区段或镜头范围，支持 `color` / `className` / `label`，超出可视范围自动裁剪；
+- 指针点击 / 拖动与键盘（方向键、Shift ×10、PageUp / PageDown、Home / End）都会吸附后派发 `seek`，
+  标记变化派发 `markerchange`；根节点是 `role="slider"`，带 `aria-valuemin/max/now`；
+- 不传 `length` 时按容器尺寸测量，并用 `ResizeObserver` 跟随布局变化；
+- 文档页含 3 个示例（缩放与偏移、单位与方向、区间与吸附），14 条单元测试。
+
 ### FigCraft 检查器迁移到 PropertyPanel
 
 figcraft 右侧的设计 / 原型 / 开发三个检查器原是 `panels.ts` 里 1200 多行手写 DOM，现在分区与字段交给 `PropertyPanel`：

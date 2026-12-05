@@ -648,6 +648,44 @@
   color: #fff;
 }
 
+/* Ruler 示例宿主 */
+.doc-demo-ruler-host {
+  width: 100%;
+}
+
+.doc-demo-ruler-stage {
+  display: flex;
+  height: 190px;
+  border: 1px solid var(--lg-color-border);
+  border-radius: var(--lg-radius-sm);
+  overflow: hidden;
+  background: var(--lg-color-bg-alt);
+}
+
+.doc-demo-ruler-stage__side {
+  flex: 0 0 auto;
+  height: 100%;
+}
+
+.doc-demo-ruler-stage__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-demo-ruler-stage__content {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--lg-color-text-muted);
+}
+
+.doc-ruler-range--title {
+  background: rgba(120, 90, 190, 0.5);
+}
+
 /* ---------------------------------------------------------------- 示例源码折叠面板
  * 面板在 .lg-container 之外，所以用 VitePress 自己的主题变量，跟随明暗切换。 */
 .lg-demo-code {
