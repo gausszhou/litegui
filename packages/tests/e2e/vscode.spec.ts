@@ -64,7 +64,7 @@ test("Explorer opens files in tabs and tabs can be closed", async ({ page }) => 
   const errors = collectPageErrors(page);
   await page.goto(VSCODE_URL, { waitUntil: "networkidle" });
 
-  await page.locator(".app-tree .ltreeitem", { hasText: "README.md" }).click();
+  await page.locator(".app-tree .ltreeitem[data-item_id='README.md']").click();
   await expect(page.locator("#editor-tabs .lg-tabs__tab")).toHaveCount(2);
   await expect(page.locator("#editor-tabs .lg-tabs__tab--selected .lg-tabs__tab-title")).toHaveText("README.md");
   await expect(page.locator("#editor-tabs .lg-tabs__panel[aria-hidden='false'] .monaco-editor .view-lines")).toContainText(
@@ -166,12 +166,12 @@ test("title bar search filters the Explorer tree", async ({ page }) => {
   const search = page.locator(".app-titlebar .lg-searchbox__input");
   await search.fill("Button");
 
-  await expect(page.locator(".app-tree .ltreeitem", { hasText: "Button.ts" })).toBeVisible();
-  await expect(page.locator(".app-tree .ltreeitem", { hasText: "main.ts" })).toHaveCount(0);
+  await expect(page.locator(".app-tree .ltreeitem[data-item_id='src/components/Button.ts']")).toBeVisible();
+  await expect(page.locator(".app-tree .ltreeitem[data-item_id='src/main.ts']")).toHaveCount(0);
   await expect(page.locator(".app-sidebar .lg-panel__title")).toContainText(/results/i);
 
   await search.fill("");
-  await expect(page.locator(".app-tree .ltreeitem", { hasText: "main.ts" })).toBeVisible();
+  await expect(page.locator(".app-tree .ltreeitem[data-item_id='src/main.ts']")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -179,7 +179,7 @@ test("right-clicking a file in the Explorer opens the context menu", async ({ pa
   const errors = collectPageErrors(page);
   await page.goto(VSCODE_URL, { waitUntil: "networkidle" });
 
-  await page.locator(".app-tree .ltreeitem", { hasText: "package.json" }).click({ button: "right" });
+  await page.locator(".app-tree .ltreeitem[data-item_id='package.json']").click({ button: "right" });
   const menu = page.locator(".lg-context-menu");
   await expect(menu).toBeVisible();
   await expect(menu.locator(".lg-context-menu__item:not(.lg-context-menu__item--separator)")).toHaveText([
@@ -266,7 +266,7 @@ test("title bar history and layout controls work", async ({ page }) => {
   const errors = collectPageErrors(page);
   await page.goto(VSCODE_URL, { waitUntil: "networkidle" });
 
-  await page.locator(".app-tree .ltreeitem", { hasText: "package.json" }).click();
+  await page.locator(".app-tree .ltreeitem[data-item_id='package.json']").click();
   await expect(page.locator("#editor-tabs .lg-tabs__tab--selected .lg-tabs__tab-title")).toHaveText("package.json");
   await expect(page.locator("#nav-back")).toBeEnabled();
 
@@ -337,7 +337,7 @@ test("explorer mirrors VS Code file tree chrome", async ({ page }) => {
   await expect(page.locator(".app-sidebar .lg-panel__title")).toHaveText("Folders");
   await expect(page.locator(".app-tree-action")).toHaveCount(4);
   await expect(
-    page.locator(".app-tree .ltreeitem", { hasText: "package.json" }).locator(".app-file-icon--npm")
+    page.locator(".app-tree .ltreeitem[data-item_id='package.json']").locator(".app-file-icon--npm")
   ).toBeVisible();
   await expect(page.locator(".app-git-badge--R")).toHaveCount(2);
   await expect(page.locator(".app-folder-icon").first()).toBeVisible();
