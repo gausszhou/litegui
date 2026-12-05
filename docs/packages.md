@@ -41,10 +41,9 @@ import LiteGUI, { Table } from "@gausszhou/litegui-components";
 import { Table } from "@gausszhou/litegui-components/table";
 
 // 实验性组件（同样在主包内）
-import { Inspector, Tree } from "@gausszhou/litegui-components";
-// 子路径等价写法（二选一）
+import { Inspector } from "@gausszhou/litegui-components";
+// 子路径等价写法
 // import { Inspector } from "@gausszhou/litegui-components/inspector";
-// import { Tree } from "@gausszhou/litegui-components/tree";
 ```
 
 Web Components 适配层：

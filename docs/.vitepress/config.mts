@@ -105,6 +105,7 @@ export default defineConfig({
             collapsed: false,
             items: [
               { text: "List", link: "/components/list" },
+              { text: "Tree", link: "/components/tree" },
               { text: "ComplexList", link: "/components/complex-list" },
               { text: "Table", link: "/components/table" },
               { text: "Console", link: "/components/console" }
