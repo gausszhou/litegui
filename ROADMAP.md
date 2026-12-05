@@ -603,6 +603,9 @@ shells/                    # build.sh、gh-pages.sh
 - [x] `MenuBar`（条目每次打开现算）——2026-12-04 完成组件；soundcraft、cadcraft、vectorcraft、figcraft、texturecraft、blender、photocraft、materialcraft、designcraft、anicraft 共 10 个应用迁移完毕（pdfcraft 是单个汉堡菜单，不适用）
 - [x] `CommandPalette`（子序列模糊匹配 + 命中高亮 + 键盘操作）——2026-12-05 完成组件与 anicraft 迁移
 - `Viewport` overlay 插槽、`Ruler`
+- [x] 组件文档改为 Element Plus 组织方式（基础用法 → 分特性示例 → 完整 API，示例自带可展开源码）——2026-12-05 完成
+  `<ComponentDemo>` 源码面板、[文档结构约定](/design/component-docs)与第一批 5 个页面（Button / Checkbox / Slider / List / Toast）；
+  其余页面按约定继续迁移
 - [x] 把 `Tree` 从实验性组件转为常用组件——2026-12-05：去掉 `@ts-nocheck`（264 个类型错误清零）、
   修复折叠/过滤/`updateItemId`/`getAncestors`/`isAncestor` 六处真实缺陷、补 25 条单元测试、纳入覆盖率统计、
   独立文档页与 live demo；`Inspector` 仍为 experimental
