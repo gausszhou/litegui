@@ -45,6 +45,8 @@
     "./canvas-viewport": "./src/entries/canvas-viewport.ts",
     "./curve-editor": "./src/entries/curve-editor.ts",
     "./node-graph": "./src/entries/node-graph.ts",
+    "./media-grid": "./src/entries/media-grid.ts",
+    "./thumbnail-strip": "./src/entries/thumbnail-strip.ts",
     "./ribbon-group": "./src/entries/ribbon-group.ts",
     "./dock-panel": "./src/entries/dock-panel.ts",
     "./menu-bar": "./src/entries/menu-bar.ts",
@@ -215,6 +217,14 @@
       "./node-graph": {
         "types": "./dist/types/entries/node-graph.d.ts",
         "import": "./dist/entries/node-graph.js"
+      },
+      "./media-grid": {
+        "types": "./dist/types/entries/media-grid.d.ts",
+        "import": "./dist/entries/media-grid.js"
+      },
+      "./thumbnail-strip": {
+        "types": "./dist/types/entries/thumbnail-strip.d.ts",
+        "import": "./dist/entries/thumbnail-strip.js"
       },
       "./ribbon-group": {
         "types": "./dist/types/entries/ribbon-group.d.ts",

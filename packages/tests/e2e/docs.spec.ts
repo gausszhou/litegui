@@ -36,6 +36,8 @@ const COMPONENT_PAGES = [
   "viewport",
   "canvas-viewport",
   "node-graph",
+  "media-grid",
+  "thumbnail-strip",
   "curve-editor",
   "ribbon-group",
   "dock-panel",

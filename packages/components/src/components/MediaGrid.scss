@@ -1,0 +1,133 @@
+/* MediaGrid — 媒体缩略图网格（素材箱 / 帧浏览）。
+ * BEM: .lg-media-grid, __items/__item/__thumb/__kind/__duration/__label/__badge/__empty
+ */
+
+.lg-media-grid {
+	--lg-media-grid-min: 132px;
+	--lg-media-grid-item-height: 96px;
+
+	position: relative;
+	display: block;
+	min-width: 0;
+	min-height: 0;
+	overflow: auto;
+	background: var(--lg-media-grid-bg, var(--lg-color-bg, #2b2b2b));
+	outline: 0;
+}
+
+.lg-media-grid__items {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(var(--lg-media-grid-min), 1fr));
+	gap: 8px;
+	padding: 8px;
+}
+
+.lg-media-grid[data-fixed-columns="true"] .lg-media-grid__items {
+	grid-template-columns: repeat(var(--lg-media-grid-columns), minmax(0, 1fr));
+}
+
+.lg-media-grid__item {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+	padding: 3px;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: none;
+	color: var(--lg-color-text-muted, #cfcfcf);
+	font-family: var(--lg-font);
+	font-size: var(--lg-font-size-sm, 12px);
+	cursor: pointer;
+	outline: 0;
+	user-select: none;
+}
+
+.lg-media-grid__item:hover {
+	background: var(--lg-color-bg-hover, rgba(255, 255, 255, 0.06));
+}
+
+.lg-media-grid__item:focus-visible {
+	border-color: var(--lg-color-accent, #f0a030);
+}
+
+.lg-media-grid__item--selected {
+	border-color: var(--lg-color-accent, #f0a030);
+	background: var(--lg-color-bg-active, rgba(240, 160, 48, 0.14));
+	color: var(--lg-color-text, #f2f2f2);
+}
+
+.lg-media-grid__item--disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.lg-media-grid__thumb {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: var(--lg-media-grid-item-height);
+	border-radius: 3px;
+	background-color: var(--lg-media-grid-thumb-bg, #1f1f1f);
+	background-size: var(--lg-media-grid-fit, cover);
+	background-position: center;
+	background-repeat: no-repeat;
+	box-shadow: inset 0 0 0 1px var(--lg-color-border, rgba(255, 255, 255, 0.12));
+	overflow: hidden;
+}
+
+.lg-media-grid__thumb--empty::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: repeating-linear-gradient(
+		45deg,
+		transparent 0 6px,
+		rgba(255, 255, 255, 0.05) 6px 12px
+	);
+}
+
+.lg-media-grid__kind {
+	position: relative;
+	z-index: 1;
+	font-size: 22px;
+	color: var(--lg-media-grid-kind-fg, rgba(255, 255, 255, 0.72));
+}
+
+.lg-media-grid__duration,
+.lg-media-grid__badge {
+	position: absolute;
+	z-index: 1;
+	padding: 0 4px;
+	border-radius: 3px;
+	background: rgba(0, 0, 0, 0.62);
+	color: #f2f2f2;
+	font-size: 10px;
+	line-height: 14px;
+}
+
+.lg-media-grid__duration {
+	right: 3px;
+	bottom: 3px;
+}
+
+.lg-media-grid__badge {
+	top: 3px;
+	right: 3px;
+}
+
+.lg-media-grid__label {
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.lg-media-grid__empty {
+	margin: 12px;
+	color: var(--lg-color-text-muted, #8e8e8e);
+	font-family: var(--lg-font);
+	font-size: var(--lg-font-size-sm, 12px);
+}

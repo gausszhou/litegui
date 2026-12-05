@@ -88,6 +88,14 @@ export type {
   RibbonGroupItem,
   RibbonGroupOptions
 } from "./components/RibbonGroup";
+export { MediaGrid } from "./components/MediaGrid";
+export type { MediaGridContextMenuPayload, MediaGridItem, MediaGridOptions } from "./components/MediaGrid";
+export { ThumbnailStrip } from "./components/ThumbnailStrip";
+export type {
+  ThumbnailStripContextMenuPayload,
+  ThumbnailStripItem,
+  ThumbnailStripOptions
+} from "./components/ThumbnailStrip";
 export { NodeGraph, screenToWorld, worldToScreen, zoomAtPoint } from "./components/NodeGraph";
 export type {
   NodeGraphContextMenuPayload,
