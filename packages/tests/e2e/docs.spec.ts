@@ -49,6 +49,8 @@ const COMPONENT_PAGES = [
 ];
 
 test("every component page renders a live demo", async ({ page }) => {
+  // 43 个页面串行加载，默认 60s 会随页面增加而超时
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
 
@@ -65,6 +67,8 @@ test("every component page renders a live demo", async ({ page }) => {
 });
 
 test("component pages follow the basic usage / per-feature / API structure", async ({ page }) => {
+  // 每个页面都走一次完整导航 + networkidle，页面多了以后 60s 不够
+  test.setTimeout(180_000);
   for (const slug of COMPONENT_PAGES) {
     await page.goto(`${DOCS_URL}components/${slug}`, { waitUntil: "networkidle" });
     // 每个页面至少「基础用法 + 一个特性示例」
