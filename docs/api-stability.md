@@ -10,7 +10,7 @@ LiteGUI 使用 [Semantic Versioning](https://semver.org/)：
 
 以下 API 在 1.0 前尽量保持兼容：
 
-`Area`、`Panel`、`Split`、`Tabs`、`Dialog`、`Menu`、`Button`、`Checkbox`、`Slider`、`SearchBox`、`List`、`Table`、`Console`，以及 `LiteGUI.init/add/remove/bind/unbind/trigger/setTheme/getTheme/escapeHTML`。
+`Area`、`Panel`、`Split`、`Tabs`、`Dialog`、`Menu`、`Button`、`Checkbox`、`Slider`、`SearchBox`、`List`、`Tree`、`Table`、`Console`，以及 `LiteGUI.init/add/remove/bind/unbind/trigger/setTheme/getTheme/escapeHTML`。
 
 约定：
 
@@ -21,7 +21,9 @@ LiteGUI 使用 [Semantic Versioning](https://semver.org/)：
 
 ## Experimental
 
-`Inspector`、`Tree`、`ContextMenu`、`Dragger`、`LineEditor`、`ComplexList`、`Viewport` 暂不承诺 API 稳定，可能在 minor 版本调整。
+`Inspector`、`ContextMenu`、`Dragger`、`LineEditor`、`ComplexList`、`Viewport` 暂不承诺 API 稳定，可能在 minor 版本调整。
+
+`Tree` 自 1.2 起转为稳定：去掉 `@ts-nocheck`、纳入覆盖率与单元测试、补齐[文档页](/components/tree)。
 
 ## Deprecated
 
@@ -39,7 +41,7 @@ LiteGUI 使用 [Semantic Versioning](https://semver.org/)：
 
 ## 1.0 前的检查项
 
-- 移除 `@ts-nocheck`（Inspector/Tree/ContextMenu）或明确降级为独立包；
+- 移除 `@ts-nocheck`（Inspector/ContextMenu）或明确降级为独立包；
 - 统一 `mount/destroy` 生命周期；
 - 完成焦点管理与键盘导航；
 - 补 Playwright 视觉回归和浏览器矩阵；

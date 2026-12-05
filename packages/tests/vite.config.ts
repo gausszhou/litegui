@@ -57,10 +57,9 @@ export default defineConfig({
       exclude: [
         "packages/components/src/entries/**",
         "packages/components/src/umd.ts",
-        // Inspector/Tree 仍为 experimental（@ts-nocheck + 上游 prototype 风格 API），
-        // 和拆分到独立包时期一样不纳入覆盖率统计。
+        // Inspector 仍为 experimental（@ts-nocheck + 上游 prototype 风格 API），
+        // 和拆分到独立包时期一样不纳入覆盖率统计。Tree 已于 1.2 转稳定，纳入统计。
         "packages/components/src/components/Inspector.ts",
-        "packages/components/src/components/Tree.ts",
         "**/*.d.ts"
       ],
       reportsDirectory: join(repoRoot, "coverage"),

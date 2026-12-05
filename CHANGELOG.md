@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+### Tree 转正为常用组件
+
+`Tree` 从 experimental 转为稳定组件（`Inspector` 仍为 experimental）。
+
+#### Changed
+
+- 去掉 `@ts-nocheck`：264 个类型错误清零，补 `TreeItemElement` / `TreeTitleElement` 等 DOM 扩展类型与全部方法签名，
+  公开 API（36 个方法、事件名、CSS 类名、`Tree.INDENT`）保持不变。
+- 纳入覆盖率统计（此前和 Inspector 一起被排除），并新增 `packages/tests/src/tree.test.ts`（25 条）。
+- 文档：新增 [Tree 文档页](/components/tree) 与 live demo（展开折叠、选中、重命名、过滤、拖拽）；
+  从 `docs/experimental.md`、`docs/components.md`、`docs/api-stability.md`、`docs/packages.md` 的实验性清单移除。
+
+#### Fixed
+
+- **折叠/展开整体不可用**：`_updateListBox` 调用了 `LiteBox` 上不存在的 `collapse()`，`expandItem` 调用不存在的 `setValue()`，
+  `collapseItem` 里还有未声明的 `listbox` 变量（`ReferenceError`）；`collapsed_depth` 稍深就直接抛异常。
+  现在展开/折叠直接切子容器 `ul.ltreeitemchildren` 的 `.hidden`，并补了折叠箭头（`has-children` / `is-collapsed`）与点击接线。
+- **`filterByName` / `filterByRule`**：只扫顶层、不递归；`filterByRule` 引用了未定义的 `name`（一调用就 `ReferenceError`）；
+  恢复分支把值赋给未声明的全局 `paddingLeft`。现在递归整棵子树，命中节点与祖先一起可见。
+- **`getAncestors`** 把节点自己算进祖先；**`isAncestor`** 的比较方向是反的（导致 `moveItem` 的“不能移到后代下”失效）。
+- **`updateItemId`** 只改元素 id，`data-item_id`、`ltreeitem-<id>` 类与 `node.data.id` 都没同步，`getItem(oldId)` 仍能命中。
+- **子节点 DOM 结构**：旧实现把子节点平铺在 `root` 下（与 CSS `.litetree ul.ltreeitemchildren` 和文档结构不一致），
+  展开/折叠/过滤无从落地；现在按 `li > .ltreeitemtitle + ul.ltreeitemchildren` 嵌套生成，`dataset.level` 与缩进保持不变。
+- `removeItem` 在 `remove_children` 为假时保留旧语义（直接子节点上移一层）。
+
+#### Why
+
+实验性组件的判断标准是「API 会变 + 没类型 + 没测试 + 没文档」。Tree 在 10 多个应用里当文件树/大纲用，
+实际调用面已经稳定；继续挂着 experimental 只会让使用者以为它随时会改。
+
+
 ### P2：TrackTimeline
 
 #### Added

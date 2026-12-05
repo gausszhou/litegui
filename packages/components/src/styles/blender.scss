@@ -1347,6 +1347,14 @@ li.ltreeitem .ltreeitemtitle .postcontent {
   margin-left: 4px;
 }
 
+li.ltreeitem.has-children > .ltreeitemtitle .collapsebox {
+  cursor: pointer;
+}
+
+li.ltreeitem > ul.ltreeitemchildren.hidden {
+  display: none;
+}
+
 .listbox {
   display: inline-flex;
   align-items: center;

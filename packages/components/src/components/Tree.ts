@@ -1,6 +1,3 @@
-// TODO(phase-1): 将 prototype API 收敛到 class 类型声明后移除 @ts-nocheck
-// @ts-nocheck
-
 /**
 * 创建交互式树形结构(适用于文件夹或层级结构)。<br>
 * 配置选项包括:<br>
@@ -32,6 +29,7 @@
 import { deprecate } from "@gausszhou/litegui-core";
 import { trigger } from "@gausszhou/litegui-core";
 import LiteGUI from "../litegui";
+import type { LiteBox } from "./Box";
 
 /*********** LiteTree *****************************/
 interface TreeOptions {
@@ -44,25 +42,70 @@ interface TreeOptions {
     allow_multiselection?: boolean;
 }
 
+/** 标题行内的 .incontent 元素：重命名时会临时挂上这两个字段 */
+interface TreeTitleElement extends HTMLSpanElement {
+    _editing?: boolean;
+    _old_name?: string;
+}
+
+/**
+ * 旧版 prototype 风格代码把节点数据、标题行、折叠框、子节点容器直接挂在 <li> 上，
+ * 这里用扩展类型描述这些附加字段（不改变 DOM 结构）。
+ */
+interface TreeItemElement extends HTMLLIElement {
+    /** 与节点数据双向链接 */
+    data: any;
+    /** 标题行 div */
+    title_element: HTMLDivElement;
+    /** 父节点 id */
+    parent_id?: any;
+    /** 子节点容器 ul.ltreeitemchildren */
+    children_list?: HTMLUListElement;
+    /** 折叠框（Box 组件） */
+    listbox?: LiteBox;
+    /** 折叠状态（不写进 DOM，单独记录） */
+    _collapsed?: boolean;
+    /** Tree 的节点只会插入到 div/ul 中 */
+    parentNode: HTMLElement;
+}
+
 export class Tree {
 
     static INDENT = 20;
 
     public root: HTMLDivElement;
+    /** 顶层节点容器 ul.ltreeitemchildren */
+    public root_list: HTMLUListElement | null = null;
     public tree: any;
     public options: TreeOptions;
     public indent_offset: number;
     public collapsed_depth: number;
-    public root_item: HTMLElement;
+    public root_item: TreeItemElement;
     public onBackgroundClicked?: (e: MouseEvent, tree: Tree) => void;
     public onContextMenu?: (e: MouseEvent) => void;
+    /** 右键点在节点上时触发，info 里是节点元素与其数据 */
+    public onItemContextMenu?: (e: MouseEvent, info: { item: TreeItemElement; data: any }) => any;
+    /** 节点被选中时触发（沿用旧版参数顺序：data, item） */
+    public onItemSelected?: (data: any, item: TreeItemElement) => void;
+    /** ctrl 多选追加节点时触发 */
+    public onItemAddToSelection?: (data: any, item: TreeItemElement) => void;
+    /** 拖拽移动前回调，返回 false 可阻止移动 */
+    public onMoveItem?: (item: TreeItemElement | null, parent: TreeItemElement | null) => any;
+    /** 拖拽释放到节点上时触发 */
+    public onDropItem?: (ev: DragEvent, data: any) => void;
+    /** 点击选中时暂时禁止滚动 */
+    public _skip_scroll?: boolean;
 
+    /** 旧版签名（已废弃）：Tree(id, data, options) */
+    constructor(id: string, data: any, options?: TreeOptions);
+    /** 现行签名：Tree(data, options) */
+    constructor(data: any, options?: TreeOptions, legacy?: any);
     constructor(data: any, options?: TreeOptions, legacy?: any) {
         // 处理旧版本参数兼容
         if (typeof data === 'string') {
             const id = data;
             data = options;
-            options = legacy || {};
+            options = (legacy || {}) as TreeOptions;
             options.id = id;
             deprecate("tree-legacy-args", "Tree(id, data, options) is deprecated; use Tree(data, options).");
         }
@@ -97,9 +140,10 @@ export class Tree {
         // 设置折叠深度
         this.collapsed_depth = this.options.collapsed_depth ?? 3;
 
-        // 绑定背景点击事件
+        // 绑定背景点击事件（点在节点上时由节点自己处理）
         this.root.addEventListener("click", (e: MouseEvent) => {
-            if (e.target !== this.root) return;
+            var target = e.target as HTMLElement | null;
+            if (target && target !== this.root && target.closest && target.closest(".ltreeitem")) return;
             this.onBackgroundClicked?.(e, this);
         });
 
@@ -125,15 +169,16 @@ export class Tree {
     * @method updateTree
     * @param {object} data
     */
-    updateTree(data) {
+    updateTree(data: any): void {
         this.root.innerHTML = "";
+        this.root_list = null;
         var root_item = this.createAndInsert(data, this.options, null);
         if (root_item) {
             root_item.className += " root_item";
             this.root_item = root_item;
         }
         else
-            this.root_item = null;
+            this.root_item = null as unknown as TreeItemElement; // 历史行为：根节点创建失败时置空
     }
 
 /**
@@ -145,9 +190,9 @@ export class Tree {
 * @param {object} options
 * @return {DIVElement}
 */
-insertItem  (data, parent_id, position, options) {
+insertItem(data: any, parent_id?: any, position?: any, options?: any): TreeItemElement | undefined {
     if (!parent_id) {
-        var root = this.root.childNodes[0];
+        var root = (this.root_list ? this.root_list.children[0] : undefined) as TreeItemElement | undefined;
         if (root)
             parent_id = root.dataset["item_id"];
     }
@@ -158,57 +203,43 @@ insertItem  (data, parent_id, position, options) {
     if (parent_id)
         this._updateListBox(this._findElement(parent_id)); //no options here, this is the parent
 
-
     return element;
 }
 
-createAndInsert  (data, options, parent_id, element_index) {
-    //find parent
-    var parent_element_index = -1;
+createAndInsert(data: any, options?: any, parent_id?: any, element_index?: any): TreeItemElement | undefined {
+    // find parent
+    var parent: TreeItemElement | null = null;
     if (parent_id)
-        parent_element_index = this._findElementIndex(parent_id);
-    else if (parent_id === undefined)
-        parent_element_index = 0; //root
+        parent = this.getItem(parent_id);
 
-    var parent = null;
-    var child_level = 0;
+    // find level
+    var child_level = parent ? parseInt(parent.dataset["level"] ?? "0", 10) + 1 : 0;
 
-    //find level
-    if (parent_element_index != -1) {
-        parent = this.root.childNodes[parent_element_index];
-        child_level = parseInt(parent.dataset["level"]) + 1;
-    }
-
-    //create
+    // create
     var element = this.createTreeItem(data, options, child_level);
     if (!element) //error creating element
         return;
 
-    element.parent_id = parent_id;
+    element.parent_id = parent_id === undefined ? null : parent_id;
 
-    //check
-    var existing_item = this.getItem(element.dataset["item_id"]);
-    if (existing_item)
-        console.warn("There another item with the same ID in this tree");
+    // check
+    if (data && data.id) {
+        var existing_item = this.getItem(data.id);
+        if (existing_item && existing_item !== element)
+            console.warn("There another item with the same ID in this tree");
+    }
 
-    //insert
-    if (parent_element_index == -1)
-        this.root.appendChild(element);
-    else
-        this._insertInside(element, parent_element_index, element_index);
+    // insert
+    this._insertInside(element, parent, element_index, child_level);
 
-    //compute visibility according to parents
-    if (parent && !this._isNodeChildrenVisible(parent_id))
-        element.classList.add("hidden");
-
-    //children
+    // children
     if (data.children) {
         for (var i = 0; i < data.children.length; ++i) {
-            this.createAndInsert(data.children[i], options, data.id);
+            this.createAndInsert(data.children[i], options, element.dataset["item_id"]);
         }
     }
 
-    //update collapse button
+    // update collapse button
     this._updateListBox(element, options, child_level);
 
     if (options && options.selected)
@@ -217,148 +248,126 @@ createAndInsert  (data, options, parent_id, element_index) {
     return element;
 }
 
-//element to add, position of the parent node, position inside children, the depth level
-_insertInside = function (element, parent_index, offset_index, level) {
-    var parent = this.root.childNodes[parent_index];
-    if (!parent)
-        throw ("No parent node found, index: " + parent_index + ", nodes: " + this.root.childNodes.length);
-
-    var parent_level = parseInt(parent.dataset["level"]);
-    var child_level = level !== undefined ? level : parent_level + 1;
-
-    var indent = element.querySelector(".indentblock");
-    if (indent)
-        indent.style.paddingLeft = ((child_level + this.indent_offset) * Tree.INDENT) + "px"; //inner padding
-
-    element.dataset["level"] = child_level;
-
-    //under level nodes
-    for (var j = parent_index + 1; j < this.root.childNodes.length; ++j) {
-        var new_childNode = this.root.childNodes[j];
-        if (!new_childNode.classList || !new_childNode.classList.contains("ltreeitem"))
-            continue;
-        var current_level = parseInt(new_childNode.dataset["level"]);
-
-        if (current_level == child_level && offset_index) {
-            offset_index--;
-            continue;
-        }
-
-        //last position
-        if (current_level < child_level || (offset_index === 0 && current_level === child_level)) {
-            this.root.insertBefore(element, new_childNode);
-            return;
-        }
+/** 取（必要时重建）顶层节点容器 ul.ltreeitemchildren */
+_getRootList(): HTMLUListElement {
+    if (!this.root_list || this.root_list.parentNode !== this.root) {
+        var list = document.createElement("ul");
+        list.className = "ltreeitemchildren";
+        this.root.appendChild(list);
+        this.root_list = list;
     }
-
-    //ended
-    this.root.appendChild(element);
+    return this.root_list;
 }
 
+/** 设置节点层级：dataset.level / ltree-level-* 类 / 缩进 */
+_setItemLevel(element: TreeItemElement, level: number): void {
+    var previous_level = element.dataset["level"];
+    if (previous_level !== undefined)
+        element.classList.remove("ltree-level-" + previous_level);
 
-_isNodeChildrenVisible = function (id) {
+    element.dataset["level"] = String(level);
+    element.classList.add("ltree-level-" + level);
+
+    var indent = element.title_element.querySelector<HTMLSpanElement>(".indentblock");
+    if (indent)
+        indent.style.paddingLeft = ((level + this.indent_offset) * Tree.INDENT) + "px"; //inner padding
+}
+
+/** 整棵子树层级平移（移动 / 提升节点后用） */
+_shiftSubtreeLevel(element: TreeItemElement, delta: number): void {
+    if (!delta)
+        return;
+    var items: TreeItemElement[] = [element].concat(this._findChildElements(element) || []);
+    for (var i = 0; i < items.length; ++i)
+        this._setItemLevel(items[i], parseInt(items[i].dataset["level"] ?? "0", 10) + delta);
+}
+
+//element to add, parent node (null means top level), position inside children, the depth level
+_insertInside(element: any, parent: any, offset_index?: any, level?: any): void {
+    var parent_element = (parent || null) as TreeItemElement | null;
+    var container = parent_element && parent_element.children_list
+        ? parent_element.children_list
+        : this._getRootList();
+
+    var child_level = level !== undefined
+        ? level
+        : (parent_element ? parseInt(parent_element.dataset["level"] ?? "0", 10) + 1 : 0);
+    this._setItemLevel(element as TreeItemElement, child_level);
+
+    if (offset_index === undefined || offset_index === null) {
+        container.appendChild(element);
+        return;
+    }
+
+    var before = container.children[offset_index] as TreeItemElement | undefined;
+    container.insertBefore(element, before || null);
+}
+
+_isNodeChildrenVisible(id: any): boolean {
     var node = this.getItem(id);
     if (!node)
         return false;
     if (node.classList.contains("hidden"))
         return false;
 
-    //check listbox
-    var listbox = node.querySelector(".listbox");
-    if (!listbox)
-        return true;
-    if (listbox.getValue() == "closed")
+    //check collapsed state
+    if (node._collapsed)
         return false;
     return true;
 }
 
-_findElement  (id) {
+_findElement(id: any): TreeItemElement | null {
     if (!id || id.constructor !== String)
         throw ("findElement param must be string with item id");
-    for (var i = 0; i < this.root.childNodes.length; ++i) {
-        var childNode = this.root.childNodes[i];
-        if (!childNode.classList || !childNode.classList.contains("ltreeitem"))
-            continue;
-        if (childNode.classList.contains("ltreeitem-" + id))
-            return childNode;
+    var safe_id = String(id).replace(/\s/g, "_");
+    var items = this.root.querySelectorAll<TreeItemElement>(".ltreeitem");
+    for (var i = 0; i < items.length; ++i) {
+        if (items[i].classList.contains("ltreeitem-" + safe_id))
+            return items[i];
     }
 
     return null;
 }
+
+_findElementIndex(id: any): number {
+    var node = this.getItem(id);
+    if (!node || !node.parentNode)
+        return -1;
+    return Array.prototype.indexOf.call(node.parentNode.children, node);
 }
 
-
-
-
-
-
-
-
-Tree.prototype._findElementIndex = function (id) {
-    for (var i = 0; i < this.root.childNodes.length; ++i) {
-        var childNode = this.root.childNodes[i];
-        if (!childNode.classList || !childNode.classList.contains("ltreeitem"))
-            continue;
-
-        if (typeof (id) === "string") {
-            if (childNode.dataset["item_id"] === id)
-                return i;
-        }
-        else if (childNode === id)
-            return i;
-    }
-
-    return -1;
-}
-
-Tree.prototype._findElementLastChildIndex = function (start_index) {
-    if (start_index == -1)
+_findElementLastChildIndex(start_index: any): number {
+    if (start_index == -1 || !this.root_list)
         return -1;
 
-    var level = parseInt(this.root.childNodes[start_index].dataset["level"]);
-
-    for (var i = start_index + 1; i < this.root.childNodes.length; ++i) {
-        var childNode = this.root.childNodes[i];
-        if (!childNode.classList || !childNode.classList.contains("ltreeitem"))
-            continue;
-
-        var current_level = parseInt(childNode.dataset["level"]);
-        if (current_level == level)
-            return i;
-    }
-
-    return -1;
+    var node = this.root_list.children[start_index] as TreeItemElement | undefined;
+    if (!node || !node.children_list)
+        return -1;
+    return node.children_list.children.length - 1;
 }
 
 //returns child elements (you can control levels)
-Tree.prototype._findChildElements = function (id, only_direct) {
-    var parent_index = this._findElementIndex(id);
-    if (parent_index == -1)
+_findChildElements(id: any, only_direct?: any): TreeItemElement[] | undefined {
+    var node = this.getItem(id);
+    if (!node || !node.children_list)
         return;
 
-    var parent = this.root.childNodes[parent_index];
-    var parent_level = parseInt(parent.dataset["level"]);
+    var direct_children = Array.prototype.slice.call(node.children_list.children) as TreeItemElement[];
+    if (only_direct)
+        return direct_children;
 
-    var result = [];
-
-    for (var i = parent_index + 1; i < this.root.childNodes.length; ++i) {
-        var childNode = this.root.childNodes[i];
-        if (!childNode.classList || !childNode.classList.contains("ltreeitem"))
-            continue;
-
-        var current_level = parseInt(childNode.dataset["level"]);
-        if (only_direct && current_level > (parent_level + 1))
-            continue;
-        if (current_level <= parent_level)
-            return result;
-
-        result.push(childNode);
+    var result: TreeItemElement[] = [];
+    for (var i = 0; i < direct_children.length; ++i) {
+        result.push(direct_children[i]);
+        var descendants = this._findChildElements(direct_children[i]);
+        if (descendants)
+            result = result.concat(descendants);
     }
 
     return result;
 }
 
-Tree.prototype.createTreeItem = function (data, options, level) {
+createTreeItem(data: any, options?: any, level?: any): TreeItemElement | undefined {
     if (data === null || data === undefined) {
         console.error("Tree item cannot be null");
         return;
@@ -366,26 +375,26 @@ Tree.prototype.createTreeItem = function (data, options, level) {
 
     options = options || this.options;
 
-    var root = document.createElement("li");
+    var root = document.createElement("li") as TreeItemElement;
     root.className = "ltreeitem";
     var that = this;
 
     //ids are not used because they could collide, classes instead
     if (data.id) {
-        var safe_id = data.id.replace(/\s/g, "_");
+        var safe_id = String(data.id).replace(/\s/g, "_");
         root.className += " ltreeitem-" + safe_id;
         root.dataset["item_id"] = data.id;
     }
 
     if (data.dataset)
-        for (var i in data.dataset)
-            root.dataset[i] = data.dataset[i];
+        for (var key in data.dataset)
+            root.dataset[key] = data.dataset[key];
 
     data.DOM = root; //double link
     root.data = data;
 
     if (level !== undefined) {
-        root.dataset["level"] = level;
+        root.dataset["level"] = String(level);
         root.classList.add("ltree-level-" + level);
     }
 
@@ -397,20 +406,29 @@ Tree.prototype.createTreeItem = function (data, options, level) {
     title_element.innerHTML = "<span class='precontent'></span><span class='indentblock'></span><span class='collapsebox'></span><span class='incontent'></span><span class='postcontent'></span>";
 
     var content = data.content || data.id || "";
-    title_element.querySelector(".incontent").innerHTML = content;
+    title_element.querySelector(".incontent")!.innerHTML = content;
 
     if (data.precontent)
-        title_element.querySelector(".precontent").innerHTML = data.precontent;
+        title_element.querySelector(".precontent")!.innerHTML = data.precontent;
 
     if (data.postcontent)
-        title_element.querySelector(".postcontent").innerHTML = data.postcontent;
-
-    if (data.dataset)
-        for (var i in data.dataset)
-            root.dataset[i] = data.dataset[i];
+        title_element.querySelector(".postcontent")!.innerHTML = data.postcontent;
 
     root.appendChild(title_element);
     root.title_element = title_element;
+
+    // 缩进（层级越深缩进越多）
+    if (level !== undefined) {
+        var indent = title_element.querySelector<HTMLSpanElement>(".indentblock");
+        if (indent)
+            indent.style.paddingLeft = ((level + this.indent_offset) * Tree.INDENT) + "px"; //inner padding
+    }
+
+    // 子节点容器：折叠时直接切它的 .hidden
+    var children_list = document.createElement("ul");
+    children_list.className = "ltreeitemchildren";
+    root.appendChild(children_list);
+    root.children_list = children_list;
 
     if (data.visible === false)
         root.style.display = "none";
@@ -419,8 +437,18 @@ Tree.prototype.createTreeItem = function (data, options, level) {
     var row = root;
     row.addEventListener("click", onNodeSelected);
     row.addEventListener("dblclick", onNodeDblClicked);
+    // 折叠框：点箭头展开/折叠，不触发选中
+    var collapsebox = title_element.querySelector(".collapsebox");
+    if (collapsebox) {
+        collapsebox.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            that.onClickBox(e as MouseEvent, root);
+        });
+    }
+
     row.addEventListener("contextmenu", function (e) {
-        var item = this;
+        var item = this as TreeItemElement;
         e.preventDefault();
         e.stopPropagation();
 
@@ -433,14 +461,15 @@ Tree.prototype.createTreeItem = function (data, options, level) {
         return false;
     });
 
-    function onNodeSelected(e) {
+    function onNodeSelected(this: HTMLElement, e: MouseEvent) {
         e.preventDefault();
         e.stopPropagation();
 
         //var title = this.parentNode;
         //var item = title.parentNode;
-        var node = this;
-        var title = node.title_element;
+        var node = this as TreeItemElement;
+        // 旧代码读的是标题行上的 _editing（真正打标记的是 .incontent），这里保持动态属性访问
+        var title: any = node.title_element;
 
         if (title._editing)
             return;
@@ -506,9 +535,9 @@ Tree.prototype.createTreeItem = function (data, options, level) {
         }
     }
 
-    function onNodeDblClicked(e) {
-        var node = this; //this.parentNode;
-        var title = node.title_element.querySelector(".incontent");
+    function onNodeDblClicked(this: HTMLElement, e: MouseEvent) {
+        var node = this as TreeItemElement; //this.parentNode;
+        var title = node.title_element.querySelector<TreeTitleElement>(".incontent")!;
 
         trigger(that, "item_dblclicked", node);
         trigger(that.root, "item_dblclicked", node); //LEGACY
@@ -518,11 +547,11 @@ Tree.prototype.createTreeItem = function (data, options, level) {
             title._old_name = title.innerHTML;
             var that2 = title;
             title.innerHTML = "<input type='text' value='" + title.innerHTML + "' />";
-            var input = title.querySelector("input");
+            var input = title.querySelector("input")!;
 
             //loose focus when renaming
             input.addEventListener("blur", function (e) {
-                var new_name = e.target.value;
+                var new_name = (e.target as HTMLInputElement).value;
                 setTimeout(function () { that2.innerHTML = new_name; }, 1); //bug fix, if I destroy input inside the event, it produce a NotFoundError
                 //item.node_name = new_name;
                 delete that2._editing;
@@ -556,14 +585,14 @@ Tree.prototype.createTreeItem = function (data, options, level) {
         draggable_element.addEventListener("dragstart", function (ev) {
             //this.removeEventListener("dragover", on_drag_over ); //avoid being drag on top of himself
             //ev.dataTransfer.setData("node-id", this.parentNode.id);
-            ev.dataTransfer.setData("item_id", this.parentNode.dataset["item_id"]);
+            ev.dataTransfer!.setData("item_id", (this.parentNode as TreeItemElement).dataset["item_id"]!);
             if (!data.onDragData)
                 return;
 
             var drag_data = data.onDragData();
             if (drag_data) {
                 for (var i in drag_data)
-                    ev.dataTransfer.setData(i, drag_data[i]);
+                    ev.dataTransfer!.setData(i, drag_data[i]);
             }
         });
     }
@@ -571,7 +600,7 @@ Tree.prototype.createTreeItem = function (data, options, level) {
     var count = 0;
 
     //something being dragged entered
-    draggable_element.addEventListener("dragenter", function (ev) {
+    draggable_element.addEventListener("dragenter", function (ev): boolean | void {
         ev.preventDefault();
         if (data.skipdrag)
             return false;
@@ -592,29 +621,29 @@ Tree.prototype.createTreeItem = function (data, options, level) {
 
     //test if allows to drag stuff on top?
     draggable_element.addEventListener("dragover", on_drag_over);
-    function on_drag_over(ev) {
+    function on_drag_over(ev: DragEvent): void {
         ev.preventDefault();
     }
 
-    draggable_element.addEventListener("drop", function (ev) {
+    draggable_element.addEventListener("drop", function (ev): boolean | void {
         title_element.classList.remove("dragover");
         ev.preventDefault();
         if (data.skipdrag)
             return false;
 
-        var item_id = ev.dataTransfer.getData("item_id");
+        var item_id = ev.dataTransfer!.getData("item_id");
 
         //var data = ev.dataTransfer.getData("Text");
         if (!item_id) {
             trigger(that.root, "drop_on_item", { item: this, event: ev });
             if (that.onDropItem)
-                that.onDropItem(ev, this.parentNode.data);
+                that.onDropItem(ev, (this.parentNode as TreeItemElement).data);
             return;
         }
 
         //try
         {
-            var parent_id = this.parentNode.dataset["item_id"];
+            var parent_id = (this.parentNode as TreeItemElement).dataset["item_id"];
 
             if (!that.onMoveItem || (that.onMoveItem && that.onMoveItem(that.getItem(item_id), that.getItem(parent_id)) != false)) {
                 if (that.moveItem(item_id, parent_id))
@@ -629,81 +658,80 @@ Tree.prototype.createTreeItem = function (data, options, level) {
         */
 
         if (that.onDropItem)
-            that.onDropItem(ev, this.parentNode.data);
+            that.onDropItem(ev, (this.parentNode as TreeItemElement).data);
     });
 
     return root;
 }
 
-
 /**
 * remove from the tree the items that do not have a name that matches the string
 * @method filterByName
 * @param {string} name
 */
-Tree.prototype.filterByName = function (name) {
-    for (var i = 0; i < this.root.childNodes.length; ++i) {
-        var childNode = this.root.childNodes[i]; //ltreeitem
-        if (!childNode.classList || !childNode.classList.contains("ltreeitem"))
-            continue;
+filterByName(name: string): void {
+    var keyword = name ? name.toLowerCase() : "";
 
-        var content = childNode.querySelector(".incontent");
+    this._applyFilter(function (item: TreeItemElement) {
+        if (!keyword)
+            return true;
+
+        var content = item.querySelector(".incontent");
         if (!content)
-            continue;
+            return false;
 
-        var str = content.innerHTML.toLowerCase();
-
-        if (!name || str.indexOf(name.toLowerCase()) != -1) {
-            if (childNode.data && childNode.data.visible !== false)
-                childNode.classList.remove("filtered");
-            var indent = childNode.querySelector(".indentblock");
-            if (indent) {
-                if (name)
-                    indent.style.paddingLeft = 0;
-                else
-                    indent.style.paddingLeft = paddingLeft = ((parseInt(childNode.dataset["level"]) + this.indent_offset) * Tree.INDENT) + "px";
-            }
-        }
-        else {
-            childNode.classList.add("filtered");
-        }
-    }
+        return content.innerHTML.toLowerCase().indexOf(keyword) != -1;
+    });
 }
 
 /**
-* remove from the tree the items that do not have a name that matches the string
-* @method filterByName
-* @param {string} name
+* remove from the tree the items that do not pass the custom rule
+* 回调收到 (节点元素, .incontent 元素, param)，节点数据可以用 node.data 取
+* @method filterByRule
+* @param {function} callback_to_filter
+* @param {object} param
 */
-Tree.prototype.filterByRule = function (callback_to_filter, param) {
+filterByRule(callback_to_filter: any, param?: any): void {
     if (!callback_to_filter)
         throw ("filterByRule requires a callback");
-    for (var i = 0; i < this.root.childNodes.length; ++i) {
-        var childNode = this.root.childNodes[i]; //ltreeitem
-        if (!childNode.classList || !childNode.classList.contains("ltreeitem"))
-            continue;
 
-        var content = childNode.querySelector(".incontent");
-        if (!content)
-            continue;
-
-        if (callback_to_filter(childNode.data, content, param)) {
-            if (childNode.data && childNode.data.visible !== false)
-                childNode.classList.remove("filtered");
-            var indent = childNode.querySelector(".indentblock");
-            if (indent) {
-                if (name)
-                    indent.style.paddingLeft = 0;
-                else
-                    indent.style.paddingLeft = paddingLeft = ((parseInt(childNode.dataset["level"]) + this.indent_offset) * Tree.INDENT) + "px";
-            }
-        }
-        else {
-            childNode.classList.add("filtered");
-        }
-    }
+    this._applyFilter(function (item: TreeItemElement) {
+        var content = item.querySelector(".incontent");
+        return !!callback_to_filter(item, content, param);
+    });
 }
 
+/** 递归过滤整棵树：命中节点的祖先也一起显示，空规则时恢复全部 */
+_applyFilter(match: (item: TreeItemElement) => boolean): void {
+    var items = Array.prototype.slice.call(this.root.querySelectorAll<TreeItemElement>(".ltreeitem")) as TreeItemElement[];
+    var visible: TreeItemElement[] = [];
+
+    // 命中的节点 + 其所有祖先都可见
+    for (var i = 0; i < items.length; ++i) {
+        if (!match(items[i]))
+            continue;
+
+        var node: TreeItemElement | null = items[i];
+        while (node && visible.indexOf(node) == -1) {
+            visible.push(node);
+            node = this.getParent(node);
+        }
+    }
+
+    for (var j = 0; j < items.length; ++j) {
+        var item = items[j];
+        var item_visible = visible.indexOf(item) != -1 && !(item.data && item.data.visible === false);
+        if (item_visible)
+            item.classList.remove("filtered");
+        else
+            item.classList.add("filtered");
+
+        // 恢复缩进：按层级重新算 .indentblock 的 paddingLeft
+        var indent = item.title_element.querySelector<HTMLSpanElement>(".indentblock");
+        if (indent)
+            indent.style.paddingLeft = ((parseInt(item.dataset["level"] ?? "0", 10) + this.indent_offset) * Tree.INDENT) + "px";
+    }
+}
 
 /**
 * get the item with that id, returns the HTML element
@@ -711,33 +739,20 @@ Tree.prototype.filterByRule = function (callback_to_filter, param) {
 * @param {string} id
 * @return {Object}
 */
-Tree.prototype.getItem = function (id) {
+getItem(id: any): TreeItemElement | null {
     if (!id)
         return null;
 
     if (id.classList) //if it is already a node
         return id;
 
-    for (var i = 0; i < this.root.childNodes.length; ++i) {
-        var childNode = this.root.childNodes[i];
-        if (!childNode.classList || !childNode.classList.contains("ltreeitem"))
-            continue;
-
-        if (childNode.dataset["item_id"] === id)
-            return childNode;
+    var items = this.root.querySelectorAll<TreeItemElement>(".ltreeitem");
+    for (var i = 0; i < items.length; ++i) {
+        if (items[i].dataset["item_id"] === id)
+            return items[i];
     }
 
     return null;
-
-    /*
-    var safe_id = id.replace(/\s/g,"_");
-    var node = this.root.querySelector(".ltreeitem-"+safe_id);
-    if(!node) 
-        return null;
-    if( !node.classList.contains("ltreeitem") )
-        throw("this node is not a tree item");
-    return node;
-    */
 }
 
 /**
@@ -745,15 +760,12 @@ Tree.prototype.getItem = function (id) {
 * @method expandItem
 * @param {string} id
 */
-Tree.prototype.expandItem = function (id, parents) {
+expandItem(id: any, parents?: any): void {
     var item = this.getItem(id);
     if (!item)
         return;
 
-    if (!item.listbox)
-        return;
-
-    item.listbox.setValue(true); //this propagates changes
+    this._setCollapsed(item, false);
 
     if (!parents)
         return;
@@ -768,24 +780,35 @@ Tree.prototype.expandItem = function (id, parents) {
 * @method collapseItem
 * @param {string} id
 */
-Tree.prototype.collapseItem = function (id) {
+collapseItem(id: any): void {
     var item = this.getItem(id);
     if (!item)
         return;
 
-    if (!item.listbox)
-        return;
-
-    listbox.setValue(false);  //this propagates changes
+    this._setCollapsed(item, true);
 }
 
+/** 展开 / 折叠：直接切子节点容器 ul.ltreeitemchildren 的 .hidden */
+_setCollapsed(node: TreeItemElement, collapsed: boolean): void {
+    node._collapsed = collapsed;
+    node.classList.toggle("is-collapsed", collapsed);
+
+    var list = node.children_list;
+    if (list)
+        list.classList.toggle("hidden", collapsed);
+
+    // 折叠框里的箭头：有子节点才有意义
+    var glyph = node.listbox ? node.listbox.root : null;
+    if (glyph && node.classList.contains("has-children"))
+        glyph.textContent = collapsed ? "▸" : "▾";
+}
 
 /**
 * Tells you if the item its out of the view due to the scrolling
 * @method isInsideArea
 * @param {string} id
 */
-Tree.prototype.isInsideArea = function (id) {
+isInsideArea(id: any): boolean {
     var item = id.constructor === String ? this.getItem(id) : id;
     if (!item)
         return false;
@@ -807,12 +830,12 @@ Tree.prototype.isInsideArea = function (id) {
 * @method scrollToItem
 * @param {string} id
 */
-Tree.prototype.scrollToItem = function (id) {
+scrollToItem(id: any): void {
     var item = id.constructor === String ? this.getItem(id) : id;
     if (!item)
         return;
 
-    var container = this.root.parentNode;
+    var container = this.root.parentNode as HTMLElement;
 
     if (!container)
         return;
@@ -821,7 +844,7 @@ Tree.prototype.scrollToItem = function (id) {
     if (!rect)
         return;
     var h = rect.height;
-    var x = (parseInt(item.dataset["level"]) + this.indent_offset) * Tree.INDENT + 50;
+    var x = (parseInt(item.dataset["level"] ?? "0", 10) + this.indent_offset) * Tree.INDENT + 50;
 
     container.scrollTop = item.offsetTop - (h * 0.5) | 0;
     if (rect.width * 0.75 < x)
@@ -835,7 +858,7 @@ Tree.prototype.scrollToItem = function (id) {
 * @method setSelectedItem
 * @param {string} id
 */
-Tree.prototype.setSelectedItem = function (id, scroll, send_event) {
+setSelectedItem(id: any, scroll?: any, send_event?: any): TreeItemElement | null | undefined {
     if (!id) {
         //clear selection
         this.unmarkAllAsSelected();
@@ -868,7 +891,7 @@ Tree.prototype.setSelectedItem = function (id, scroll, send_event) {
 * @method addItemToSelection
 * @param {string} id
 */
-Tree.prototype.addItemToSelection = function (id) {
+addItemToSelection(id: any): TreeItemElement | null | undefined {
     if (!id)
         return;
 
@@ -885,7 +908,7 @@ Tree.prototype.addItemToSelection = function (id) {
 * @method removeItemFromSelection
 * @param {string} id
 */
-Tree.prototype.removeItemFromSelection = function (id) {
+removeItemFromSelection(id: any): TreeItemElement | null | void {
     if (!id)
         return;
     var node = this.getItem(id);
@@ -899,8 +922,8 @@ Tree.prototype.removeItemFromSelection = function (id) {
 * @method getSelectedItem
 * @return {HTML}
 */
-Tree.prototype.getSelectedItem = function () {
-    return this.root.querySelector(".ltreeitem.selected");
+getSelectedItem(): TreeItemElement | null {
+    return this.root.querySelector<TreeItemElement>(".ltreeitem.selected");
 }
 
 /**
@@ -908,8 +931,8 @@ Tree.prototype.getSelectedItem = function () {
 * @method getSelectedItems
 * @return {HTML}
 */
-Tree.prototype.getSelectedItems = function () {
-    return this.root.querySelectorAll(".ltreeitem.selected");
+getSelectedItems(): NodeListOf<TreeItemElement> {
+    return this.root.querySelectorAll<TreeItemElement>(".ltreeitem.selected");
 }
 
 /**
@@ -918,7 +941,7 @@ Tree.prototype.getSelectedItems = function () {
 * @param {string} id
 * @return {bool}
 */
-Tree.prototype.isItemSelected = function (id) {
+isItemSelected(id: any): boolean {
     var node = this.getItem(id);
     if (!node)
         return false;
@@ -932,10 +955,11 @@ Tree.prototype.isItemSelected = function (id) {
 * @param {bool} [only_direct=false] to get only direct children
 * @return {Array}
 */
-Tree.prototype.getChildren = function (id, only_direct) {
+getChildren(id: any, only_direct?: any): TreeItemElement[] {
     if (id && id.constructor !== String && id.dataset)
         id = id.dataset["item_id"];
-    return this._findChildElements(id, only_direct);
+    // 父节点找不到时 _findChildElements 返回 undefined，保持原有运行期行为
+    return this._findChildElements(id, only_direct) as TreeItemElement[];
 }
 
 /**
@@ -944,7 +968,7 @@ Tree.prototype.getChildren = function (id, only_direct) {
 * @param {string} id
 * @return {HTML}
 */
-Tree.prototype.getParent = function (id_or_node) {
+getParent(id_or_node: any): TreeItemElement | null {
     var element = this.getItem(id_or_node);
     if (element)
         return this.getItem(element.parent_id);
@@ -952,38 +976,47 @@ Tree.prototype.getParent = function (id_or_node) {
 }
 
 /**
-* returns an array with all the ancestors
+* returns an array with all the ancestors (从父到根，不包含节点自己)
 * @method getAncestors
 * @param {string} id
 * @return {Array}
 */
-Tree.prototype.getAncestors = function (id_or_node, result) {
+getAncestors(id_or_node: any, result?: any[]): any[] {
     result = result || [];
     var element = this.getItem(id_or_node);
-    if (element) {
-        result.push(element);
-        return this.getAncestors(element.parent_id, result);
+    if (!element)
+        return result;
+
+    var parent = this.getParent(element);
+    if (parent) {
+        result.push(parent);
+        return this.getAncestors(parent, result);
     }
+
     return result;
 }
 
 /**
-* returns an array with all the ancestors
-* @method getAncestors
-* @param {string} id
-* @return {Array}
+* returns true if the first node is an ancestor of the second one
+* @method isAncestor
+* @param {string} child potential ancestor
+* @param {string} node
+* @return {bool}
 */
-Tree.prototype.isAncestor = function (child, node) {
-    var element = this.getItem(child);
-    if (!element)
+isAncestor(child: any, node: any): boolean {
+    var ancestor = this.getItem(child);
+    var element = this.getItem(node);
+    if (!ancestor || !element || ancestor === element)
         return false;
-    var dest = this.getItem(node);
-    var parent = this.getItem(element.parent_id);
-    if (!parent)
-        return false;
-    if (parent == dest)
-        return true;
-    return this.isAncestor(parent, node);
+
+    var parent = this.getParent(element);
+    while (parent) {
+        if (parent === ancestor)
+            return true;
+        parent = this.getParent(parent);
+    }
+
+    return false;
 }
 
 /**
@@ -993,61 +1026,34 @@ Tree.prototype.isAncestor = function (child, node) {
 * @param {string} parent_id
 * @return {bool}
 */
-Tree.prototype.moveItem = function (id, parent_id) {
+moveItem(id: any, parent_id: any): boolean {
     if (id === parent_id)
         return false;
 
     var node = this.getItem(id);
     var parent = this.getItem(parent_id);
 
-    if (this.isAncestor(parent, node))
+    // 不能把节点移动到自己的后代下
+    if (!node || !parent || this.isAncestor(node, parent))
         return false;
 
-    var parent_index = this._findElementIndex(parent);
-    var parent_level = parseInt(parent.dataset["level"]);
     var old_parent = this.getParent(node);
-    if (!old_parent) {
-        console.error("node parent not found by id, maybe id has changed");
-        return false;
-    }
-    var old_parent_level = parseInt(old_parent.dataset["level"]);
-    var level_offset = parent_level - old_parent_level;
-
-    if (!parent || !node)
+    if (parent === old_parent)
         return false;
 
-    if (parent == old_parent)
-        return false;
+    var old_level = parseInt(node.dataset["level"] ?? "0", 10);
+    var level_offset = (parseInt(parent.dataset["level"] ?? "0", 10) + 1) - old_level;
 
     //replace parent info
     node.parent_id = parent_id;
 
-    //get all children and subchildren and reinsert them in the new level
-    var children = this.getChildren(node);
-    if (children) {
-        children.unshift(node); //add the node at the beginning
+    //reinsert into the new parent's children list
+    this._insertInside(node, parent, undefined, old_level + level_offset);
 
-        //remove all children
-        for (var i = 0; i < children.length; i++)
-            children[i].parentNode.removeChild(children[i]);
-
-        //update levels
-        for (var i = 0; i < children.length; i++) {
-            var child = children[i];
-            var new_level = parseInt(child.dataset["level"]) + level_offset;
-            child.dataset["level"] = new_level;
-        }
-
-        //reinsert
-        parent_index = this._findElementIndex(parent); //update parent index
-        var last_index = this._findElementLastChildIndex(parent_index);
-        if (last_index == -1)
-            last_index = 0;
-        for (var i = 0; i < children.length; i++) {
-            var child = children[i];
-            this._insertInside(child, parent_index, last_index + i - 1, parseInt(child.dataset["level"]));
-        }
-    }
+    //整棵子树层级平移（节点自身已由 _insertInside 设好层级）
+    var descendants = this._findChildElements(node) || [];
+    for (var i = 0; i < descendants.length; ++i)
+        this._setItemLevel(descendants[i], parseInt(descendants[i].dataset["level"] ?? "0", 10) + level_offset);
 
     //update collapse button
     this._updateListBox(parent);
@@ -1061,9 +1067,10 @@ Tree.prototype.moveItem = function (id, parent_id) {
 * remove item with given id
 * @method removeItem
 * @param {string} id
+* @param {bool} remove_children
 * @return {bool}
 */
-Tree.prototype.removeItem = function (id_or_node, remove_children) {
+removeItem(id_or_node: any, remove_children?: any): boolean {
     var node = id_or_node;
     if (typeof (id_or_node) == "string")
         node = this.getItem(id_or_node);
@@ -1073,19 +1080,21 @@ Tree.prototype.removeItem = function (id_or_node, remove_children) {
     //get parent
     var parent = this.getParent(node);
 
-    //get all descendants
-    var child_nodes = null;
-    if (remove_children)
-        child_nodes = this.getChildren(node);
-
-    //remove html element
-    this.root.removeChild(node);
-
-    //remove all children
-    if (child_nodes) {
-        for (var i = 0; i < child_nodes.length; i++)
-            this.root.removeChild(child_nodes[i]);
+    // 历史语义：remove_children 为假时直接子节点提升一层，而不是一起删掉
+    if (!remove_children && node.children_list) {
+        var promoted = Array.prototype.slice.call(node.children_list.children) as TreeItemElement[];
+        var grandparent_list = parent && parent.children_list ? parent.children_list : this._getRootList();
+        for (var j = 0; j < promoted.length; ++j) {
+            var child = promoted[j];
+            grandparent_list.appendChild(child);
+            child.parent_id = parent ? parent.dataset["item_id"] : null;
+            this._shiftSubtreeLevel(child, -1);
+        }
     }
+
+    //remove html element (子节点随元素一起从 DOM 中移除)
+    if (node.parentNode)
+        node.parentNode.removeChild(node);
 
     //update parent collapse button
     if (parent)
@@ -1099,7 +1108,7 @@ Tree.prototype.removeItem = function (id_or_node, remove_children) {
 * @param {string} id
 * @param {object} data
 */
-Tree.prototype.updateItem = function (id, data) {
+updateItem(id: any, data: any): boolean {
     var node = this.getItem(id);
     if (!node)
         return false;
@@ -1109,7 +1118,7 @@ Tree.prototype.updateItem = function (id, data) {
         node.id = data.id; //this updateItemId ?
     if (data.content) {
         //node.title_element.innerHTML = "<span class='precontent'></span><span class='incontent'>" +  + "</span><span class='postcontent'></span>";
-        var incontent = node.title_element.querySelector(".incontent");
+        var incontent = node.title_element.querySelector(".incontent")!;
         incontent.innerHTML = data.content;
     }
 
@@ -1122,18 +1131,26 @@ Tree.prototype.updateItem = function (id, data) {
 * @param {string} old_id
 * @param {string} new_id
 */
-Tree.prototype.updateItemId = function (old_id, new_id) {
+updateItemId(old_id: any, new_id: any): boolean {
     var node = this.getItem(old_id);
     if (!node)
         return false;
 
-    var children = this.getChildren(old_id, true);
-    node.id = new_id;
+    var old_safe_id = String(old_id).replace(/\s/g, "_");
+    var new_safe_id = String(new_id).replace(/\s/g, "_");
 
-    for (var i = 0; i < children.length; ++i) {
-        var child = children[i];
-        child.parent_id = new_id;
-    }
+    // 类名、dataset、元素 id、节点数据里的 id 全部同步，否则 getItem(old_id) 还能查到
+    node.classList.remove("ltreeitem-" + old_safe_id);
+    node.classList.add("ltreeitem-" + new_safe_id);
+    node.dataset["item_id"] = new_id;
+    node.id = new_id;
+    if (node.data)
+        node.data.id = new_id;
+
+    // 直接子节点的 parent_id 跟着改
+    var children = node.children_list ? Array.prototype.slice.call(node.children_list.children) as TreeItemElement[] : [];
+    for (var i = 0; i < children.length; ++i)
+        children[i].parent_id = new_id;
 
     return true;
 }
@@ -1144,28 +1161,30 @@ Tree.prototype.updateItemId = function (old_id, new_id) {
 * @method clear
 * @param {bool} keep_root if you want to keep the root item
 */
-Tree.prototype.clear = function (keep_root) {
+clear(keep_root?: any): void {
     if (!keep_root) {
         this.root.innerHTML = "";
+        this.root_list = null;
         return;
     }
 
-    var items = this.root.querySelectorAll(".ltreeitem");
+    var items = this.root.querySelectorAll<TreeItemElement>(".ltreeitem");
     for (var i = 1; i < items.length; i++) {
         var item = items[i];
-        this.root.removeChild(item);
+        if (item.parentNode)
+            item.parentNode.removeChild(item);
     }
 }
 
 
-Tree.prototype.getNodeByIndex = function (index) {
-    var items = this.root.querySelectorAll(".ltreeitem");
+getNodeByIndex(index: any): TreeItemElement {
+    var items = this.root.querySelectorAll<TreeItemElement>(".ltreeitem");
     return items[index];
 }
 
 //private ********************************
 
-Tree.prototype.unmarkAllAsSelected = function () {
+unmarkAllAsSelected(): void {
     this.root.classList.remove("selected");
     var selected_array = this.root.querySelectorAll(".ltreeitem.selected");
     if (selected_array) {
@@ -1177,14 +1196,14 @@ Tree.prototype.unmarkAllAsSelected = function () {
         semiselected[i].classList.remove("semiselected");
 }
 
-Tree.prototype.isNodeSelected = function (node) {
+isNodeSelected(node: any): boolean {
     //already selected
     if (node.classList.contains("selected"))
         return true;
     return false;
 }
 
-Tree.prototype.markAsSelected = function (node, add_to_existing_selection) {
+markAsSelected(node: any, add_to_existing_selection?: any): void {
     //already selected
     if (node.classList.contains("selected"))
         return;
@@ -1209,55 +1228,49 @@ Tree.prototype.markAsSelected = function (node, add_to_existing_selection) {
     while(parent && parent.classList.contains("ltreeitem"))
     {
         parent.title_element.classList.add("semiselected");
-        parent = parent.parentNode.parentNode;
+        parent.parentNode.parentNode;
     }
     */
 }
 
 //updates the widget to collapse
-Tree.prototype._updateListBox = function (node, options, current_level) {
+_updateListBox(node: TreeItemElement | null, options?: any, current_level?: any): void {
     if (!node)
         return;
 
     if (!node.listbox) {
-        var pre = node.title_element.querySelector(".collapsebox");
+        var pre = node.title_element.querySelector(".collapsebox")!;
         var box = new LiteGUI.Box();
         box.stopPropagation = true;
-        box.setEmpty(true);
+        box.root.className = "listbox";
+        // LiteBox 自己会 stopPropagation，所以点击必须直接绑在它的 root 上
+        box.root.addEventListener("click", (e: MouseEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+            this.onClickBox(e, node);
+        });
         pre.appendChild(box.root);
         node.listbox = box;
     }
 
-    if ((options && options.collapsed) || current_level >= this.collapsed_depth)
-        node.listbox.collapse();
+    var child_elements = node.children_list ? node.children_list.children : null;
+    var has_children = !!(child_elements && child_elements.length);
+    node.classList.toggle("has-children", has_children);
+    node.listbox.root.classList.toggle("empty", !has_children);
+    node.listbox.setEmpty(!has_children);
+    if (has_children)
+        node.listbox.root.textContent = node._collapsed ? "▸" : "▾";
 
-    var child_elements = this.getChildren(node.dataset["item_id"]);
-    if (!child_elements)
-        return; //null
-
-    if (child_elements.length)
-        node.listbox.setEmpty(false);
-    else
-        node.listbox.setEmpty(true);
+    // 初始化折叠状态：显式 collapsed 或超过 collapsed_depth
+    if ((options && options.collapsed) || (current_level !== undefined && current_level >= this.collapsed_depth))
+        this._setCollapsed(node, true);
 }
 
-Tree.prototype.onClickBox = function (e, node) {
-    var children = this.getChildren(node);
-
-    if (!children)
+onClickBox(_e: MouseEvent, node: any): void {
+    var item = this.getItem(node);
+    if (!item)
         return;
 
-    //update children visibility
-    for (var i = 0; i < children.length; ++i) {
-        var child = children[i];
-
-        var child_parent = this.getParent(child);
-        var visible = true;
-        if (child_parent)
-            visible = this._isNodeChildrenVisible(child_parent);
-        if (visible)
-            child.classList.remove("hidden");
-        else
-            child.classList.add("hidden");
-    }
+    this._setCollapsed(item, !item._collapsed);
+}
 }

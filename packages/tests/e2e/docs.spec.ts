@@ -40,7 +40,8 @@ const COMPONENT_PAGES = [
   "dock-panel",
   "menu-bar",
   "command-palette",
-  "track-timeline"
+  "track-timeline",
+  "tree"
 ];
 
 test("every component page renders a live demo", async ({ page }) => {

@@ -57,6 +57,7 @@ const groups = [
     title: "数据",
     items: [
       { name: "List", slug: "list", desc: "列表" },
+      { name: "Tree", slug: "tree", desc: "树形结构 / 拖拽 / 重命名" },
       { name: "ComplexList", slug: "complex-list", desc: "带标题、勾选与删除的列表" },
       { name: "Table", slug: "table", desc: "数据表格" },
       { name: "Console", slug: "console", desc: "控制台输出" },
