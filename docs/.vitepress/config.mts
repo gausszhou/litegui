@@ -68,6 +68,7 @@ export default defineConfig({
               { text: "MenuBar", link: "/components/menu-bar" },
               { text: "CommandPalette", link: "/components/command-palette" },
               { text: "TrackTimeline", link: "/components/track-timeline" },
+              { text: "Ruler", link: "/components/ruler" },
               { text: "Viewport", link: "/components/viewport" },
               { text: "CanvasViewport", link: "/components/canvas-viewport" },
               { text: "NodeGraph", link: "/components/node-graph" },

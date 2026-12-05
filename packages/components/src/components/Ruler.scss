@@ -1,0 +1,153 @@
+/* Ruler —— 水平 / 垂直标尺（刻度、区间、指针标记）。
+ * BEM: .lg-ruler | --horizontal/--vertical, __band/__tick/__label/__ranges/__range/__marker
+ */
+
+.lg-ruler {
+	--lg-ruler-bg: var(--lg-color-header, #333);
+	--lg-ruler-border: var(--lg-color-border, #444);
+	--lg-ruler-tick: var(--lg-color-text-muted, #999);
+	--lg-ruler-label: var(--lg-color-text-muted, #999);
+	--lg-ruler-accent: var(--lg-color-accent, #4772b3);
+	--lg-ruler-marker: #ff5c5c;
+	--lg-ruler-range: rgba(71, 114, 179, 0.35);
+
+	position: relative;
+	overflow: hidden;
+	background: var(--lg-ruler-bg);
+	color: var(--lg-ruler-label);
+	font-size: 9px;
+	line-height: 1;
+	user-select: none;
+	outline: 0;
+	cursor: crosshair;
+}
+
+.lg-ruler:focus-visible {
+	box-shadow: inset 0 0 0 1px var(--lg-ruler-accent);
+}
+
+.lg-ruler--horizontal {
+	width: 100%;
+	height: var(--lg-ruler-thickness, 22px);
+	border-bottom: 1px solid var(--lg-ruler-border);
+}
+
+.lg-ruler--vertical {
+	width: var(--lg-ruler-thickness, 24px);
+	height: 100%;
+	border-right: 1px solid var(--lg-ruler-border);
+}
+
+.lg-ruler__band,
+.lg-ruler__ranges {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.lg-ruler__tick {
+	position: absolute;
+	background: var(--lg-ruler-tick);
+	opacity: 0.6;
+}
+
+.lg-ruler__tick--major {
+	opacity: 1;
+}
+
+.lg-ruler--horizontal .lg-ruler__tick {
+	bottom: 0;
+	width: 1px;
+	height: 4px;
+}
+
+.lg-ruler--horizontal .lg-ruler__tick--major {
+	height: 8px;
+}
+
+.lg-ruler--vertical .lg-ruler__tick {
+	left: 0;
+	width: 4px;
+	height: 1px;
+}
+
+.lg-ruler--vertical .lg-ruler__tick--major {
+	width: 8px;
+}
+
+.lg-ruler__label {
+	position: absolute;
+	color: var(--lg-ruler-label);
+	font-size: 9px;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.lg-ruler--horizontal .lg-ruler__label {
+	left: 3px;
+	bottom: 8px;
+}
+
+.lg-ruler--vertical .lg-ruler__label {
+	top: 4px;
+	left: 9px;
+	transform: rotate(90deg);
+	transform-origin: left top;
+}
+
+.lg-ruler__range {
+	position: absolute;
+	background: var(--lg-ruler-range);
+}
+
+.lg-ruler--horizontal .lg-ruler__range {
+	top: 0;
+	bottom: 0;
+}
+
+.lg-ruler--vertical .lg-ruler__range {
+	left: 0;
+	right: 0;
+}
+
+.lg-ruler__marker {
+	position: absolute;
+	z-index: 2;
+	background: var(--lg-ruler-marker);
+	pointer-events: none;
+}
+
+.lg-ruler--horizontal .lg-ruler__marker {
+	top: 0;
+	bottom: 0;
+	width: 1px;
+	transform: translateX(-0.5px);
+}
+
+.lg-ruler--vertical .lg-ruler__marker {
+	left: 0;
+	right: 0;
+	height: 1px;
+	transform: translateY(-0.5px);
+}
+
+.lg-ruler__marker-label {
+	position: absolute;
+	padding: 1px 3px;
+	border-radius: 2px;
+	background: var(--lg-ruler-marker);
+	color: #fff;
+	font-size: 9px;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.lg-ruler--horizontal .lg-ruler__marker-label {
+	top: 2px;
+	left: 3px;
+}
+
+.lg-ruler--vertical .lg-ruler__marker-label {
+	top: 3px;
+	left: 3px;
+}

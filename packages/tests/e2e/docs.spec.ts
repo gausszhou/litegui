@@ -44,6 +44,7 @@ const COMPONENT_PAGES = [
   "menu-bar",
   "command-palette",
   "track-timeline",
+  "ruler",
   "tree"
 ];
 

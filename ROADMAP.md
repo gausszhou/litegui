@@ -613,7 +613,9 @@ shells/                    # build.sh、gh-pages.sh
 - `ScopeView`（直方图/波形/矢量示波器）
 - [x] `MenuBar`（条目每次打开现算）——2026-12-04 完成组件；soundcraft、cadcraft、vectorcraft、figcraft、texturecraft、blender、photocraft、materialcraft、designcraft、anicraft 共 10 个应用迁移完毕（pdfcraft 是单个汉堡菜单，不适用）
 - [x] `CommandPalette`（子序列模糊匹配 + 命中高亮 + 键盘操作）——2026-12-05 完成组件与 anicraft 迁移
-- `Viewport` overlay 插槽、`Ruler`
+- [x] `Ruler`（水平 / 垂直标尺：刻度、区间、指针标记、缩放与偏移）——2026-12-06 完成组件、
+  14 条单元测试与文档页；designcraft / vectorcraft 的应用侧迁移待做
+- `Viewport` overlay 插槽
 - [x] 组件文档改为 Element Plus 组织方式（基础用法 → 分特性示例 → 完整 API，示例自带可展开源码）——2026-12-05 完成
   `<ComponentDemo>` 源码面板、[文档结构约定](/design/component-docs)，**39 个组件页全部迁移**（119 个独立 demo），
   一个组件一次提交；docs e2e 覆盖所有页面（示例数 ≥2、源码面板数与示例数一致、API 分节存在）

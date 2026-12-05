@@ -41,6 +41,7 @@ const entry = {
   "menu-bar": resolve(__dirname, "src/entries/menu-bar.ts"),
   "command-palette": resolve(__dirname, "src/entries/command-palette.ts"),
   "track-timeline": resolve(__dirname, "src/entries/track-timeline.ts"),
+  ruler: resolve(__dirname, "src/entries/ruler.ts"),
   viewport: resolve(__dirname, "src/entries/viewport.ts"),
   icons: resolve(__dirname, "src/entries/icons.ts"),
   toast: resolve(__dirname, "src/entries/toast.ts"),
