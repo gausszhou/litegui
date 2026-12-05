@@ -5,7 +5,12 @@ description: Inspector（实验性）与迁移到 PropertyPanel
 
 # 实验性组件
 
-目前**只剩 `Inspector` 一个组件**仍标记为 experimental。原来同批标记的 `Tree`、`ContextMenu`、
+::: warning 已废弃
+`Inspector` 自 **1.2.0** 起进入废弃期，计划在 **2.0.0** 移除；新代码请直接用 [`PropertyPanel`](/components/property-panel)。
+完整的盘点、删除清单与验收步骤见 [Inspector 删除计划](/design/inspector-removal)。
+:::
+
+目前**只剩 `Inspector` 一个组件**仍标记为 experimental，且已进入废弃期。原来同批标记的 `Tree`、`ContextMenu`、
 `Dragger`、`LineEditor`、`ComplexList`、`Viewport` 都已转正，见文末。
 
 ## Inspector 的用法

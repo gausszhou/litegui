@@ -15,7 +15,8 @@ description: LiteGUI 组件总览与在线示例
 `Inspector` 与其他组件一样从 `@gausszhou/litegui-components` 引入，但 API 不承诺稳定，
 详见[实验性组件](/experimental)。
 
-目前**只有 `Inspector` 一个组件**仍是 experimental；`Tree`、`ContextMenu`、`Dragger`、`LineEditor`、
+目前**只有 `Inspector` 一个组件**仍是 experimental，且自 1.2 起进入废弃期（计划 2.0 移除，见
+[Inspector 删除计划](/design/inspector-removal)）；`Tree`、`ContextMenu`、`Dragger`、`LineEditor`、
 `ComplexList`、`Viewport` 均已在 1.2 转正（去掉 `@ts-nocheck`、纳入覆盖率与单元测试、有独立文档页）。
 新代码请用 [`PropertyPanel`](/components/property-panel) 代替 `Inspector`。
 

@@ -5,6 +5,7 @@ import { Tree } from "./components/Tree";
 // Inspector/Tree 通过 LiteGUI 命名空间取 sizeToCSS、trigger、Dragger 等静态成员，
 // 因此在这里挂载，而不是在 litegui.ts 里 import 组件（那会形成循环依赖，
 // 在 ESM chunk 中触发 “Cannot access before initialization”）。
+// @deprecated Inspector 计划在 2.0 移除，迁移见 docs/design/inspector-removal.md
 LiteGUI.Inspector = Inspector;
 LiteGUI.Tree = Tree;
 
@@ -24,6 +25,7 @@ export { Console } from "./components/Console";
 export { ContextMenu } from "./components/ContextMenu";
 export { Dialog } from "./components/Dialog";
 export { Dragger } from "./components/Dragger";
+/** @deprecated 自 1.2 起废弃、计划在 2.0 移除，请改用 {@link PropertyPanel}。 */
 export { Inspector } from "./components/Inspector";
 export { LineEditor } from "./components/LineEditor";
 export { List } from "./components/List";
