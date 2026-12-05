@@ -47,6 +47,7 @@
     "./ribbon-group": "./src/entries/ribbon-group.ts",
     "./dock-panel": "./src/entries/dock-panel.ts",
     "./menu-bar": "./src/entries/menu-bar.ts",
+    "./command-palette": "./src/entries/command-palette.ts",
     "./viewport": "./src/entries/viewport.ts",
     "./icons": "./src/entries/icons.ts",
     "./toast": "./src/entries/toast.ts",
@@ -220,6 +221,10 @@
       "./menu-bar": {
         "types": "./dist/types/entries/menu-bar.d.ts",
         "import": "./dist/entries/menu-bar.js"
+      },
+      "./command-palette": {
+        "types": "./dist/types/entries/command-palette.d.ts",
+        "import": "./dist/entries/command-palette.js"
       },
       "./viewport": {
         "types": "./dist/types/entries/viewport.d.ts",

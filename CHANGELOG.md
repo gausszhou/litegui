@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### P2：CommandPalette
+
+#### Added
+
+- `CommandPalette`：`Ctrl+K` 一类的命令搜索浮层 —— 全屏遮罩 + 输入框 + 结果列表，
+  子序列模糊匹配（`fmt` 命中 `Format Document`）、命中字符高亮、`↑↓`/`Home`/`End`/`Enter`/`Esc` 键盘操作。
+- 打分规则：连续命中、词首命中、开头命中加权，长文本轻微惩罚；空查询保持条目声明顺序。
+- 条目可传函数每次打开/查询现算；`category`（分类路径渲染成「分类 › 命令」）、`keywords`（只参与匹配）、
+  `shortcut`/`hint`（右侧）、`attrs`（测试钩子）、`disabled`、`run`。
+- `score` 选项支持完全自定义排序；`maxResults`、`emptyText`、`footer`（可传 `null` 隐藏）、`container`（默认 `getRoot()`，兼容 Container 作用域）。
+- 事件 `open` / `close` / `run` / `querychange`；方法 `open(query?)` / `close()` / `toggle()` / `setItems()` / `refresh()` / `setQuery()` / `runActive()`。
+
+#### Changed
+
+- anicraft 迁移到 `CommandPalette`：删掉 `src/palette.ts`（158 行本地实现，含自己的打分函数与键盘处理），
+  `buildCommands()` 的 `Command` 模型一行没改，只加一层 `toPaletteItem()`；`Ctrl+K` 仍由应用绑定。
+- `.ac-palette` 保留为皮肤类（118px 顶部位置、560px 宽度、深色面板），内部选择器改指 `.lg-command-palette__*`。
+
 ## 1.2.0 (2026-12-05)
 
 ### Added
