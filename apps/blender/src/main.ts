@@ -715,7 +715,7 @@ workspaceEl.appendChild(sidebarToggle);
 const shortcuts = document.createElement("div");
 shortcuts.className = "be-viewport-shortcuts";
 shortcuts.innerHTML = "<kbd>N</kbd> Sidebar &nbsp; <kbd>T</kbd> Toolbar &nbsp; <kbd>Tab</kbd> Edit Mode &nbsp; <kbd>F</kbd> Frame &nbsp; <kbd>Shift+A</kbd> Add &nbsp; <kbd>MMB</kbd> Orbit &nbsp; <kbd>Shift+MMB</kbd> Pan &nbsp; <kbd>Wheel</kbd> Zoom";
-viewport.root.appendChild(shortcuts);
+viewport.addOverlay({ id: "shortcuts", element: shortcuts, anchor: "bottom-left", offset: [-4, 4] });
 
 /* ------------------------------------------------------------------ */
 /* toolbar                                                            */

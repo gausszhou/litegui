@@ -16,6 +16,36 @@ export interface ViewportObject {
 }
 
 export type ViewportShading = "wireframe" | "solid" | "material" | "rendered";
+
+export type ViewportOverlayAnchor =
+  | "top-left"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-right"
+  | "center";
+
+/**
+ * 视口上的 DOM 叠加项。带 `position` 时按世界坐标投影、随相机更新；
+ * 不带时按屏幕锚点固定（HUD / 快捷键提示 / 角标）。
+ */
+export interface ViewportOverlay {
+  id: string;
+  /** 应用自己的节点，追加到 `.lg-viewport__overlay` 容器里。 */
+  element: HTMLElement;
+  /** 世界坐标；设置后每帧投影到屏幕。 */
+  position?: ViewportVec3;
+  /** 无 `position` 时的屏幕锚点，默认 `"top-left"`。 */
+  anchor?: ViewportOverlayAnchor;
+  /** 屏幕像素偏移，世界 / 屏幕锚点都生效。 */
+  offset?: [number, number];
+  /** 世界锚点默认居中到投影点；显式 `false` 时用容器左上角对齐。 */
+  centered?: boolean;
+  /** 是否接收指针事件，默认 `false`。 */
+  interactive?: boolean;
+  /** 默认 `true`。 */
+  visible?: boolean;
+  className?: string;
+}
 export type ViewportEditElement = "vertex" | "edge" | "face";
 export type ViewportTransform = "translate" | "rotate" | "scale";
 
@@ -151,6 +181,8 @@ export class Viewport extends EventMitter {
   public root: HTMLElement;
   public canvas: HTMLCanvasElement;
   public info: HTMLElement;
+  /** 叠加层容器；`addOverlay` 的节点都会挂到这里。 */
+  public overlaysLayer: HTMLElement;
 
   private ctx: CanvasRenderingContext2D;
   private objects: ViewportObject[];
@@ -172,6 +204,7 @@ export class Viewport extends EventMitter {
   private transformStart: { loc: ViewportVec3; rot: ViewportVec3; scale: ViewportVec3; x: number; y: number } | null =
     null;
   private overlays: boolean;
+  private overlayEntries = new Map<string, { schema: ViewportOverlay; wrapper: HTMLElement }>();
   private sidebarOpen: boolean;
   private shading: ViewportShading;
   private editMode: boolean;
@@ -205,6 +238,10 @@ export class Viewport extends EventMitter {
     this.canvas.className = "lg-viewport__canvas";
     this.canvas.tabIndex = 0;
     this.root.appendChild(this.canvas);
+
+    this.overlaysLayer = document.createElement("div");
+    this.overlaysLayer.className = "lg-viewport__overlays";
+    this.root.appendChild(this.overlaysLayer);
 
     this.info = document.createElement("div");
     this.info.className = "lg-viewport__info";
@@ -306,6 +343,59 @@ export class Viewport extends EventMitter {
 
   getBrush(): string | null {
     return this.brush;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* DOM overlays                                                        */
+  /* ------------------------------------------------------------------ */
+
+  /** 直接拿到叠加层容器（自由追加 HUD；需要随相机更新时用 `addOverlay`）。 */
+  getOverlayLayer(): HTMLElement {
+    return this.overlaysLayer;
+  }
+
+  addOverlay(overlay: ViewportOverlay): this {
+    this.removeOverlay(overlay.id);
+    const wrapper = document.createElement("div");
+    wrapper.className = ["lg-viewport__overlay", overlay.className ?? ""].filter(Boolean).join(" ");
+    wrapper.dataset.overlayId = overlay.id;
+    wrapper.appendChild(overlay.element);
+    this.overlaysLayer.appendChild(wrapper);
+    this.overlayEntries.set(overlay.id, { schema: { ...overlay }, wrapper });
+    this.layoutOverlays();
+    return this;
+  }
+
+  updateOverlay(id: string, patch: Partial<Omit<ViewportOverlay, "id">>): this {
+    const entry = this.overlayEntries.get(id);
+    if (!entry) return this;
+    entry.schema = { ...entry.schema, ...patch, id };
+    if (patch.element && patch.element !== entry.wrapper.firstElementChild) {
+      entry.wrapper.replaceChildren(patch.element);
+    }
+    if (patch.className !== undefined) {
+      entry.wrapper.className = ["lg-viewport__overlay", patch.className ?? ""].filter(Boolean).join(" ");
+    }
+    this.layoutOverlays();
+    return this;
+  }
+
+  removeOverlay(id: string): this {
+    const entry = this.overlayEntries.get(id);
+    if (!entry) return this;
+    entry.wrapper.remove();
+    this.overlayEntries.delete(id);
+    return this;
+  }
+
+  clearOverlays(): this {
+    for (const entry of this.overlayEntries.values()) entry.wrapper.remove();
+    this.overlayEntries.clear();
+    return this;
+  }
+
+  getOverlayItems(): ViewportOverlay[] {
+    return Array.from(this.overlayEntries.values(), entry => ({ ...entry.schema }));
   }
 
   setView(yaw: number, pitch: number, distance = this.distance) {
@@ -440,6 +530,7 @@ export class Viewport extends EventMitter {
     this.canvas.removeEventListener("wheel", this.onWheel);
     this.canvas.removeEventListener("contextmenu", this.onContextMenu);
     this.canvas.removeEventListener("click", this.onClick);
+    this.overlayEntries.clear();
     this.root.remove();
     this.removeAllListeners();
   }
@@ -594,7 +685,8 @@ export class Viewport extends EventMitter {
     this.raf = requestAnimationFrame(tick);
   }
 
-  private project(point: ViewportVec3): [number, number, number] {
+  /** 相机空间坐标：x 向右、y 向上、z 朝向相机。 */
+  private toCamera(point: ViewportVec3): ViewportVec3 {
     const p: ViewportVec3 = [point[0] - this.target[0], point[1] - this.target[1], point[2] - this.target[2]];
     const cy = Math.cos(this.yaw);
     const sy = Math.sin(this.yaw);
@@ -604,6 +696,16 @@ export class Viewport extends EventMitter {
     const sp = Math.sin(this.pitch);
     const y2 = y1 * cp - p[2] * sp;
     const z2 = y1 * sp + p[2] * cp;
+    return [x1, y2, z2];
+  }
+
+  /** 相机空间深度；`<= 0` 表示在相机后方。 */
+  private cameraDepth(point: ViewportVec3): number {
+    return this.toCamera(point)[2] + this.distance;
+  }
+
+  private project(point: ViewportVec3): [number, number, number] {
+    const [x1, y2, z2] = this.toCamera(point);
     const depth = Math.max(0.1, z2 + this.distance);
     const focal = Math.min(this.width, this.height) * 1.15;
     return [this.width / 2 + (x1 * focal) / depth, this.height / 2 - (y2 * focal) / depth, depth];
@@ -680,6 +782,44 @@ export class Viewport extends EventMitter {
       this.drawAxisWidget();
     }
     this.drawBrushCursor();
+    this.layoutOverlays();
+  }
+
+  /** 把 DOM 叠加项摆到投影点或屏幕锚点；每帧绘制后调用。 */
+  private layoutOverlays(): void {
+    const margin = 12;
+    for (const { schema, wrapper } of this.overlayEntries.values()) {
+      if (schema.visible === false) {
+        wrapper.hidden = true;
+        continue;
+      }
+      wrapper.style.pointerEvents = schema.interactive ? "auto" : "none";
+      const [offsetX, offsetY] = schema.offset ?? [0, 0];
+
+      if (schema.position) {
+        const depth = this.cameraDepth(schema.position);
+        const [x, y] = this.project(schema.position);
+        if (depth <= 0.2 || x < -40 || y < -40 || x > this.width + 40 || y > this.height + 40) {
+          wrapper.hidden = true;
+          continue;
+        }
+        wrapper.hidden = false;
+        wrapper.style.left = `${x + offsetX}px`;
+        wrapper.style.top = `${y + offsetY}px`;
+        wrapper.style.transform = schema.centered === false ? "none" : "translate(-50%, -50%)";
+        continue;
+      }
+
+      const anchor = schema.anchor ?? "top-left";
+      const left = anchor === "center" ? this.width / 2 : anchor.endsWith("right") ? this.width - margin : margin;
+      const top = anchor === "center" ? this.height / 2 : anchor.startsWith("bottom") ? this.height - margin : margin;
+      const translateX = anchor.endsWith("right") ? "-100%" : anchor === "center" ? "-50%" : "0";
+      const translateY = anchor.startsWith("bottom") ? "-100%" : anchor === "center" ? "-50%" : "0";
+      wrapper.hidden = false;
+      wrapper.style.left = `${left + offsetX}px`;
+      wrapper.style.top = `${top + offsetY}px`;
+      wrapper.style.transform = `translate(${translateX}, ${translateY})`;
+    }
   }
 
   private drawBrushCursor() {

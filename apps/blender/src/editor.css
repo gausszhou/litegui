@@ -389,10 +389,6 @@ select {
 }
 
 .be-viewport-shortcuts {
-	position: absolute;
-	left: 8px;
-	bottom: 8px;
-	z-index: 2;
 	color: #b8b8b8;
 	font-size: 10px;
 	text-shadow: 0 1px 1px #000;

@@ -29,6 +29,23 @@
 	cursor: default;
 }
 
+.lg-viewport__overlays {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+}
+
+.lg-viewport__overlay {
+	position: absolute;
+	max-width: calc(100% - 24px);
+	pointer-events: none;
+}
+
+.lg-viewport__overlay[hidden] {
+	display: none;
+}
+
 .lg-viewport__info {
 	position: absolute;
 	top: 8px;
