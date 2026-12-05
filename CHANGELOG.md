@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Photocraft 属性面板迁移到 PropertyPanel
+
+photocraft 右侧的 Adjustments / Properties 面板原是 `renderInspector()` 拼 HTML 字符串 + `bindAdjustments()` 事后绑定，
+现在分区与字段交给 `PropertyPanel`：
+
+- Adjustments 3 个分区（Curves / Levels / White Balance）：曲线预设改为 select 字段，通道芯片、
+  曲线编辑器（含读数与 Reset）、Levels 模式按钮用 `custom` 字段承载；
+- Properties 4 个分区（Document / Colour / Document Setup / Metadata）：只读项改用 `readonly` 字段，
+  色板条与绿色 Open 状态用 `custom` 字段，DPI 与 Background 改为可编辑字段；
+- 保留 e2e 依赖的 `#curves-canvas[data-points]`、`#curves-readout`、`#curves-reset`，
+  曲线编辑结果在切换标签页后不丢失；面板重建后恢复滚动位置与分区折叠状态；
+- 清理旧面板专用 CSS（`.pc-section*`、`.pc-slider*`、`.pc-property-grid`、`.pc-field-row`、`.pc-mini-select`），
+  新增 `--lg-*` → `--pc-*` token 桥接与分区卡片样式。
+
+photocraft e2e 新增一条用例：两个标签页的 `.lg-property-panel__section` 数量与标题，以及修改 DPI 后的状态栏提示。
+
 ### DeckCraft 属性面板迁移到 PropertyPanel
 
 deckcraft 右侧的「格式」面板原是 974 行拼 HTML 字符串 + 事后绑定事件，现在分区与字段交给 `PropertyPanel`：

@@ -124,3 +124,26 @@ test("curves panel adds and drags a control point", async ({ page }) => {
   await expect(page.locator("#status-hint")).toContainText("Curves reset");
   await expect(curves).toHaveAttribute("data-points", "2");
 });
+
+test("inspector tabs render PropertyPanel sections and edit document setup", async ({ page }) => {
+  await page.goto(PHOTOCRAFT_URL);
+
+  const panel = page.locator("#insp-body .lg-property-panel");
+  await expect(panel).toHaveCount(1);
+  await expect(panel.locator(".lg-property-panel__section")).toHaveCount(3);
+  await expect(panel.locator(".lg-property-panel__section-title")).toHaveText(["Curves", "Levels", "White Balance"]);
+
+  await page.locator('.pc-insp-tab[data-tab="properties"]').click();
+  await expect(panel.locator(".lg-property-panel__section")).toHaveCount(4);
+  await expect(panel.locator(".lg-property-panel__section-title")).toHaveText([
+    "Document",
+    "Colour",
+    "Document Setup",
+    "Metadata"
+  ]);
+
+  const dpi = panel.locator('.lg-property-panel__row[data-key="docDpi"] input');
+  await dpi.fill("240");
+  await dpi.press("Tab");
+  await expect(page.locator("#status-hint")).toContainText("Resolution set to 240 dpi");
+});
