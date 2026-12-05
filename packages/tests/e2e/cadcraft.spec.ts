@@ -43,7 +43,7 @@ test("cadcraft mounts the drafting shell", async ({ page }) => {
 
   await openApp(page);
 
-  await expect(page).toHaveTitle("LiteGUI CADCraft");
+  await expect(page).toHaveTitle("LiteGUI - CADCraft");
   await expect(page.locator(".cad-brand")).toHaveText("CADCraft");
   await expect(page.locator(".cad-doc-name")).toHaveText("apartment.dxf");
   await expect(page.locator(".cad-menu-btn")).toHaveCount(11);
