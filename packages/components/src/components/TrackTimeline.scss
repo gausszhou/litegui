@@ -1,0 +1,248 @@
+/* TrackTimeline — 多轨时间轴：标尺、轨道、片段、播放头。
+ * BEM: .lg-track-timeline、__scroll、__content、__ruler-row、__corner、__ruler、__tick[.is-major/.is-end]、
+ *      __tick-label、__tracks、__track、__track-head、__track-label、__track-slot、__lane、
+ *      __clip [.is-selected/.is-draggable，data-kind]、__clip-body、__handle、__playhead、__playhead-head
+ */
+
+.lg-track-timeline {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow: hidden;
+	background: var(--lg-track-timeline-bg, var(--lg-color-bg-alt));
+	color: var(--lg-color-text);
+	font-family: var(--lg-font);
+	font-size: 11.5px;
+	outline: none;
+}
+
+.lg-track-timeline:focus-visible {
+	box-shadow: inset 0 0 0 1px var(--lg-color-accent);
+}
+
+.lg-track-timeline__scroll {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+}
+
+.lg-track-timeline__content {
+	position: relative;
+	min-height: 100%;
+}
+
+.lg-track-timeline__ruler-row {
+	position: sticky;
+	top: 0;
+	z-index: 3;
+	display: flex;
+	height: 22px;
+	background: var(--lg-track-timeline-ruler-bg, var(--lg-color-header));
+	border-bottom: 1px solid var(--lg-color-border);
+}
+
+.lg-track-timeline__corner {
+	position: sticky;
+	left: 0;
+	z-index: 4;
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	padding: 0 8px;
+	border-right: 1px solid var(--lg-color-border);
+	background: inherit;
+	color: var(--lg-color-text-muted);
+}
+
+.lg-track-timeline__ruler {
+	position: absolute;
+	top: 0;
+	height: 100%;
+	cursor: pointer;
+}
+
+.lg-track-timeline__tick {
+	position: absolute;
+	bottom: 0;
+	width: 1px;
+	height: 5px;
+	background: var(--lg-color-border-strong);
+	pointer-events: none;
+}
+
+.lg-track-timeline__tick.is-major {
+	height: 9px;
+	background: var(--lg-color-text-muted);
+}
+
+.lg-track-timeline__tick.is-end {
+	top: 0;
+	height: 100%;
+	background: var(--lg-color-danger, #b45555);
+	opacity: 0.6;
+}
+
+.lg-track-timeline__tick-label {
+	position: absolute;
+	top: 2px;
+	left: 4px;
+	color: var(--lg-color-text-muted);
+	font-size: 10px;
+	font-style: normal;
+	white-space: nowrap;
+}
+
+.lg-track-timeline__tracks {
+	position: relative;
+}
+
+.lg-track-timeline__track {
+	position: relative;
+	display: flex;
+	border-bottom: 1px solid var(--lg-color-border);
+}
+
+.lg-track-timeline__track:nth-child(even) {
+	background: rgba(255, 255, 255, 0.02);
+}
+
+.lg-track-timeline__track-head {
+	position: sticky;
+	left: 0;
+	z-index: 2;
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 8px;
+	border-right: 1px solid var(--lg-color-border);
+	background: var(--lg-track-timeline-head-bg, var(--lg-color-header));
+	color: var(--lg-color-text);
+	cursor: default;
+	user-select: none;
+}
+
+.lg-track-timeline__track-head.is-muted {
+	opacity: 0.55;
+}
+
+.lg-track-timeline__track-head.is-locked {
+	color: var(--lg-color-text-muted);
+}
+
+.lg-track-timeline__track-label {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.lg-track-timeline__track-slot {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: auto;
+}
+
+.lg-track-timeline__lane {
+	position: absolute;
+	top: 0;
+	background-image: linear-gradient(to right, var(--lg-color-border) 1px, transparent 1px);
+	background-size: var(--lg-track-timeline-second, 24px) 100%;
+	background-position: 0 0;
+	background-repeat: repeat-x;
+}
+
+.lg-track-timeline__clip {
+	position: absolute;
+	top: 3px;
+	bottom: 3px;
+	display: flex;
+	align-items: center;
+	overflow: hidden;
+	border: 1px solid rgba(0, 0, 0, 0.35);
+	border-radius: var(--lg-radius-sm);
+	background: var(--lg-track-timeline-clip-color, #4772b3);
+	color: #fff;
+	cursor: default;
+	user-select: none;
+}
+
+.lg-track-timeline__clip.is-draggable {
+	cursor: grab;
+}
+
+.lg-track-timeline__clip.is-selected {
+	outline: 1px solid var(--lg-track-timeline-clip-selected, #fff);
+	outline-offset: -1px;
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.lg-track-timeline__clip[data-kind="audio"] {
+	background: var(--lg-track-timeline-clip-color, #3f7d5f);
+}
+
+.lg-track-timeline__clip[data-kind="title"] {
+	background: var(--lg-track-timeline-clip-color, #7a5ea8);
+}
+
+.lg-track-timeline__clip-body {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	padding: 0 6px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: 10.5px;
+	pointer-events: none;
+}
+
+.lg-track-timeline__handle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 7px;
+	cursor: ew-resize;
+	background: linear-gradient(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.14));
+	opacity: 0;
+}
+
+.lg-track-timeline__clip:hover .lg-track-timeline__handle,
+.lg-track-timeline__clip.is-selected .lg-track-timeline__handle {
+	opacity: 1;
+}
+
+.lg-track-timeline__handle--start {
+	left: 0;
+	border-radius: var(--lg-radius-sm) 0 0 var(--lg-radius-sm);
+}
+
+.lg-track-timeline__handle--end {
+	right: 0;
+	border-radius: 0 var(--lg-radius-sm) var(--lg-radius-sm) 0;
+}
+
+.lg-track-timeline__playhead {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	z-index: 5;
+	width: 1px;
+	background: var(--lg-track-timeline-playhead, #e0574a);
+	pointer-events: auto;
+	cursor: ew-resize;
+}
+
+.lg-track-timeline__playhead-head {
+	position: absolute;
+	top: 0;
+	left: -4px;
+	width: 9px;
+	height: 9px;
+	border-radius: 1px;
+	background: inherit;
+}
+
+.lg-track-timeline[data-playing="true"] .lg-track-timeline__playhead {
+	background: var(--lg-track-timeline-playhead, #f07a6a);
+}

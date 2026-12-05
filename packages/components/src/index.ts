@@ -66,6 +66,13 @@ export type {
   CurveMode,
   CurvePoint
 } from "./components/CurveEditor";
+export { TrackTimeline, formatTimecode } from "./components/TrackTimeline";
+export type {
+  ClipDragPayload,
+  TrackTimelineClip,
+  TrackTimelineOptions,
+  TrackTimelineTrack
+} from "./components/TrackTimeline";
 export { CommandPalette } from "./components/CommandPalette";
 export type { CommandPaletteItem, CommandPaletteOptions } from "./components/CommandPalette";
 export { MenuBar } from "./components/MenuBar";

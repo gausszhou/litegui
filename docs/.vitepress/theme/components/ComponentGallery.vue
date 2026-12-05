@@ -18,6 +18,7 @@ const groups = [
       { name: "DockPanel", slug: "dock-panel", desc: "停靠面板 / 标签 / 拖拽尺寸" },
       { name: "MenuBar", slug: "menu-bar", desc: "菜单栏 / 现算条目" },
       { name: "CommandPalette", slug: "command-palette", desc: "命令面板 / 模糊搜索" },
+      { name: "TrackTimeline", slug: "track-timeline", desc: "多轨时间轴 / 缩放 / 拖拽" },
       { name: "Viewport", slug: "viewport", desc: "3D 场景画布" },
       { name: "CanvasViewport", slug: "canvas-viewport", desc: "2D 画布视口" },
     ],

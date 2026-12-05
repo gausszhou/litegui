@@ -561,3 +561,29 @@
   width: 0;
   height: 0;
 }
+
+/* ---------------------------------------------------------------- TrackTimeline 演示 */
+.doc-demo-track-timeline {
+  height: 190px;
+  border: 1px solid var(--lg-color-border);
+  border-radius: var(--lg-radius-sm);
+  overflow: hidden;
+}
+
+.doc-tt-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--lg-color-accent);
+  color: #fff;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.doc-demo-btn.is-active {
+  background: var(--lg-color-accent);
+  border-color: var(--lg-color-accent);
+  color: #fff;
+}
