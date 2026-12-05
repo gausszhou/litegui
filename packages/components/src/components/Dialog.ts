@@ -143,7 +143,11 @@ export class Dialog extends EventMitter implements LiteComponent {
     const header = document.createElement("div");
     header.className = "lg-dialog__header";
     header.textContent = options.title || "";
-    if (!options.title) header.style.display = "none";
+    if (!options.title) {
+      header.style.display = "none";
+      // 按钮组与标题栏同高居中，没有标题栏时要退回顶部内边距
+      this.root.classList.add("lg-dialog--notitle");
+    }
     return header;
   }
 

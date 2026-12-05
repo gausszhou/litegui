@@ -456,6 +456,9 @@ body {
   min-height: 22px;
   display: inline-grid;
   place-items: center;
+  /* style.scss 给 mini 按钮留的 margin: 2px 2px 0 0 会把按钮往下推，去掉后才能在标题栏里真正居中 */
+  margin: 0;
+  line-height: 1;
   padding: 0;
   background: transparent;
   background-image: none;
@@ -485,15 +488,25 @@ body {
   padding-right: 72px;
 }
 
+/* 按钮组与标题栏同高并居中：只给 top 偏移的话，按钮会比标题栏中心低几像素
+ * （22px 按钮 + top:4px 落在 30px 高的标题栏里）。 */
 .lg-dialog .lg-dialog__buttons {
   position: absolute;
-  top: 4px;
+  top: 0;
   right: 4px;
+  height: var(--lg-header-height);
   display: flex;
   align-items: center;
   gap: 2px;
   background: transparent;
   border: 0;
+}
+
+/* 没有标题时标题栏是 display:none，按钮组不能再去撑那 30px */
+.lg-dialog--notitle .lg-dialog__buttons {
+  top: 4px;
+  right: 4px;
+  height: auto;
 }
 
 .lg-dialog .lg-dialog__content {
