@@ -604,8 +604,8 @@ shells/                    # build.sh、gh-pages.sh
 - [x] `CommandPalette`（子序列模糊匹配 + 命中高亮 + 键盘操作）——2026-12-05 完成组件与 anicraft 迁移
 - `Viewport` overlay 插槽、`Ruler`
 - [x] 组件文档改为 Element Plus 组织方式（基础用法 → 分特性示例 → 完整 API，示例自带可展开源码）——2026-12-05 完成
-  `<ComponentDemo>` 源码面板、[文档结构约定](/design/component-docs)与第一批 5 个页面（Button / Checkbox / Slider / List / Toast）；
-  其余页面按约定继续迁移
+  `<ComponentDemo>` 源码面板、[文档结构约定](/design/component-docs)，**39 个组件页全部迁移**（119 个独立 demo），
+  一个组件一次提交；docs e2e 覆盖所有页面（示例数 ≥2、源码面板数与示例数一致、API 分节存在）
 - [x] 把 `Tree` 从实验性组件转为常用组件——2026-12-05：去掉 `@ts-nocheck`（264 个类型错误清零）、
   修复折叠/过滤/`updateItemId`/`getAncestors`/`isAncestor` 六处真实缺陷、补 25 条单元测试、纳入覆盖率统计、
   独立文档页与 live demo；`Inspector` 仍为 experimental

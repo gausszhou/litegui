@@ -1,141 +1,82 @@
 ---
 title: CommandPalette
-description: 命令面板：一键唤起、模糊搜索、键盘选择与运行
+description: 命令面板：模糊搜索、键盘选择与运行
 ---
 
 # CommandPalette
 
-`CommandPalette` 是 `Ctrl+K` 那类**命令搜索引擎**：全屏浮层 + 一个输入框 + 一列结果，↑↓ 选择、回车运行、Esc 关闭。
+`Ctrl+K` 那类命令搜索引擎：全屏浮层 + 输入框 + 结果列表，↑↓ 选择、回车运行、`Esc` 关闭，命中字符高亮。组件**不绑定快捷键**，由应用决定绑哪个键。
 
-它把命令面板里容易做错的部分收敛到一处：
+## 基础用法
 
-- **模糊匹配**：子序列即可命中（`fmt` 能找到 `Format Document`），并给出分数与命中下标；
-  连续命中、词首命中、开头命中加权，长文本轻微惩罚 —— 所以 `do` 会先给出 `Format Document` 而不是散落的匹配；
-- **排序**：分数优先，其次分类、再次字母序；空查询时**保持条目声明顺序**，不乱重排；
-- **键盘**：↑↓ 移动、Home/End 跳首尾、回车运行、Esc 关闭，`aria-activedescendant` 跟着活动行走；
-- **条目可现算**：传函数则每次打开 / 查询时重新取，禁用态和标题都跟着当前文档状态；
-- **命中高亮**：命中的字符包在 `__match` 里（用 `textContent` 拼，不拼 HTML 字符串）。
+`new CommandPalette({ items, container })`；`container` 是浮层的挂载点，嵌在 `Container` / 作用域样式里时务必传自己的容器。打开状态由 `open()` / `close()` / `toggle()` 控制。
 
-<ComponentDemo name="command-palette/basic" title="命令面板：模糊搜索 / 键盘选择 / 命中高亮" height="220px" />
+<ComponentDemo name="command-palette/basic" title="打开、搜索与运行" height="240px" />
 
-<<< @/demos/command-palette/basic.vue
+## 模糊匹配与排序
 
-## 用法
+匹配用**子序列**：`fmt` 能命中 `Format Document`。连续命中、词首命中、开头命中加权，长文本轻微惩罚；`keywords` 参与匹配但不渲染，空查询保持声明顺序。命中下标可从 `querychange` 的结果里体现到高亮上。
 
-```ts
-import { CommandPalette } from "@gausszhou/litegui-components";
+<ComponentDemo name="command-palette/fuzzy" title="子序列匹配、加权排序与别名" height="280px" />
 
-const palette = new CommandPalette({
-  title: "命令",
-  placeholder: "搜索命令…",
-  // 函数形式：每次打开现算，禁用态跟着当前选中对象走
-  items: () => [
-    { id: "new", label: "New Document", category: ["File"], shortcut: "Ctrl+N", run: () => newDocument() },
-    { id: "fmt", label: "Format Document", category: ["Edit"], shortcut: "Shift+Alt+F", run: () => format() },
-    { id: "del", label: "Delete Layer", category: ["Layer"], disabled: !hasSelection(), run: () => removeLayer() }
-  ],
-  onRun: item => console.log("运行", item.label)
-});
+## 事件与禁用条目
 
-// 应用自己绑快捷键（组件不抢 Ctrl+K，避免面板之间互相打架）
-window.addEventListener("keydown", event => {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-    event.preventDefault();
-    palette.toggle();
-  }
-});
-```
+条目可以传函数，每次打开 / `refresh()` 重新现算，禁用态与说明文字跟着应用状态走。打开、关闭、运行都有事件。
+
+<ComponentDemo name="command-palette/events" title="open / close / run 与禁用行" height="280px" />
 
 ## API
 
-### 构造选项
+### Attributes
 
-| 选项 | 类型 | 说明 |
-| --- | --- | --- |
-| `items` | `CommandPaletteItem[] \| () => CommandPaletteItem[]` | 命令集合，函数形式每次打开/查询现算 |
-| `placeholder` | `string` | 输入框占位符 |
-| `title` | `string` | 无障碍标签（`aria-label`） |
-| `emptyText` | `string` | 无结果文案，默认「没有匹配的命令」 |
-| `footer` | `string \| null` | 底部操作提示，默认「↑↓ 选择 · ↵ 运行 · Esc 关闭」，传 `null` 隐藏 |
-| `maxResults` | `number` | 最多展示条数，默认 50 |
-| `container` | `HTMLElement \| string` | 浮层挂载容器，默认 `getRoot()`（Container 作用域） |
-| `className` | `string` | 根节点附加类名 |
-| `score` | `(item, query) => number \| null` | 自定义排序；返回 >0 参与排序，`null` 表示不匹配 |
-| `onRun` / `onOpen` / `onClose` | 回调 | 运行 / 打开 / 关闭 |
+| 选项 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `CommandPaletteItem[] \| () => CommandPaletteItem[]` | — | 命令集合，函数形式每次打开 / 查询现算 |
+| `placeholder` | `string` | `"Type a command…"` | 输入框占位符 |
+| `title` | `string` | `"Command palette"` | 无障碍标签（`aria-label`） |
+| `emptyText` | `string` | `"没有匹配的命令"` | 无结果文案 |
+| `footer` | `string \| null` | `"↑↓ 选择 · ↵ 运行 · Esc 关闭"` | 底部提示；传 `null` 隐藏 |
+| `maxResults` | `number` | `50` | 最多展示条数 |
+| `container` | `HTMLElement \| string` | `getRoot()` | 浮层挂载容器 |
+| `className` | `string` | — | 根节点附加类名 |
+| `score` | `(item: CommandPaletteItem, query: string) => number \| null` | — | 自定义排序：>0 参与排序，`null` 或 ≤0 表示不匹配 |
+| `onRun` / `onOpen` / `onClose` | `(...) => void` | — | 与同名事件的回调写法 |
 
-### 条目
+### 条目（CommandPaletteItem）
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `label` | `string` | 主文本（高亮只作用在这里） |
+| `label` | `string` | 主文本，高亮只作用在这里 |
+| `id` | `string` | 稳定 id，供 `getActiveItem()` 与测试钩子使用 |
 | `category` | `string \| string[]` | 分类路径，渲染成「分类 › 命令」，也参与匹配 |
 | `shortcut` / `hint` | `string` | 右侧快捷键 / 次要说明 |
 | `icon` | `string` | 已注册图标名 |
-| `keywords` | `string` | 额外参与匹配、不渲染（英文别名等） |
+| `keywords` | `string` | 额外参与匹配、不渲染 |
 | `disabled` | `boolean` | 禁用行不可运行 |
-| `attrs` | `Record<string, string>` | 结果行上的附加属性（测试钩子） |
+| `attrs` | `Record<string, string>` | 结果行上的附加属性 |
 | `run` | `() => void` | 回车 / 点击后执行 |
 
-### 方法 / 属性
+### Events
 
-| 成员 | 说明 |
-| --- | --- |
-| `open(query?)` / `close()` / `toggle(query?)` | 打开（可预填查询）/ 关闭 / 切换 |
-| `isOpen` / `query` | 是否打开 / 当前查询串 |
-| `setItems(items)` / `refresh()` | 换命令集合 / 重新现算并重排当前结果 |
-| `setQuery(query)` | 只换查询串 |
-| `runActive()` | 运行当前高亮行 |
-| `getResults()` / `getActiveItem()` | 当前结果 / 高亮条目 |
-| `destroy()` | 移除浮层并清空监听 |
+| 事件 | 载荷 | 说明 |
+| --- | --- | --- |
+| `open` / `close` | `CommandPalette` | 浮层打开 / 关闭 |
+| `run` | `CommandPaletteItem` | 条目被运行 |
+| `querychange` | `{ query, results }` | 查询变化，`results` 是排好序、已截断的条目 |
 
-### 事件
+### Instance
 
-| 事件 | 载荷 |
-| --- | --- |
-| `open` / `close` | `CommandPalette` |
-| `run` | 被运行的条目 |
-| `querychange` | `{ query, results }` |
+| 名称 | 类型 | 说明 |
+| --- | --- | --- |
+| `root` / `dialog` / `input` / `list` | `HTMLElement` | 浮层、对话框、输入框与结果列表 |
+| `isOpen` / `query` | `boolean` / `string` | 是否打开 / 当前查询串 |
+| `open(query?)` / `close()` / `toggle(query?)` | `(...) => this` | 打开（可预填查询）/ 关闭 / 切换 |
+| `setQuery(query)` | `(query: string) => this` | 只换查询串，不改打开状态 |
+| `setItems(items)` / `refresh()` | `(...) => this` | 换命令集合 / 重新现算并重排 |
+| `getResults()` / `getActiveItem()` | `() => CommandPaletteItem[]` / `() => CommandPaletteItem \| null` | 当前结果 / 高亮条目 |
+| `runActive()` | `() => this` | 运行当前高亮行 |
+| `destroy()` | `() => void` | 移除浮层并清空监听 |
 
-## DOM 结构
+### 可访问性
 
-```html
-<div class="lg-command-palette" data-state="open">
-  <div class="lg-command-palette__dialog" role="dialog" aria-modal="true" aria-label="命令">
-    <div class="lg-command-palette__search">
-      <span class="lg-command-palette__search-icon">…</span>
-      <input class="lg-command-palette__input" role="combobox" aria-controls="…-list" aria-activedescendant="…-item-0" />
-    </div>
-    <div class="lg-command-palette__list" role="listbox">
-      <button class="lg-command-palette__item is-active" role="option" aria-selected="true">
-        <span class="lg-command-palette__category">File</span>
-        <span class="lg-command-palette__label">New <span class="lg-command-palette__match">D</span>ocument</span>
-        <span class="lg-command-palette__shortcut">Ctrl+N</span>
-      </button>
-    </div>
-    <div class="lg-command-palette__footer">↑↓ 选择 · ↵ 运行 · Esc 关闭</div>
-  </div>
-</div>
-```
-
-关闭后整个浮层从 DOM 移除（不是 `display: none`）。
-
-## 样式变量
-
-```css
-.lg-command-palette {
-  --lg-command-palette-backdrop: rgba(0, 0, 0, 0.42);
-  --lg-command-palette-bg: var(--lg-color-panel);
-  --lg-command-palette-search-bg: var(--lg-color-header);
-}
-```
-
-## 注意
-
-- 组件**不绑定快捷键**。命令面板之间最容易打架的就是 `Ctrl+K`，让应用决定绑定哪个键、以及同一时间只开一个面板。
-- 浮层默认挂到 `getRoot()`，因此放进 `Container` 作用域的应用里也能正确浮在容器之上。
-- 命中高亮只覆盖 `label`；`category` / `keywords` 参与匹配但不渲染高亮。
-- 自定义 `score` 时不再做内置高亮（组件拿不到命中下标），需要高亮就自己渲染。
-
-## 已迁移的应用
-
-`anicraft`（原 158 行本地 `CommandPalette` 实现，`Ctrl+K` 唤醒）已改用本组件。
+浮层是 `role="dialog"[aria-modal="true"]`，输入框是 `role="combobox"` 并通过 `aria-activedescendant` 指向活动行，结果列表 `role="listbox"`、每行 `role="option"`。关闭后整个浮层从 DOM 移除。
