@@ -30,14 +30,15 @@ test("layer selection, inspector editing and undo work", async ({ page }) => {
   await page.locator(".fc-layer-row", { hasText: "Home — Light" }).click();
   await expect(page.locator(".fc-inspector")).toContainText("位置与尺寸");
 
-  const xInput = page.locator('[data-prop="x"]').first();
+  const xRow = page.locator('.fc-inspector .lg-property-panel__row[data-key="x"]');
+  const xInput = xRow.locator("input");
   await expect(xInput).toHaveValue("0");
   await xInput.fill("40");
   await xInput.press("Enter");
-  await expect(page.locator('[data-prop="x"]').first()).toHaveValue("40");
+  await expect(page.locator('.fc-inspector .lg-property-panel__row[data-key="x"] input')).toHaveValue("40");
 
   await page.keyboard.press("Control+z");
-  await expect(page.locator('[data-prop="x"]').first()).toHaveValue("0");
+  await expect(page.locator('.fc-inspector .lg-property-panel__row[data-key="x"] input')).toHaveValue("0");
 });
 
 test("shape tool creates a frame-level rectangle and undo removes it", async ({ page }) => {
@@ -91,4 +92,24 @@ test("components page renders variants and dev mode generates code", async ({ pa
 
   await page.locator(".fc-code-tab", { hasText: "React" }).click();
   await expect(page.locator(".fc-code-block")).toContainText("className");
+});
+
+test("inspector tabs render PropertyPanel sections for page and selection", async ({ page }) => {
+  await page.goto(FIGCRAFT_URL);
+
+  const panel = page.locator(".fc-inspector.lg-property-panel");
+  await expect(panel).toHaveCount(1);
+  await expect(panel.locator(".lg-property-panel__section-title")).toHaveText(["页面", "快速开始", "文件信息"]);
+
+  await page.locator(".fc-layer-row", { hasText: "Home — Light" }).click();
+  await expect(panel.locator(".lg-property-panel__section-title")).toHaveText([
+    "对齐",
+    "位置与尺寸",
+    "自动布局",
+    "外观",
+    "填充",
+    "描边",
+    "效果",
+    "导出"
+  ]);
 });

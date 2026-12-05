@@ -119,7 +119,7 @@ schema 驱动的属性面板：应用只提供 `sections[].fields[]`，控件渲
 
 ### 可访问性
 
-分组标题是 `role="button"` + `tabindex="0"`，并用 `aria-expanded` 反映折叠状态；不可折叠的分组标 `aria-disabled="true"` 且退出 tab 序列。
+可折叠的分组标题是 `role="button"` + `tabindex="0"`，并用 `aria-expanded` 反映折叠状态；不可折叠的分组标题是 `role="heading"`（`aria-level="3"`）、退出 tab 序列——它可能带有可用的 `actions` 按钮，因此不标 `aria-disabled`。
 `<label>` 通过 `for` 关联控件，`select` / `toggle` / sliders 各自带 `aria-label`，复位按钮为 `aria-label="Reset <label>"`。
 
 ### 样式钩子
