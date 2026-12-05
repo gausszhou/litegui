@@ -8,6 +8,7 @@ import {
   unionBounds,
   UI_FONT
 } from "./scene";
+import { Ruler } from "@gausszhou/litegui-components";
 import { round } from "./number";
 
 const RULER = 22;
@@ -374,6 +375,9 @@ export class Stage {
   private doc: VecDocument;
   private selection: string[] = [];
   private view: View = { zoom: 1, x: 0, y: 0 };
+  private svgHost: HTMLElement | null = null;
+  private topRuler: Ruler | null = null;
+  private leftRuler: Ruler | null = null;
   public showGrid = false;
 
   constructor(doc: VecDocument, onViewChange?: () => void) {
@@ -385,6 +389,31 @@ export class Stage {
 
   mount(host: HTMLElement) {
     host.appendChild(this.element);
+    this.ensureLayers();
+  }
+
+  /** 建立常驻的 SVG 宿主与两条标尺；render() 只换 SVG 内容，不重建标尺。 */
+  private ensureLayers(): void {
+    if (this.svgHost) return;
+    this.element.innerHTML = `<div class="vc-canvas-host"></div>
+      <div class="vc-rulers" aria-hidden="true">
+        <div class="vc-ruler-top"></div>
+        <div class="vc-ruler-left"></div>
+        <div class="vc-ruler-corner"></div>
+      </div>`;
+    this.svgHost = this.element.querySelector<HTMLElement>(".vc-canvas-host")!;
+    const options = { unit: "px" as const, thickness: RULER, minLabelGap: 82, className: "vc-ruler" };
+    const topRuler = new Ruler({ ...options, orientation: "horizontal" });
+    const leftRuler = new Ruler({ ...options, orientation: "vertical" });
+    // 标尺在这里只做视觉参考，不参与 tab 顺序与指针交互
+    for (const ruler of [topRuler, leftRuler]) {
+      ruler.root.tabIndex = -1;
+      ruler.root.setAttribute("aria-hidden", "true");
+    }
+    topRuler.appendTo(this.element.querySelector<HTMLElement>(".vc-ruler-top")!);
+    leftRuler.appendTo(this.element.querySelector<HTMLElement>(".vc-ruler-left")!);
+    this.topRuler = topRuler;
+    this.leftRuler = leftRuler;
   }
 
   get zoomLevel(): number {
@@ -483,12 +512,13 @@ export class Stage {
   }
 
   render() {
+    this.ensureLayers();
     const doc = this.doc;
     const { width, height } = this.size;
     if (!width || !height) return;
     const world = `translate(${n(this.view.x)} ${n(this.view.y)}) scale(${n(this.view.zoom)})`;
 
-    this.element.innerHTML = `<svg class="vc-canvas" xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+    this.svgHost!.innerHTML = `<svg class="vc-canvas" xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
       ${buildDefs(doc)}
       <rect class="vc-canvas-hit" x="0" y="0" width="${width}" height="${height}" fill="transparent"/>
       <g class="vc-world" transform="${world}">
@@ -500,8 +530,19 @@ export class Stage {
       </g>
       ${this.showGrid ? this.gridMarkup() : ""}
       <g class="vc-overlay" pointer-events="none">${this.selectionMarkup()}</g>
-      <g class="vc-rulers" pointer-events="none">${this.rulersMarkup(width, height)}</g>
     </svg>`;
+
+    const zoom = this.view.zoom;
+    this.topRuler?.setView({
+      zoom,
+      offset: -this.view.x / zoom,
+      ranges: [{ start: 0, end: doc.width, color: "#4d7fe0" }]
+    });
+    this.leftRuler?.setView({
+      zoom,
+      offset: -this.view.y / zoom,
+      ranges: [{ start: 0, end: doc.height, color: "#4d7fe0" }]
+    });
   }
 
   private selectionMarkup(): string {
@@ -559,67 +600,6 @@ export class Stage {
     )}) scale(${n(this.view.zoom)})">${lines.join("")}</g>`;
   }
 
-  private rulersMarkup(width: number, height: number): string {
-    const zoom = this.view.zoom;
-    const originX = this.view.x;
-    const originY = this.view.y;
-    const targets = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
-    const step = targets.find(candidate => candidate * zoom >= 82) ?? 5000;
-    const minor = step / 5;
-
-    const topTicks: string[] = [];
-    const leftTicks: string[] = [];
-
-    const startDocX = Math.floor(-originX / zoom / step) * step;
-    const endDocX = (width - originX) / zoom;
-    for (let value = startDocX; value <= endDocX; value += minor) {
-      const x = originX + value * zoom;
-      if (x < RULER || x > width) continue;
-      const major = Math.abs(value % step) < 0.001;
-      topTicks.push(
-        `<path d="M${n(x)} ${n(RULER - (major ? 8 : 4))} V${RULER}" class="vc-ruler-tick${major ? " is-major" : ""}"/>`
-      );
-      if (major) {
-        topTicks.push(`<text x="${n(x + 3)}" y="${RULER - 9}" class="vc-ruler-label">${Math.round(value)}</text>`);
-      }
-    }
-
-    const startDocY = Math.floor(-originY / zoom / step) * step;
-    const endDocY = (height - originY) / zoom;
-    for (let value = startDocY; value <= endDocY; value += minor) {
-      const y = originY + value * zoom;
-      if (y < RULER || y > height) continue;
-      const major = Math.abs(value % step) < 0.001;
-      leftTicks.push(
-        `<path d="M${RULER - (major ? 8 : 4)} ${n(y)} H${RULER}" class="vc-ruler-tick${major ? " is-major" : ""}"/>`
-      );
-      if (major) {
-        leftTicks.push(
-          `<text x="${RULER - 11}" y="${n(y + 3)}" class="vc-ruler-label" transform="rotate(-90 ${RULER - 11} ${n(
-            y + 3
-          )})">${Math.round(value)}</text>`
-        );
-      }
-    }
-
-    const artboardRectX = originX;
-    const artboardRectY = originY;
-
-    return `
-      <rect class="vc-ruler-bg" x="0" y="0" width="${width}" height="${RULER}"/>
-      <rect class="vc-ruler-bg" x="0" y="0" width="${RULER}" height="${height}"/>
-      <rect class="vc-ruler-artboard" x="${n(artboardRectX)}" y="${RULER - 2}" width="${n(
-      this.doc.width * zoom
-    )}" height="2"/>
-      <rect class="vc-ruler-artboard" x="${RULER - 2}" y="${n(artboardRectY)}" width="2" height="${n(
-      this.doc.height * zoom
-    )}"/>
-      ${topTicks.join("")}
-      ${leftTicks.join("")}
-      <rect class="vc-ruler-corner" x="0" y="0" width="${RULER}" height="${RULER}"/>
-      <path d="M${n(RULER)} 0 V${height} M0 ${n(RULER)} H${width}" class="vc-ruler-edge"/>
-    `;
-  }
 }
 
 /* ------------------------------------------------------------------ */

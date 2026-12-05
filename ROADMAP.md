@@ -615,7 +615,7 @@ shells/                    # build.sh、gh-pages.sh
 - [x] `MenuBar`（条目每次打开现算）——2026-12-04 完成组件；soundcraft、cadcraft、vectorcraft、figcraft、texturecraft、blender、photocraft、materialcraft、designcraft、anicraft 共 10 个应用迁移完毕（pdfcraft 是单个汉堡菜单，不适用）
 - [x] `CommandPalette`（子序列模糊匹配 + 命中高亮 + 键盘操作）——2026-12-05 完成组件与 anicraft 迁移
 - [x] `Ruler`（水平 / 垂直标尺：刻度、区间、指针标记、缩放与偏移）——2026-12-06 完成组件、
-  15 条单元测试与文档页；designcraft 已迁移（canvas 手绘 → `Ruler`），vectorcraft 的 SVG 内嵌标尺待做
+  15 条单元测试与文档页；designcraft（canvas 手绘）与 vectorcraft（SVG 内嵌 → DOM 覆盖层）均已迁移
 - [x] `Viewport` overlay 插槽——2026-12-06 完成 `addOverlay` / `updateOverlay` / `removeOverlay` /
   `clearOverlays` / `getOverlayItems` / `getOverlayLayer`、世界坐标投影与屏幕锚点、相机后方 / 画面外裁剪、
   4 条单元测试与文档示例；blender 快捷键提示迁移

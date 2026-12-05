@@ -576,6 +576,11 @@ button {
   background: var(--vc-bg);
 }
 
+.vc-canvas-host {
+  position: absolute;
+  inset: 0;
+}
+
 .vc-canvas {
   display: block;
   width: 100%;
@@ -652,41 +657,69 @@ button {
   display: none;
 }
 
-/* 标尺 */
-.vc-ruler-bg {
-  fill: #1f222a;
-  opacity: 0.96;
+/* 标尺：DOM 覆盖层，刻度与 artboard 高亮交给 Ruler */
+.vc-rulers {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.vc-ruler-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+}
+
+.vc-ruler-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 22px;
 }
 
 .vc-ruler-corner {
-  fill: #1b1f27;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  background: #1b1f27;
+  border-right: 1px solid #303743;
+  border-bottom: 1px solid #303743;
 }
 
-.vc-ruler-edge {
-  stroke: #303743;
-  stroke-width: 1;
-  fill: none;
+.vc-ruler {
+  --lg-ruler-bg: #1f222a;
+  --lg-ruler-border: #303743;
+  --lg-ruler-tick: #4d5563;
+  --lg-ruler-label: #79828f;
 }
 
-.vc-ruler-tick {
-  stroke: #4d5563;
-  stroke-width: 1;
-  fill: none;
+.vc-ruler .lg-ruler__tick--major {
+  background: #6d7787;
 }
 
-.vc-ruler-tick.is-major {
-  stroke: #6d7787;
-}
-
-.vc-ruler-label {
-  fill: #79828f;
-  font-family: var(--vc-font);
-  font-size: 9px;
-}
-
-.vc-ruler-artboard {
-  fill: #4d7fe0;
+.vc-ruler .lg-ruler__range {
   opacity: 0.55;
+}
+
+/* artboard 高亮只占标尺边缘 2px，和原来的 SVG 标尺一致 */
+.vc-ruler.lg-ruler--horizontal .lg-ruler__range {
+  top: auto;
+  bottom: 0;
+  height: 2px;
+}
+
+.vc-ruler.lg-ruler--vertical .lg-ruler__range {
+  left: auto;
+  right: 0;
+  width: 2px;
+  height: auto;
 }
 
 /* 光标 */

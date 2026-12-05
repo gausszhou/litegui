@@ -44,6 +44,9 @@ figcraft 里各自手写的标尺刻度、单位换算与拖拽逻辑可以收�
 - 文档页含 3 个示例（缩放与偏移、单位与方向、区间与吸附），15 条单元测试。
 - designcraft 迁移：顶部 / 左侧标尺从 canvas 手绘改为 `Ruler`，厘米刻度、选中框高亮区间与缩放 / 平移同步；
   `Ruler.setView({ zoom, offset, ranges })` 用于一次更新、只重绘一次。
+- vectorcraft 迁移：SVG 里内嵌的 `<g class="vc-rulers">` 改为 DOM 覆盖层，`.vc-stage` 拆出常驻的
+  SVG 宿主与两条 `Ruler`（像素刻度、artboard 高亮区间）；`render()` 只换 SVG 内容，标尺不重建，
+  缩放 / 平移跟随，`no-rulers` 开关与外观保持不变。
 
 ### FigCraft 检查器迁移到 PropertyPanel
 
