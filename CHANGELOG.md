@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### 各应用的标题与 favicon 统一
+
+- 18 个示例应用的 `<title>` 统一为 `LiteGUI - <name>`（如 `LiteGUI - CADCraft`、`LiteGUI - VS Code`）；
+- favicon 统一为 `<link rel="icon" type="image/svg+xml" href="./favicon.svg" />` 并指向**本应用自己的图标**：
+  - 原来引用根目录 `../../favicon.svg` 的 7 个应用（cadcraft、gridcraft、lightcraft、pdfcraft、photocraft、vectorcraft、wordcraft）、
+    没有 icon 的 blender、以及 `href="data:,"` 的 vscode，新增了各自的 `public/favicon.svg`；
+  - 其余 9 个已有独立图标的应用保持原图标，只统一了 link 写法与路径；
+- 新增 38 条单元测试（`app-shell.test.ts`）：标题格式、单条 icon、`./favicon.svg` + `image/svg+xml`、
+  `public/favicon.svg` 存在且是合法 SVG、18 个图标互不相同；
+- 三个运行时改写标题的应用（DeckCraft、GridCraft、WordCraft）改为 `LiteGUI - <name> — <文档名>`，
+  保留文档名但前缀统一。
+
 ### MediaGrid / ThumbnailStrip：媒体缩略图
 
 新增两个媒体浏览组件（`/media-grid`、`/thumbnail-strip` 子路径）。

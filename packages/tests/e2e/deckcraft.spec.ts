@@ -8,7 +8,8 @@ async function openDeck(page: Page): Promise<string[]> {
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(DECKCRAFT_URL);
   // 防止端口漂移后误测到别的 app（例如旧的 5182 是 PdfCraft）。
-  await expect(page).toHaveTitle(/DeckCraft/);
+  // 运行时标题会带上当前演示文稿名：`LiteGUI - DeckCraft — <deck>`
+  await expect(page).toHaveTitle(/^LiteGUI - DeckCraft/);
   await expect(page.locator(".dc-canvas")).toBeVisible({ timeout: 10_000 });
   return errors;
 }
