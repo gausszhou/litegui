@@ -66,6 +66,7 @@ description: 水平 / 垂直标尺：刻度、区间、指针标记、缩放与�
 | `root` / `band` / `rangesLayer` / `markerEl` | `HTMLElement` | 根节点、刻度层、区间层、标记 |
 | `orientation` / `unit` / `zoom` / `offset` / `length` / `marker` / `ranges` | 只读状态 | 当前值（`ranges` 返回副本） |
 | `setZoom(zoom)` / `setOffset(offset)` / `setLength(px)` / `setUnit(unit)` / `setRanges(ranges)` | `(...) => this` | 改状态并重绘 |
+| `setView({ zoom, offset, ranges })` | `(...) => this` | 一次更新缩放 / 偏移 / 区间，只重绘一次 |
 | `setMarker(value, { silent })` | `(...) => this` | 设标记（`null` 隐藏） |
 | `pixelToValue(px)` / `valueToPixel(value)` | `(...) => number` | 换算 |
 | `appendTo(parent)` / `destroy()` | `(...) => this` / `void` | 挂载 / 移除并断开 `ResizeObserver` |

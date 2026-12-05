@@ -1,7 +1,7 @@
 import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
-import { Container, DockPanel, HeaderBar, MenuBar } from "@gausszhou/litegui-components";
+import { Container, DockPanel, HeaderBar, MenuBar, Ruler, type RulerRange } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { composeDocument, type CompositionResult } from "./text";
 import { pageThumbnail, renderSpread } from "./render";
@@ -85,8 +85,8 @@ const MOUNT = `<div class="dc-app">
     <div class="dc-toolrail" id="dc-toolrail"></div>
     <div class="dc-stage">
       <div class="dc-ruler-corner" id="dc-ruler-corner">cm</div>
-      <div class="dc-ruler-top"><canvas id="dc-ruler-top"></canvas></div>
-      <div class="dc-ruler-left"><canvas id="dc-ruler-left"></canvas></div>
+      <div class="dc-ruler-top" id="dc-ruler-top"></div>
+      <div class="dc-ruler-left" id="dc-ruler-left"></div>
       <div class="dc-canvas-wrap" id="dc-canvas-wrap">
         <canvas id="dc-canvas"></canvas>
         <div class="dc-marquee" id="dc-marquee" hidden></div>
@@ -169,6 +169,8 @@ export class DesignCraft implements AppApi {
   private topbar!: HeaderBar;
   private canvas!: HTMLCanvasElement;
   private canvasWrap!: HTMLElement;
+  private topRuler!: Ruler;
+  private leftRuler!: Ruler;
   private exportHost!: HTMLElement;
   private openInput!: HTMLInputElement;
   private rangeDirty = false;
@@ -181,6 +183,11 @@ export class DesignCraft implements AppApi {
     container.root.innerHTML = MOUNT;
     this.canvas = document.querySelector<HTMLCanvasElement>("#dc-canvas")!;
     this.canvasWrap = document.querySelector<HTMLElement>("#dc-canvas-wrap")!;
+    const rulerOptions = { unit: "cm" as const, thickness: 18, minLabelGap: 60, className: "dc-ruler" };
+    this.topRuler = new Ruler({ ...rulerOptions, orientation: "horizontal" });
+    this.topRuler.appendTo(document.querySelector<HTMLElement>("#dc-ruler-top")!);
+    this.leftRuler = new Ruler({ ...rulerOptions, orientation: "vertical" });
+    this.leftRuler.appendTo(document.querySelector<HTMLElement>("#dc-ruler-left")!);
     this.exportHost = document.querySelector<HTMLElement>("#dc-export-view")!;
     this.openInput = document.createElement("input");
     this.openInput.type = "file";
@@ -506,81 +513,38 @@ export class DesignCraft implements AppApi {
   }
 
   private renderRulers(): void {
-    const top = document.querySelector<HTMLCanvasElement>("#dc-ruler-top");
-    const left = document.querySelector<HTMLCanvasElement>("#dc-ruler-left");
-    if (top) this.paintRuler(top, "horizontal");
-    if (left) this.paintRuler(left, "vertical");
     const corner = document.querySelector<HTMLElement>("#dc-ruler-corner");
     if (corner) corner.textContent = "cm";
+    if (!this.topRuler || !this.leftRuler) return;
+    // 标尺单位是厘米：zoom 是「每厘米像素」，offset 是像素 0 对应的厘米值
+    const zoom = PT_PER_CM * this.scale;
+    this.topRuler.setView({
+      zoom,
+      offset: -this.offsetX / zoom,
+      ranges: this.rulerRanges("horizontal")
+    });
+    this.leftRuler.setView({
+      zoom,
+      offset: -this.offsetY / zoom,
+      ranges: this.rulerRanges("vertical")
+    });
   }
 
-  private paintRuler(canvas: HTMLCanvasElement, axis: "horizontal" | "vertical"): void {
-    const dpr = this.dpr();
-    const width = axis === "horizontal" ? Math.max(1, this.canvasWrap.clientWidth) : 18;
-    const height = axis === "horizontal" ? 18 : Math.max(1, this.canvasWrap.clientHeight);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#1b1b1b";
-    ctx.fillRect(0, 0, width, height);
-    ctx.strokeStyle = "#3a3a3a";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    if (axis === "horizontal") {
-      ctx.moveTo(0, height - 0.5);
-      ctx.lineTo(width, height - 0.5);
-    } else {
-      ctx.moveTo(width - 0.5, 0);
-      ctx.lineTo(width - 0.5, height);
-    }
-    ctx.stroke();
-    ctx.font = '8px Inter, "Segoe UI", sans-serif';
-    ctx.fillStyle = "#9a9a9a";
-    ctx.strokeStyle = "#6d6d6d";
-    const offset = axis === "horizontal" ? this.offsetX : this.offsetY;
-    const size = axis === "horizontal" ? width : height;
-    const startDoc = -offset / this.scale;
-    const endDoc = (size - offset) / this.scale;
-    const firstCm = Math.floor(startDoc / PT_PER_CM);
-    const lastCm = Math.ceil(endDoc / PT_PER_CM);
-    ctx.textAlign = axis === "horizontal" ? "left" : "center";
-    ctx.textBaseline = "top";
-    for (let cm = firstCm; cm <= lastCm; cm += 1) {
-      const position = offset + cm * PT_PER_CM * this.scale;
-      const major = cm % 5 === 0;
-      ctx.beginPath();
-      if (axis === "horizontal") {
-        ctx.moveTo(position + 0.5, height);
-        ctx.lineTo(position + 0.5, height - (major ? 8 : 4));
-      } else {
-        ctx.moveTo(width, position + 0.5);
-        ctx.lineTo(width - (major ? 8 : 4), position + 0.5);
-      }
-      ctx.stroke();
-      if (major) {
-        if (axis === "horizontal") ctx.fillText(`${cm}`, position + 3, 2);
-        else {
-          ctx.save();
-          ctx.translate(5, position + 2);
-          ctx.rotate(-Math.PI / 2);
-          ctx.fillText(`${cm}`, 0, 0);
-          ctx.restore();
-        }
-      }
-    }
+  /** 选中框在标尺上的高亮区间。 */
+  private rulerRanges(axis: "horizontal" | "vertical"): RulerRange[] {
+    const ranges: RulerRange[] = [];
+    const spread = this.spread();
     for (const frame of this.activeFrames()) {
       const page = pageById(this.doc, frame.pageId);
       if (!page) continue;
-      const pageIndex = this.spread().findIndex(item => item.id === page.id);
+      const pageIndex = spread.findIndex(item => item.id === page.id);
       if (pageIndex < 0) continue;
-      const start = (axis === "horizontal" ? pageIndex * this.doc.pageWidth + frame.x : frame.y) * this.scale + offset;
-      const length = (axis === "horizontal" ? frame.w : frame.h) * this.scale;
-      ctx.fillStyle = "rgba(91, 156, 255, 0.55)";
-      if (axis === "horizontal") ctx.fillRect(start, height - 3, length, 3);
-      else ctx.fillRect(width - 3, start, 3, length);
+      const start =
+        (axis === "horizontal" ? pageIndex * this.doc.pageWidth + frame.x : frame.y) / PT_PER_CM;
+      const length = (axis === "horizontal" ? frame.w : frame.h) / PT_PER_CM;
+      ranges.push({ start, end: start + length, color: "rgba(91, 156, 255, 0.55)" });
     }
+    return ranges;
   }
 
   private fitSpread(): void {

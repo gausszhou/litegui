@@ -15,6 +15,8 @@ figcraft 里各自手写的标尺刻度、单位换算与拖拽逻辑可以收�
   标记变化派发 `markerchange`；根节点是 `role="slider"`，带 `aria-valuemin/max/now`；
 - 不传 `length` 时按容器尺寸测量，并用 `ResizeObserver` 跟随布局变化；
 - 文档页含 3 个示例（缩放与偏移、单位与方向、区间与吸附），14 条单元测试。
+- designcraft 迁移：顶部 / 左侧标尺从 canvas 手绘改为 `Ruler`，厘米刻度、选中框高亮区间与缩放 / 平移同步；
+  `Ruler.setView({ zoom, offset, ranges })` 用于一次更新、只重绘一次。
 
 ### FigCraft 检查器迁移到 PropertyPanel
 
