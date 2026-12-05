@@ -606,7 +606,7 @@ class DeckCraftApp {
     this.state.slideIndex = clamp(this.state.slideIndex, 0, this.state.deck.slides.length - 1);
     if (this.state.tab === "shapeFormat" && !this.state.selection.length) this.state.tab = "home";
     document.documentElement.classList.toggle("dc-dark", this.state.dark);
-    document.title = `${this.state.deck.title} — ${APP_TITLE}`;
+    document.title = `LiteGUI - ${APP_TITLE} — ${this.state.deck.title}`;
     this.renderTopbar();
     const ribbonScroll = this.dom.ribbon.querySelector<HTMLElement>(".dc-ribbon-body")?.scrollLeft ?? 0;
     const sameTab = this.lastTab === this.state.tab;

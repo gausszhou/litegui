@@ -970,7 +970,7 @@ function updateDocTitle(): void {
   const title = q<HTMLElement>(app, "#doc-title");
   const suffix = !state.dirty ? "Saved" : state.everEdited ? "Edited" : "Not saved";
   title.textContent = `${DOC_TITLE} — ${suffix}`;
-  document.title = `${DOC_TITLE} — WordCraft`;
+  document.title = `LiteGUI - WordCraft — ${DOC_TITLE}`;
 }
 
 function markDirty(): void {

@@ -10,7 +10,9 @@
     没有 icon 的 blender、以及 `href="data:,"` 的 vscode，新增了各自的 `public/favicon.svg`；
   - 其余 9 个已有独立图标的应用保持原图标，只统一了 link 写法与路径；
 - 新增 38 条单元测试（`app-shell.test.ts`）：标题格式、单条 icon、`./favicon.svg` + `image/svg+xml`、
-  `public/favicon.svg` 存在且是合法 SVG、18 个图标互不相同。
+  `public/favicon.svg` 存在且是合法 SVG、18 个图标互不相同；
+- 三个运行时改写标题的应用（DeckCraft、GridCraft、WordCraft）改为 `LiteGUI - <name> — <文档名>`，
+  保留文档名但前缀统一。
 
 
 ### 文档：组件页改为「基础用法 → 分特性示例 → 完整 API」

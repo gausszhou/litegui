@@ -481,7 +481,7 @@ function saveWorkbook(silent: boolean): void {
 function updateDocTitle(): void {
   const title = q<HTMLElement>("#gc-doc-title");
   title.textContent = workbook.title;
-  document.title = `${workbook.title} — GridCraft`;
+  document.title = `LiteGUI - GridCraft — ${workbook.title}`;
 }
 
 /* --------------------------------------------------------------- top bar */
