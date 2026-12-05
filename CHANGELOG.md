@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### DeckCraft 属性面板迁移到 PropertyPanel
+
+deckcraft 右侧的「格式」面板原是 974 行拼 HTML 字符串 + 事后绑定事件，现在分区与字段交给 `PropertyPanel`：
+
+- Slide 面板 5 个分区（Background / Transition / Theme / Slide size / Notes），
+  其中背景三态、渐变预设、主题网格、尺寸按钮用 `custom` 字段承载；
+- Format Shape 面板 6 个分区（Fill / Line / Effects / Size & position / Arrange / Animation），
+  Text 标签页拆成 Text + Animation 两段；
+- 分段按钮、色板、渐变编辑（色标增删与拖动）、排列/对齐按钮组、文本格式开关都保留原交互；
+- 撤销快照仍是「一次手势一条」；面板重建后恢复滚动位置；
+- 顺带修好属性面板标题栏的关闭按钮（原来 `data-close-inspector` 没有任何监听，点了没反应）；
+- 清理了只服务于旧字符串面板的 CSS（`.dc-insp-section*`、`.dc-insp-field*`、`.dc-insp-input`、
+  `.dc-insp-grid2`、`.dc-insp-range*`），并用 bridge 样式把 `--lg-*` token 映射到 deckcraft 的 `--dc-*`。
+
+deckcraft 的 e2e 分区断言改为 `.lg-property-panel__section`，其余断言不变。
+
+
 ### Inspector 标记为待迁移，文档指向 PropertyPanel
 
 - `Inspector` 类加 `@deprecated` JSDoc，指向 `PropertyPanel`；仍保留 0.2 的命令式 API、

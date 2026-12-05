@@ -45,7 +45,8 @@ test("selecting a shape exposes the contextual tab and format pane", async ({ pa
   await page.locator('[data-action="toggleInspector"]').first().click();
   await expect(page.locator(".dc-inspector")).toBeVisible();
   await expect(page.locator(".dc-insp-head__title")).toHaveText("Format Shape");
-  await expect(page.locator(".dc-insp-section")).toHaveCount(6);
+  // 分区由 PropertyPanel 渲染：6 个 section（Fill/Line/Effects/Size & position/Arrange/Animation）
+  await expect(page.locator(".dc-insp-panel .lg-property-panel__section")).toHaveCount(6);
 
   const before = await state(page);
   expect(before.selection.length).toBe(1);
