@@ -1390,90 +1390,10 @@ svg {
   padding: 4px 10px 14px;
 }
 
-.dc-insp-section {
-  border-bottom: 1px solid var(--dc-border);
-}
-
-.dc-insp-section__head {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 28px;
-  padding: 0 2px;
-  border: none;
-  background: transparent;
-  color: var(--dc-text);
-  font-size: 10.5px;
-  font-weight: 650;
-}
-
-.dc-insp-section__head span:first-child {
-  flex: 1;
-  text-align: left;
-}
-
-.dc-insp-section__chevron {
-  display: grid;
-  place-items: center;
-  color: var(--dc-text-3);
-  transition: transform 0.14s ease;
-}
-
-.dc-insp-section.is-collapsed .dc-insp-section__chevron {
-  transform: rotate(-90deg);
-}
-
-.dc-insp-section__body {
-  padding: 2px 2px 9px;
-}
-
-.dc-insp-section.is-collapsed .dc-insp-section__body {
-  display: none;
-}
-
-.dc-insp-field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 25px;
-  padding: 1px 0;
-}
-
-.dc-insp-field__label {
-  flex: 0 0 auto;
-  color: var(--dc-text-2);
-  font-size: 10px;
-}
-
-.dc-insp-field__control {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-}
-
-.dc-insp-input {
-  width: 72px;
-  height: 22px;
-  padding: 0 4px;
-  border: 1px solid var(--dc-border-strong);
-  border-radius: 2px;
-  background: var(--dc-bg);
-  font-size: 10.5px;
-  text-align: right;
-}
-
-.dc-insp-input:focus,
 .dc-insp-select:focus,
 .dc-clip input:focus {
   outline: 1px solid var(--dc-accent);
   border-color: var(--dc-accent);
-}
-
-.dc-insp-unit {
-  font-size: 9px;
-  color: var(--dc-text-3);
 }
 
 .dc-insp-select {
@@ -1500,32 +1420,6 @@ svg {
 
 .dc-insp-row--icons {
   gap: 2px;
-}
-
-.dc-insp-grid2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px 8px;
-}
-
-.dc-insp-range {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 150px;
-}
-
-.dc-insp-range input[type="range"] {
-  flex: 1;
-  min-width: 0;
-  accent-color: var(--dc-accent);
-}
-
-.dc-insp-range__value {
-  width: 34px;
-  font-size: 9.5px;
-  color: var(--dc-text-2);
-  text-align: right;
 }
 
 .dc-segment {
@@ -3165,4 +3059,116 @@ svg {
   font-size: inherit;
   line-height: inherit;
   color: inherit;
+}
+
+/* ---------------- 属性面板：PropertyPanel 桥接 ----------------
+ * 分区/行/控件由 PropertyPanel 渲染，这里把 LiteGUI 的 token 映射到 deckcraft 的
+ * 配色与密度，并让整行自定义控件（分段按钮、色板、渐变编辑、按钮组）占满宽度。
+ */
+.dc-insp-body {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+	padding: 0;
+	overflow: hidden;
+}
+
+.dc-insp-panel {
+	flex: 1 1 auto;
+	height: auto;
+	background: transparent;
+	--lg-font-size-sm: 11.5px;
+	--lg-font-size-xs: 10px;
+	--lg-radius-sm: 3px;
+	--lg-color-surface: var(--dc-surface);
+	--lg-color-surface-raised: var(--dc-surface-2);
+	--lg-color-header: var(--dc-surface-2);
+	--lg-color-border: var(--dc-border);
+	--lg-color-border-subtle: var(--dc-border);
+	--lg-color-input: var(--dc-bg);
+	--lg-color-text: var(--dc-text);
+	--lg-color-text-strong: var(--dc-text);
+	--lg-color-text-muted: var(--dc-text-2);
+	--lg-color-accent: var(--dc-accent);
+}
+
+.dc-insp-panel .lg-property-panel__section-header {
+	height: 26px;
+	padding: 0 10px;
+	background: transparent;
+	font-size: 11.5px;
+	font-weight: 650;
+}
+
+.dc-insp-panel .lg-property-panel__section-header:hover {
+	background: var(--dc-hover);
+}
+
+.dc-insp-panel .lg-property-panel__section-body {
+	gap: 3px;
+	padding: 2px 10px 9px;
+}
+
+.dc-insp-panel .lg-property-panel__row {
+	grid-template-columns: minmax(64px, 40%) minmax(0, 1fr) auto;
+	gap: 6px;
+	min-height: 25px;
+	padding: 1px 0;
+}
+
+.dc-insp-panel .lg-property-panel__row:has(> .lg-property-panel__label:empty) {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.dc-insp-panel .lg-property-panel__label:empty {
+	display: none;
+}
+
+.dc-insp-panel .lg-property-panel__custom {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: 100%;
+}
+
+.dc-insp-panel .dc-insp-widget {
+	width: 100%;
+	min-width: 0;
+}
+
+.dc-insp-panel .lg-property-panel__toggle {
+	appearance: none;
+	position: relative;
+	width: 30px;
+	height: 17px;
+	border-radius: 9px;
+	background: var(--dc-border-strong);
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+
+.dc-insp-panel .lg-property-panel__toggle::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 13px;
+	height: 13px;
+	border-radius: 50%;
+	background: #fff;
+	transition: transform 0.15s ease;
+}
+
+.dc-insp-panel .lg-property-panel__toggle:checked {
+	background: var(--dc-accent);
+}
+
+.dc-insp-panel .lg-property-panel__toggle:checked::after {
+	transform: translateX(13px);
+}
+
+.dc-insp-panel .lg-property-panel__readonly {
+	font-size: 10.5px;
+	color: var(--dc-text-3);
+	white-space: normal;
 }

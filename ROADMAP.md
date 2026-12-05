@@ -595,9 +595,10 @@ shells/                    # build.sh、gh-pages.sh
 - [x] `CurveEditor`（影调曲线 / cubic-bezier 缓动，替代 photocraft `curves.ts` 等手写曲线面板）——2026-12-02 完成
 - `Split` 的可拖拽分栏已在 P0 落地，此处不再重复排期
 
-- [ ] 应用迁移到 `PropertyPanel`：`deckcraft`（`src/inspector.ts` 974 行、6 个分区、2 个标签页）、
-  `figcraft`（`panels.ts` 手写面板）、`photocraft`（`main.ts` 内 properties 标签页）仍各自手写属性面板；
-  迁移完成后给 `Inspector` 补删除排期
+- [x] 应用迁移到 `PropertyPanel`：deckcraft 已完成（Slide 5 个分区 / Format Shape 6 个分区 + Text 标签页，
+  自定义字段承载分段、色板、渐变编辑与按钮组）——2026-12-05
+- [ ] 剩余应用仍各自手写属性面板：`figcraft`（`panels.ts`）、`photocraft`（`main.ts` properties 标签页）；
+  全部迁完后给 `Inspector` 补删除排期
 
 ### 10.5 P2
 
