@@ -123,6 +123,13 @@
   --lg-node-editor-dot-bg: rgba(255, 255, 255, 0.7);
   --lg-node-editor-dot-ring: rgba(0, 0, 0, 0.35);
 
+  --lg-node-graph-bg: #2b2b2b;
+  --lg-node-graph-grid: rgba(255, 255, 255, 0.16);
+  --lg-node-graph-link: #b9c4d2;
+  --lg-node-graph-port-fg: #cfcfcf;
+  --lg-node-graph-port-bg: #3d3d3d;
+  --lg-node-graph-port-border: #cfcfcf;
+
 	--lg-viewport-bg: #484848;
 	--lg-viewport-bg-wire: #2c2c2c;
 	--lg-viewport-grid: #565656;
@@ -236,6 +243,12 @@
   --lg-node-editor-grid-strong: rgba(0, 0, 0, 0.1);
   --lg-node-editor-grid-soft: rgba(0, 0, 0, 0.05);
   --lg-node-editor-link: #4d4d4d;
+  --lg-node-graph-bg: #8f8f8f;
+  --lg-node-graph-grid: rgba(0, 0, 0, 0.22);
+  --lg-node-graph-link: #2f3a48;
+  --lg-node-graph-port-fg: #3a3a3a;
+  --lg-node-graph-port-bg: #d8d8d8;
+  --lg-node-graph-port-border: #3a3a3a;
   --lg-node-editor-node-bg: #cccccc;
   --lg-node-editor-node-border: #4d4d4d;
   --lg-node-editor-node-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);

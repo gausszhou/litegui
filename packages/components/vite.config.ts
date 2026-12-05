@@ -33,6 +33,7 @@ const entry = {
   "image-editor": resolve(__dirname, "src/entries/image-editor.ts"),
   "canvas-viewport": resolve(__dirname, "src/entries/canvas-viewport.ts"),
   "curve-editor": resolve(__dirname, "src/entries/curve-editor.ts"),
+  "node-graph": resolve(__dirname, "src/entries/node-graph.ts"),
   "ribbon-group": resolve(__dirname, "src/entries/ribbon-group.ts"),
   "dock-panel": resolve(__dirname, "src/entries/dock-panel.ts"),
   "menu-bar": resolve(__dirname, "src/entries/menu-bar.ts"),

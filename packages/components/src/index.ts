@@ -88,6 +88,14 @@ export type {
   RibbonGroupItem,
   RibbonGroupOptions
 } from "./components/RibbonGroup";
+export { NodeGraph, screenToWorld, worldToScreen, zoomAtPoint } from "./components/NodeGraph";
+export type {
+  NodeGraphContextMenuPayload,
+  NodeGraphLink,
+  NodeGraphNode,
+  NodeGraphOptions,
+  NodeGraphPort
+} from "./components/NodeGraph";
 export { NodeEditor } from "./components/NodeEditor";
 export type { NodeEditorLink, NodeEditorNode, NodeEditorOptions, NodePort } from "./components/NodeEditor";
 export { StatusBar } from "./components/StatusBar";

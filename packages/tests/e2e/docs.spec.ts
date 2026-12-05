@@ -35,6 +35,7 @@ const COMPONENT_PAGES = [
   "outliner",
   "viewport",
   "canvas-viewport",
+  "node-graph",
   "curve-editor",
   "ribbon-group",
   "dock-panel",
