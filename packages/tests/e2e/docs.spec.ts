@@ -38,7 +38,8 @@ const COMPONENT_PAGES = [
   "curve-editor",
   "ribbon-group",
   "dock-panel",
-  "menu-bar"
+  "menu-bar",
+  "command-palette"
 ];
 
 test("every component page renders a live demo", async ({ page }) => {

@@ -103,8 +103,8 @@ test("command palette finds and runs timeline commands", async ({ page }) => {
 
   await page.keyboard.press("Control+k");
   await expect(page.locator(".ac-palette")).toBeVisible();
-  await page.fill(".ac-palette__input", "key");
-  await expect(page.locator(".ac-palette__label").first()).toContainText("Keyframe");
+  await page.fill(".ac-palette .lg-command-palette__input", "key");
+  await expect(page.locator(".ac-palette .lg-command-palette__label").first()).toContainText("Keyframe");
 
   const before = await page.locator(".ac-tl-span").count();
   await page.keyboard.press("Enter");

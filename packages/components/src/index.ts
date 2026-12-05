@@ -66,6 +66,8 @@ export type {
   CurveMode,
   CurvePoint
 } from "./components/CurveEditor";
+export { CommandPalette } from "./components/CommandPalette";
+export type { CommandPaletteItem, CommandPaletteOptions } from "./components/CommandPalette";
 export { MenuBar } from "./components/MenuBar";
 export type { MenuBarMenu, MenuBarOptions } from "./components/MenuBar";
 export { DockPanel } from "./components/DockPanel";

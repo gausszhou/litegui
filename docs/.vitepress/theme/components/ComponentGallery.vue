@@ -17,6 +17,7 @@ const groups = [
       { name: "RibbonGroup", slug: "ribbon-group", desc: "功能区组 / 画廊" },
       { name: "DockPanel", slug: "dock-panel", desc: "停靠面板 / 标签 / 拖拽尺寸" },
       { name: "MenuBar", slug: "menu-bar", desc: "菜单栏 / 现算条目" },
+      { name: "CommandPalette", slug: "command-palette", desc: "命令面板 / 模糊搜索" },
       { name: "Viewport", slug: "viewport", desc: "3D 场景画布" },
       { name: "CanvasViewport", slug: "canvas-viewport", desc: "2D 画布视口" },
     ],

@@ -601,7 +601,7 @@ shells/                    # build.sh、gh-pages.sh
 - `NodeGraph`（`NodeEditor` v2：pan/zoom/grid + 节点渲染器 + 右键/搜索）
 - `ScopeView`（直方图/波形/矢量示波器）、`MediaGrid`/`ThumbnailStrip`
 - [x] `MenuBar`（条目每次打开现算）——2026-12-04 完成组件；soundcraft、cadcraft、vectorcraft、figcraft、texturecraft、blender、photocraft、materialcraft、designcraft、anicraft 共 10 个应用迁移完毕（pdfcraft 是单个汉堡菜单，不适用）
-- `CommandPalette`
+- [x] `CommandPalette`（子序列模糊匹配 + 命中高亮 + 键盘操作）——2026-12-05 完成组件与 anicraft 迁移
 - `Viewport` overlay 插槽、`Ruler`
 
 ### 10.6 验收标准

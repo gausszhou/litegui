@@ -533,3 +533,31 @@
 .doc-container-host > .lg-container {
   height: 100%;
 }
+
+/* ---------------------------------------------------------------- CommandPalette 演示 */
+.doc-demo-palette-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border: 1px dashed var(--lg-color-border);
+  border-radius: var(--lg-radius-sm);
+  color: var(--lg-color-text-muted);
+  font-size: 12px;
+}
+
+.doc-demo-palette-last {
+  color: var(--lg-color-text);
+}
+
+.doc-demo-palette {
+  --lg-command-palette-bg: #2e2e2e;
+  --lg-command-palette-search-bg: #262626;
+}
+
+.doc-demo-palette-host {
+  /* 浮层宿主只要参与 DOM 层级即可；面板本身 position: fixed，不占位 */
+  width: 0;
+  height: 0;
+}

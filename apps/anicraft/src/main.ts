@@ -10,9 +10,32 @@ import "./style.css";
 import { EASE_PRESETS, type EaseId } from "./easing";
 import { icon } from "./icons";
 import {
-  Container, MenuBar, StatusBar, type PopupMenuItem 
+  CommandPalette,
+  Container,
+  MenuBar,
+  StatusBar,
+  type CommandPaletteItem,
+  type PopupMenuItem
 } from "@gausszhou/litegui-components";
 import type { MenuEntry, MenuSpec } from "./menus";
+
+/** 命令面板的命令模型：分类路径 + 名称 + 快捷键 + 动作 */
+interface Command {
+  label: string;
+  path: string[];
+  key?: string;
+  run: () => void;
+}
+
+/** 命令 → 面板条目（path → category，key → shortcut） */
+function toPaletteItem(command: Command): CommandPaletteItem {
+  return {
+    label: command.label,
+    category: command.path,
+    shortcut: command.key,
+    run: command.run
+  };
+}
 
 /** 菜单条目：app 模型 → 组件条目（key → shortcut，danger 保留） */
 function toPopupItem(entry: MenuEntry): PopupMenuItem {
@@ -55,7 +78,6 @@ import {
   type SymbolDef,
   type TweenKind
 } from "./model";
-import { CommandPalette, type Command } from "./palette";
 import { SidePanels, type AlignKind, type PanelHooks, type PanelModel } from "./panels";
 import { estimateDocBytes, frameToSvg, renderFrame } from "./render";
 import { StageView, type Selection, type StageHooks, type ToolId } from "./stage";
@@ -150,8 +172,15 @@ class AniCraftApp {
     this.buildTimeline();
     this.buildPanels();
     this.bindGlobalEvents();
-    this.palette = new CommandPalette();
-    this.palette.setCommands(this.buildCommands());
+    this.palette = new CommandPalette({
+      className: "ac-palette",
+      title: "Command palette",
+      placeholder: "Search commands",
+      emptyText: "No matching commands",
+      footer: "Up/Down choose · Enter run · Esc close",
+      maxResults: 9,
+      items: () => this.buildCommands().map(toPaletteItem)
+    });
     this.fileInput = this.makeFileInput();
 
     this.zoom = this.stage.fitZoom();
@@ -1786,7 +1815,7 @@ container.root.innerHTML = `
 
     if (event.key === "Escape") {
       if (document.querySelector(".ac-modal-backdrop")) return;
-      if (this.palette.isOpen()) return;
+      if (this.palette.isOpen) return;
       if (this.menubar.isOpen) return;
       closeMenu();
       if (!this.stage.cancelPending()) {
