@@ -15,7 +15,9 @@ description: LiteGUI 组件总览与在线示例
 `Inspector` 与其他组件一样从 `@gausszhou/litegui-components` 引入，但 API 不承诺稳定，
 详见[实验性组件](/experimental)。
 
-`ContextMenu`、`Dragger`、`LineEditor`、`ComplexList`、`Viewport` 同样标记为 experimental。
+目前**只有 `Inspector` 一个组件**仍是 experimental；`Tree`、`ContextMenu`、`Dragger`、`LineEditor`、
+`ComplexList`、`Viewport` 均已在 1.2 转正（去掉 `@ts-nocheck`、纳入覆盖率与单元测试、有独立文档页）。
+新代码请用 [`PropertyPanel`](/components/property-panel) 代替 `Inspector`。
 
 P0 新增的 `Toast`、`Popover`、`PopupMenu`、`Modal`、`NumberField`、`SliderRow`、`Icons` 为稳定 API；
 `Split` 的可拖拽能力与 `StatusBar` 的 items API 是向后兼容的增量扩展。

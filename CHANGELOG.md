@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Inspector 标记为待迁移，文档指向 PropertyPanel
+
+- `Inspector` 类加 `@deprecated` JSDoc，指向 `PropertyPanel`；仍保留 0.2 的命令式 API、
+  `LiteGUI.Inspector` 静态成员与 `./inspector` 子路径（本版本不删，不改变行为）；
+- [实验性组件](/experimental) 重写：补 Inspector → PropertyPanel 的能力对照表与并排代码，
+  说明 `addTree`/`addArray`/`addTags` 等用 `custom` 字段承接；
+- 修正过时表述：`Tree`、`ContextMenu`、`Dragger`、`LineEditor`、`ComplexList`、`Viewport` 早已转正
+  （无 `@ts-nocheck`、纳入覆盖率与单测、有独立文档页），实验性清单现在只剩 `Inspector`。
+
+
 ### 各应用的标题与 favicon 统一
 
 - 18 个示例应用的 `<title>` 统一为 `LiteGUI - <name>`（如 `LiteGUI - CADCraft`、`LiteGUI - VS Code`）；

@@ -45,6 +45,11 @@ interface InspectorOptions {
   widgets_per_row?: number;
 }
 
+/**
+ * @deprecated 新代码请改用 {@link PropertyPanel}（schema 驱动、有类型、稳定 API）。
+ * 本组件保留 0.2 的 `addString`/`addNumber` 等命令式 API 与 `LiteGUI.Inspector` 静态成员，
+ * 仅为兼容存量用法；能力对照见 docs/experimental.md 的迁移表。
+ */
 export class Inspector {
   private root: HTMLDivElement;
   private sections: any[] = [];
