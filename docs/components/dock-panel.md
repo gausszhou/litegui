@@ -1,109 +1,50 @@
 ---
 title: DockPanel
-description: 停靠面板：标签栏 + 内容区 + 可拖拽尺寸 + 折叠，供编辑器右侧/底部面板使用
+description: 停靠面板：标签栏 + 内容区 + 可拖拽尺寸 + 折叠
 ---
 
 # DockPanel
 
-`DockPanel` 是一个**停靠面板**：一条标签栏（可带图标）、一块内容区，外加可选的**拖拽分隔条**和**折叠按钮**。
+停靠面板：一条标签栏（可带图标）+ 内容区，外加可选的拖拽分隔条与折叠按钮。用于编辑器的右侧属性面板、底部编辑器这类停靠区；应用只负责「某个标签渲染什么」。
 
-设计/排版/音频这类编辑器里，右侧属性面板、底部 MIDI 编辑器都是同一种结构：
+## 基础用法
 
-```
-┌─ 分隔条（拖动改尺寸） ──────────────────────┐
-├─ [Properties][Layers][Swatches] ... 提示 ▾ ─┤   ← 标签栏 + 额外槽位 + 折叠
-│ 内容（由应用渲染）                          │
-└─────────────────────────────────────────────┘
-```
+`side: "right"` 时 `size` 是宽度，分隔条在左侧；`renderTab` 在切到没有缓存的标签时调用，结果由组件缓存。
 
-应用只负责「某个标签要渲染什么」，标签切换、尺寸拖拽与折叠都由组件处理：
+<ComponentDemo name="dock-panel/basic" title="标签切换、拖拽尺寸与折叠" height="320px" />
 
-- designcraft 的右侧面板（Properties / Pages / Layers / Styles / Swatches）——已迁移
-- soundcraft 的底部面板（MIDI Editor / Memory Locations / Undo History，带拖拽改高与折叠）——已迁移
+## 底部停靠
 
-<ComponentDemo name="dock-panel/basic" title="停靠面板：标签切换 / 拖拽尺寸 / 折叠" height="320px" />
+`side: "bottom"` 换成底部面板：`size` 变成高度，分隔条在顶部、拖拽方向转为纵向，`minSize` / `maxSize` 收窄可拖范围。
 
-<<< @/demos/dock-panel/basic.vue
+<ComponentDemo name="dock-panel/bottom" title="底部面板与高度拖拽" height="320px" />
 
-## 用法
+## 动态标签
 
-```ts
-import { DockPanel } from "@gausszhou/litegui-components";
+`addTab()` 追加标签并切过去，`setTabContent()` 替换某个标签的内容，`setActiveTab()` 切回指定标签；每次变化都会派发 `tabchange`。
 
-const dock = new DockPanel({
-  side: "right",
-  size: 300,
-  tabs: [
-    { id: "properties", label: "Properties" },
-    { id: "layers", label: "Layers", icon: "layers" }
-  ],
-  activeTab: "properties",
-  // 切到没缓存过的标签时才调用，渲染结果由组件缓存
-  renderTab: id => (id === "layers" ? layersPanel() : propertiesPanel()),
-  onTabChange: id => console.log("tab", id),
-  onResize: size => saveLayout({ dockWidth: size }),
-  onCollapse: collapsed => document.body.classList.toggle("dock-collapsed", collapsed)
-});
-
-dock.appendTo(stage);
-dock.setContent(propertiesPanel()); // 也可以手动给当前标签塞内容
-```
-
-底部面板只需要换 `side` 与初始高度：
-
-```ts
-const dock = new DockPanel({
-  side: "bottom",
-  size: 300,
-  minSize: 140,
-  maxSize: 520,
-  tabs: [
-    { id: "midi", label: "MIDI Editor" },
-    { id: "undo", label: "Undo History" }
-  ],
-  renderTab: id => (id === "midi" ? midiEditor() : undoHistory())
-});
-dock.extra.textContent = "Session: Demo"; // 标题栏右侧的提示
-```
+<ComponentDemo name="dock-panel/tabs" title="addTab / setActiveTab / setTabContent" height="320px" />
 
 ## API
 
-### 构造选项
+### Attributes
 
-| 选项 | 类型 | 默认 | 说明 |
+| 选项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `side` | `"left" \| "right" \| "bottom"` | `"right"` | 停靠边，决定分隔条位置、拖拽方向 |
-| `tabs` | `DockPanelTab[]` | `[]` | 标签，`{ id, label, icon? }` |
-| `activeTab` | `string` | 第一个 | 初始标签 |
-| `size` | `number` | `300` | 初始尺寸：`bottom` 是高度，左右是宽度 |
+| `side` | `"left" \| "right" \| "bottom"` | `"right"` | 停靠边，决定分隔条位置与拖拽方向 |
+| `tabs` | `DockPanelTab[]` | `[]` | 标签，`{ id, label, icon?, className?, attrs? }` |
+| `activeTab` | `string` | 第一个标签 | 初始标签 |
+| `size` | `number` | — | 初始尺寸：`bottom` 是高度，左右是宽度；不传则由父布局决定 |
 | `minSize` / `maxSize` | `number` | `120` / `900` | 拖拽范围 |
 | `resizable` | `boolean` | `true` | 是否显示分隔条 |
 | `collapsible` | `boolean` | `true` | 是否显示折叠按钮 |
 | `collapsed` | `boolean` | `false` | 初始折叠 |
 | `collapsedSize` | `number` | `30` | 折叠后保留的厚度 |
-| `className` | `string` | | 附加类名（应用保留自己的 BEM） |
-| `renderTab` | `(id) => string \| HTMLElement` | | 按需渲染，结果缓存 |
-| `onTabChange` / `onResize` / `onCollapse` | `(...) => void` | | 同名事件的回调写法 |
+| `className` | `string` | — | 根节点附加类名 |
+| `renderTab` | `(id: string) => string \| HTMLElement` | — | 按需渲染标签内容，结果缓存 |
+| `onTabChange` / `onResize` / `onCollapse` | `(...) => void` | — | 与同名事件对应的回调写法 |
 
-### 方法
-
-| 方法 | 说明 |
-| --- | --- |
-| `setTabs(tabs, activeTab?)` | 重建标签栏 |
-| `addTab(tab, content?)` | 追加标签并切过去 |
-| `setActiveTab(id)` / `getActiveTab()` | 切换 / 读取当前标签 |
-| `setTabContent(id, content)` | 给某个标签设置内容（字符串或元素） |
-| `setContent(content)` | 设置当前标签的内容 |
-| `setSize(px)` / `getSize()` / `resetSize()` | 尺寸（双击分隔条也会 `resetSize()`） |
-| `setCollapsed(bool)` / `isCollapsed()` / `toggleCollapsed()` | 折叠 |
-| `appendTo(parent)` / `destroy()` | 挂载 / 销毁 |
-
-### 属性
-
-`root`、`header`、`tabsBar`、`extra`（标题栏右侧槽位）、`body`、`splitter`（不可拖拽时为 `null`）、
-`options`（构造选项，可读）。
-
-### 事件
+### Events
 
 | 事件 | 载荷 | 说明 |
 | --- | --- | --- |
@@ -111,54 +52,27 @@ dock.extra.textContent = "Session: Demo"; // 标题栏右侧的提示
 | `resize` | `{ size, dock }` | 拖动分隔条时连续触发 |
 | `collapse` | `{ collapsed, dock }` | 折叠状态变化 |
 
-## DOM 结构
+### Instance
 
-```html
-<section class="lg-dock-panel lg-dock-panel--right" style="width:300px">
-  <div class="lg-dock-panel__splitter" role="separator" aria-orientation="vertical"></div>
-  <header class="lg-dock-panel__header">
-    <div class="lg-dock-panel__tabs" role="tablist">
-      <button class="lg-dock-panel__tab is-active" role="tab" aria-selected="true" data-tab="properties">
-        <span class="lg-dock-panel__tab-label">Properties</span>
-      </button>
-    </div>
-    <div class="lg-dock-panel__extra"></div>
-    <button class="lg-dock-panel__collapse" aria-expanded="true">…</button>
-  </header>
-  <div class="lg-dock-panel__body"></div>
-</section>
-```
+| 名称 | 类型 | 说明 |
+| --- | --- | --- |
+| `root` / `inner` / `header` / `tabsBar` / `body` | `HTMLElement` | 根节点、内容容器、标题栏、标签栏、内容区 |
+| `extra` | `HTMLElement` | 标题栏右侧槽位，放提示文字或小控件 |
+| `splitter` | `HTMLElement \| null` | 分隔条（`resizable: false` 时为 `null`） |
+| `setTabs(tabs, activeTab?)` / `addTab(tab, content?)` | `(...) => this` | 重建标签栏 / 追加标签并切过去 |
+| `setActiveTab(id)` / `getActiveTab()` | `(id: string) => this` / `() => string \| null` | 切换 / 读取当前标签 |
+| `setContent(content)` / `setTabContent(id, content)` | `(content: string \| HTMLElement) => this` | 设置当前标签内容 / 指定标签内容 |
+| `setSize(px)` / `getSize()` / `resetSize()` | `(px: number) => this` | 尺寸，双击分隔条也会 `resetSize()` |
+| `setCollapsed(bool)` / `isCollapsed()` / `toggleCollapsed()` | `(...) => this` / `() => boolean` | 折叠 |
+| `appendTo(parent)` / `destroy()` | `(parent: HTMLElement) => this` / `() => void` | 挂载 / 销毁（清空内容缓存与监听） |
 
-折叠时根上加 `--collapsed`，内容区与标签栏隐藏、只剩标题条；拖拽过程中加 `--resizing`（方便自定义分隔条高亮）。
+### 样式钩子
 
-## 样式变量
+`.lg-dock-panel`（`--left` / `--right` / `--bottom` / `--collapsed` / `--resizing`）、`__splitter`、`__header`、`__tabs`、`__tab`（`is-active`）、`__extra`、`__collapse`、`__body`。
 
-```css
-.lg-dock-panel {
-  --lg-dock-bg: var(--lg-color-panel);
-  --lg-dock-header-bg: var(--lg-color-panel-alt);
-  --lg-dock-border: var(--lg-color-border);
-  --lg-dock-hover: rgba(255, 255, 255, 0.06);
-  --lg-dock-splitter: rgba(255, 255, 255, 0.05);
-  --lg-dock-header-height: 28px;
-}
-```
+可覆盖的变量：`--lg-dock-bg`、`--lg-dock-header-bg`、`--lg-dock-border`、`--lg-dock-hover`、`--lg-dock-splitter`、`--lg-dock-header-height`。
 
-浅色主题只需要覆盖这几个变量，应用的 `.is-active` / `data-tab` 等既有约定都不受影响。
+### 注意
 
-## 注意
-
-- 组件**不负责**内容渲染与滚动位置：`renderTab` 只给元素，缓存也在组件里；应用切换标签后要恢复滚动位置的话，
-  在 `onTabChange` 里自己处理。
-- 尺寸是「组件自己写给自己」的（`style.width` / `style.height`），父容器请给 `flex: 0 0 auto` 或直接放在 grid 的
-  固定轨道里；组件构造时已经设了 `flex: 0 0 auto`。
-- 折叠只隐藏内容区，**不会**动应用状态；需要把折叠状态同步给布局（比如给主区域让位）就听 `collapse` 事件。
-
-## 内容挂载
-
-`setContent` / `setTabContent` / `renderTab` 都接受**字符串或元素**：
-
-- 字符串走 `innerHTML`，所以应用那种「一个面板返回多根节点」的写法（`.dc-panel-head` + 列表 + 底部工具条）不需要再包一层容器；
-- 元素整块挂载，事件监听器与输入焦点都保留。
-
-每个标签的内容都会缓存，来回切换不会重新渲染，滚动位置由应用自己按需恢复。
+- 内容既可以是字符串（走 `innerHTML`，方便应用返回多根节点）也可以是元素；每个标签的内容都会缓存，来回切换不重新渲染。
+- 尺寸是组件写给自己的（`style.width` / `style.height`），父容器请给 `flex: 0 0 auto` 或放进 grid 的固定轨道。
