@@ -14,6 +14,42 @@
 - 三个运行时改写标题的应用（DeckCraft、GridCraft、WordCraft）改为 `LiteGUI - <name> — <文档名>`，
   保留文档名但前缀统一。
 
+### MediaGrid / ThumbnailStrip：媒体缩略图
+
+新增两个媒体浏览组件（`/media-grid`、`/thumbnail-strip` 子路径）。
+
+**MediaGrid** —— 媒体缩略图网格（素材箱 / 帧浏览）：
+
+- 自适应列数或固定 `columns`；缩略图高度、裁切方式、`showLabels` 可配；
+- 选择模式 `single` / `multi` / `none`：`Ctrl`/`⌘` 点选切换、`Shift` 区间扩选（自动跳过禁用项）；
+- `listbox`/`option` 语义 + 方向键 / `Home`/`End` / `空格` / `Enter` 键盘操作；
+- 双击或 `Enter` 派发 `open`，右键载荷带 `item` / `index` / 视口坐标；
+- `setSelection` / `clearSelection(emit?)` 程序化更新，`columnCount()` 按实际布局推算列数。
+
+**ThumbnailStrip** —— 横向缩略图条（胶片条 / 素材条）：
+
+- 单项可带 `label` / `meta` / `badge`，无图时用 `color` 占位；
+- 点击 / 方向键选中（跳过禁用项），双击或 `Enter` 派发 `activate`；
+- `setActive()` / `scrollToItem()` 会把选中项滚到可视区域；
+- 单项宽度、裁切方式可通过 CSS 变量覆盖。
+
+两个组件共 21 条单元测试。
+
+
+### NodeGraph：节点图（NodeEditor v2）
+
+新增 `NodeGraph`（`@gausszhou/litegui-components/node-graph`），`NodeEditor` 保持原样、API 不变，新代码建议用 v2。
+
+- **内建视图**：滚轮以指针为锚点缩放（`minZoom`–`maxZoom`）、空白处/空格/中键拖动平移、点阵或线框网格随缩放走；
+  `fitView()` / `fitToNodes(ids?)` / `centerOn(id)` / `zoomTo()` 直接操作视图；
+- **数据与视图分离**：节点坐标是世界坐标，导出纯函数 `screenToWorld` / `worldToScreen` / `zoomAtPoint`；
+- **自定义渲染**：`renderBody(node, body)` 在端口列前追加任意 DOM，`data` 字段透传；
+- **右键与搜索**：`contextmenu` 事件带节点 + 视口坐标 + 世界坐标（不绑定菜单实现）；
+  `search(query)` 按标题/端口名匹配，`highlight(ids, focus)` 高亮并进入过滤态；
+- **交互**：拖动节点、拖端口连线（非法/重复连线被拒并派发 `connect { accepted: false }`）、
+  `Delete` 删除节点连带清理连线、`Esc` 取消进行中的操作、方向键微调（`Shift` ×10）；
+- 新增 19 条单元测试（坐标换算、缩放锚点、连线校验、删除级联、`renderBody`、右键载荷、只读模式、destroy）。
+
 
 ### 文档：组件页改为「基础用法 → 分特性示例 → 完整 API」
 
