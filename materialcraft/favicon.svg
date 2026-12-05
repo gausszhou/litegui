@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="sphere" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#f0b184" />
+      <stop offset="0.45" stop-color="#c4683f" />
+      <stop offset="1" stop-color="#4a2418" />
+    </radialGradient>
+    <pattern id="checker" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#2b2d30" />
+      <rect width="4" height="4" fill="#3c3f44" />
+      <rect x="4" y="4" width="4" height="4" fill="#3c3f44" />
+    </pattern>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#checker)" />
+  <circle cx="32" cy="33" r="20" fill="url(#sphere)" />
+  <ellipse cx="25" cy="24" rx="7" ry="4.5" fill="#ffffff" opacity="0.35" transform="rotate(-28 25 24)" />
+</svg>
