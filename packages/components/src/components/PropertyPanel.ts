@@ -271,13 +271,17 @@ export class PropertyPanel extends EventMitter {
 
       const header = document.createElement("div");
       header.className = "lg-property-panel__section-header";
-      header.setAttribute("role", "button");
-      header.tabIndex = 0;
       const collapsible = section.collapsible !== false;
       const collapsed = Boolean(section.collapsed);
-      header.setAttribute("aria-expanded", String(!collapsed));
-      if (!collapsible) {
-        header.setAttribute("aria-disabled", "true");
+      if (collapsible) {
+        header.setAttribute("role", "button");
+        header.setAttribute("aria-expanded", String(!collapsed));
+        header.tabIndex = 0;
+      } else {
+        // 不可折叠的分组标题只是标签，但可能带着可用的 actions；
+        // 不能标成 aria-disabled，否则整块（含按钮）会被辅助技术当成禁用。
+        header.setAttribute("role", "heading");
+        header.setAttribute("aria-level", "3");
         header.tabIndex = -1;
       }
 
@@ -339,7 +343,7 @@ export class PropertyPanel extends EventMitter {
   private setCollapsed(record: SectionRecord, collapsed: boolean, options: { silent?: boolean } = {}): void {
     record.collapsed = collapsed;
     record.element.classList.toggle("lg-property-panel__section--collapsed", collapsed);
-    record.header.setAttribute("aria-expanded", String(!collapsed));
+    if (record.schema.collapsible !== false) record.header.setAttribute("aria-expanded", String(!collapsed));
     record.body.hidden = collapsed;
     if (!options.silent) {
       this.emit("section-toggle", { id: record.id, collapsed });

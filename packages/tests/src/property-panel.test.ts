@@ -264,6 +264,28 @@ describe("PropertyPanel", () => {
     expect(action).toHaveBeenCalledOnce();
   });
 
+  it("keeps actions usable on non-collapsible sections", () => {
+    const action = vi.fn();
+    const panel = new PropertyPanel({
+      sections: [
+        {
+          title: "固定",
+          collapsible: false,
+          actions: [{ label: "+", action }],
+          fields: [{ key: "a", label: "A", type: "text", value: "" }]
+        }
+      ]
+    });
+
+    const header = panel.root.querySelector<HTMLElement>(".lg-property-panel__section-header")!;
+    expect(header.getAttribute("role")).toBe("heading");
+    expect(header.getAttribute("aria-disabled")).toBeNull();
+    expect(header.getAttribute("aria-expanded")).toBeNull();
+
+    panel.root.querySelector<HTMLButtonElement>(".lg-property-panel__section-action")!.click();
+    expect(action).toHaveBeenCalledOnce();
+  });
+
   it("renders an optional filter input", () => {
     const panel = new PropertyPanel({ showFilter: true, sections: [] });
     expect(panel.filterElement).toBeTruthy();
