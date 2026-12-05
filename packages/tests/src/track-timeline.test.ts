@@ -307,6 +307,59 @@ describe("TrackTimeline", () => {
     expect(timeline.isPlaying).toBe(false);
   });
 
+  it("snaps to extra snap points within the pixel tolerance", () => {
+    const timeline = new TrackTimeline({
+      tracks: tracks(),
+      duration: 20,
+      zoom: 20,
+      snap: 0.5,
+      snapPoints: [3.2, 7.7]
+    });
+    document.body.append(timeline.root);
+    // 2.5s 附近的 3.2s 吸附点：像素容差 6px = 0.3s
+    expect(timeline.setTime(3.45).time).toBe(3.2);
+    expect(timeline.setTime(9.9).time).toBe(10); // 落到网格
+    timeline.destroy();
+  });
+
+  it("accepts a snap point provider", () => {
+    let points = [1];
+    const timeline = new TrackTimeline({ tracks: [], duration: 10, zoom: 20, snap: false, snapPoints: () => points });
+    document.body.append(timeline.root);
+    expect(timeline.setTime(1.1).time).toBe(1);
+    points = [2];
+    expect(timeline.setTime(2.1).time).toBe(2);
+    timeline.destroy();
+  });
+
+  it("maps client coordinates through timeFromClientX", () => {
+    const timeline = make();
+    const ruler = document.querySelector<HTMLElement>(".lg-track-timeline__ruler")!;
+    ruler.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 22, right: 400, bottom: 22, x: 0, y: 0, toJSON: () => ({}) });
+    expect(timeline.timeFromClientX(100)).toBe(5);
+    expect(timeline.timeFromClientX(-50)).toBe(0);
+    expect(timeline.timeFromClientX(9999)).toBe(20);
+    timeline.destroy();
+  });
+
+  it("renders ruler extras and re-renders them on zoom", () => {
+    let renders = 0;
+    const timeline = make({
+      renderRulerExtra: (host: HTMLElement, instance: TrackTimeline) => {
+        renders += 1;
+        const flag = document.createElement("span");
+        flag.dataset.marker = "1";
+        flag.style.left = `${instance.time * instance.zoom}px`;
+        host.append(flag);
+      }
+    });
+    expect(document.querySelector(".lg-track-timeline__ruler-extra [data-marker]")).not.toBeNull();
+    const before = renders;
+    timeline.setZoom(40);
+    expect(renders).toBeGreaterThan(before);
+    timeline.destroy();
+  });
+
   it("formats timecode from seconds and fps", () => {
     expect(formatTimecode(0, 24)).toBe("00:00:00:00");
     expect(formatTimecode(1.5, 24)).toBe("00:00:01:12");
