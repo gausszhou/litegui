@@ -117,6 +117,21 @@ test("dialog demo stays inside its demo container", async ({ page }) => {
   expect(containerBox && dialogBox).toBeTruthy();
   expect(dialogBox!.x).toBeGreaterThanOrEqual(containerBox!.x);
   expect(dialogBox!.x + dialogBox!.width).toBeLessThanOrEqual(containerBox!.x + containerBox!.width + 1);
+
+  // 右上角的关闭按钮要跟标题栏垂直居中（曾经被 style.scss 的 margin-top:2px 顶低 2px）
+  const geometry = await dialog.evaluate(element => {
+    const header = element.querySelector<HTMLElement>(".lg-dialog__header");
+    const button = element.querySelector<HTMLElement>(".lg-dialog__buttons button");
+    if (!header || !button) return null;
+    const headerBox = header.getBoundingClientRect();
+    const buttonBox = button.getBoundingClientRect();
+    return {
+      headerCenter: headerBox.top + headerBox.height / 2,
+      buttonCenter: buttonBox.top + buttonBox.height / 2
+    };
+  });
+  expect(geometry).toBeTruthy();
+  expect(Math.abs(geometry!.buttonCenter - geometry!.headerCenter)).toBeLessThanOrEqual(1);
 });
 
 test("web components page upgrades elements and keeps light DOM slots", async ({ page }) => {
