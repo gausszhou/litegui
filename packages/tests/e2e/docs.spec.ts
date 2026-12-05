@@ -60,6 +60,19 @@ test("every component page renders a live demo", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("component pages follow the basic usage / per-feature / API structure", async ({ page }) => {
+  for (const slug of ["button", "checkbox", "slider", "list", "toast"]) {
+    await page.goto(`${DOCS_URL}components/${slug}`, { waitUntil: "networkidle" });
+    const blocks = page.locator(".lg-demo-block");
+    // 每个页面至少「基础用法 + 一个特性示例」
+    await expect(blocks, slug).toHaveCount(3);
+    // 每个示例都带可展开源码
+    await expect(page.locator(".lg-demo-code"), slug).toHaveCount(3);
+    // 最后有 API 分节
+    await expect(page.locator("h2", { hasText: "API" }), slug).toBeVisible();
+  }
+});
+
 test("component gallery lists all entry pages", async ({ page }) => {
   await page.goto(`${DOCS_URL}components`);
   await expect(page.locator(".component-card")).toHaveCount(COMPONENT_PAGES.length);

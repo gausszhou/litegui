@@ -5,7 +5,8 @@ description: LiteGUI 组件总览与在线示例
 
 # 组件
 
-每个组件都有独立页面：**可交互的真实渲染示例 + 同源示例代码 + Options / 方法说明**。
+每个组件都有独立页面：**基础用法 + 每个特性一个示例 + 该组件完整 API**，示例下方可展开源码。
+写法约定见[组件文档结构](/design/component-docs)。
 
 <ComponentGallery />
 

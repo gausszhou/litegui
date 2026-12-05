@@ -261,6 +261,39 @@
   min-height: 240px;
 }
 
+.doc-demo-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doc-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-demo-label {
+  color: var(--lg-color-text-muted);
+  font-size: 12px;
+}
+
+.doc-demo-log {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--lg-color-text-muted);
+  font-size: 12px;
+  font-family: var(--lg-mono-font, ui-monospace, SFMono-Regular, Menlo, monospace);
+  line-height: 1.6;
+}
+
+.doc-demo-slider {
+  width: 240px;
+  height: 20px;
+}
+
 .doc-demo-actions {
   display: flex;
   flex-wrap: wrap;
@@ -613,4 +646,59 @@
   background: var(--lg-color-accent);
   border-color: var(--lg-color-accent);
   color: #fff;
+}
+
+/* ---------------------------------------------------------------- 示例源码折叠面板
+ * 面板在 .lg-container 之外，所以用 VitePress 自己的主题变量，跟随明暗切换。 */
+.lg-demo-code {
+  margin: -4px 0 22px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-alt);
+  overflow: hidden;
+}
+
+.lg-demo-code > summary {
+  padding: 7px 12px;
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.lg-demo-code > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lg-demo-code > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 14px;
+  color: var(--vp-c-text-3);
+}
+
+.lg-demo-code[open] > summary::before {
+  content: "▾";
+}
+
+.lg-demo-code > summary:hover {
+  color: var(--vp-c-text-1);
+}
+
+.lg-demo-code pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.lg-demo-code code {
+  background: none;
+  color: var(--vp-c-text-1);
+  font-family: var(--lg-mono-font, ui-monospace, SFMono-Regular, Menlo, monospace);
+  white-space: pre;
 }
