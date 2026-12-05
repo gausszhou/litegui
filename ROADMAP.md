@@ -597,7 +597,7 @@ shells/                    # build.sh、gh-pages.sh
 
 ### 10.5 P2
 
-- `TrackTimeline`（多轨 + 区间 + 缩放，`Timeline` 成为单轨特例）
+- [x] `TrackTimeline`（多轨 + 区间 + 缩放，`Timeline` 成为单轨特例）——2026-12-05 完成组件；filmcraft / soundcraft 迁移待做
 - `NodeGraph`（`NodeEditor` v2：pan/zoom/grid + 节点渲染器 + 右键/搜索）
 - `ScopeView`（直方图/波形/矢量示波器）、`MediaGrid`/`ThumbnailStrip`
 - [x] `MenuBar`（条目每次打开现算）——2026-12-04 完成组件；soundcraft、cadcraft、vectorcraft、figcraft、texturecraft、blender、photocraft、materialcraft、designcraft、anicraft 共 10 个应用迁移完毕（pdfcraft 是单个汉堡菜单，不适用）

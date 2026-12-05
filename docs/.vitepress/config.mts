@@ -67,6 +67,7 @@ export default defineConfig({
               { text: "DockPanel", link: "/components/dock-panel" },
               { text: "MenuBar", link: "/components/menu-bar" },
               { text: "CommandPalette", link: "/components/command-palette" },
+              { text: "TrackTimeline", link: "/components/track-timeline" },
               { text: "Viewport", link: "/components/viewport" },
               { text: "CanvasViewport", link: "/components/canvas-viewport" }
             ]

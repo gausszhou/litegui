@@ -39,7 +39,8 @@ const COMPONENT_PAGES = [
   "ribbon-group",
   "dock-panel",
   "menu-bar",
-  "command-palette"
+  "command-palette",
+  "track-timeline"
 ];
 
 test("every component page renders a live demo", async ({ page }) => {

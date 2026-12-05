@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### P2：TrackTimeline
+
+#### Added
+
+- `TrackTimeline`：多轨时间轴 —— 时间标尺 + 轨道 + 片段 + 播放头，支持**缩放**（每秒像素，保持锚点时间在屏幕上的位置）
+  与**吸附**（默认 0.5s）。
+- 片段交互：点击选中、水平拖动改位置（夹在 `[0, duration - 时长]`）、拖两端改时长（左端同时改起点，最小 0.1s）；
+  拖拽期间就地更新几何，**松手才发一次** `clipmove` / `clipresize`（载荷带 `previous`，方便应用做撤销）。
+- 锁定轨道 / 锁定片段仍可选中但不能拖。
+- 播放：`play(from?)` / `pause()` / `toggle()`，`requestAnimationFrame` 驱动，到末尾自动停；播放时可选横向跟随播放头。
+- 键盘：空格播放暂停、`←/→` 一个步长（`Shift` 为 1 秒）、`Home/End` 跳首尾、`Esc` 取消选中。
+- 内容交给应用：`clip.content`（文字/HTML）、`renderClip(clip, host)`（缩略图、波形）、`renderTrackHeader(track, host)`（静音/独奏/锁定按钮）。
+- 轨道头与标尺用 `position: sticky` 固定，因此**只有一个滚动容器**，不需要同步两个 `scrollLeft`。
+- 上传 `formatTimecode(seconds, fps)` 工具函数（`HH:MM:SS:FF`）。
+
+#### Why
+
+filmcraft 与 soundcraft 各写了一套「标尺刻度 + 轨道行 + 片段块 + 播放头 + 缩放」的几何与拖拽逻辑
+（filmcraft 的 `renderTimeline` / `trackRow` / `clipBlock` 加起来三百多行），其中真正的重复是时间 ↔ 像素换算、
+吸附、拖拽边界与键盘操作。组件把这部分收进来，片段里画什么仍归应用。
+
+
 ### P2：CommandPalette
 
 #### Added
