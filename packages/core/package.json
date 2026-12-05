@@ -1,6 +1,6 @@
 {
   "name": "@gausszhou/litegui-core",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "LiteGUI core: DOM helpers, event bus, global state, widget base and shared utilities",
   "type": "module",
   "private": false,

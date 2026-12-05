@@ -1,6 +1,6 @@
 {
   "name": "@gausszhou/litegui-components",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Framework-free desktop-style Web UI components built on native DOM + TypeScript",
   "type": "module",
   "private": false,

@@ -5,7 +5,7 @@ description: LiteGUI 版本变更
 
 # 更新日志
 
-## 未发布
+## 1.2.0
 
 容器化（Container）：
 
