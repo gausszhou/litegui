@@ -15,7 +15,7 @@ function open() {
       onCommit: next => {
         color.value = next;
         last.value = next;
-      }
+      },
     });
   }
   picker.open(trigger.value!);
@@ -27,10 +27,19 @@ onUnmounted(() => picker?.close());
 <template>
   <div class="doc-demo">
     <div class="doc-demo-row">
-      <button ref="trigger" type="button" @click="open">选择颜色 ▾</button>
-      <span class="doc-swatch" :style="{ background: color }" />
+      <button ref="trigger" type="button" class="doc-demo-btn" @click="open">选择颜色 ▾</button>
+      <span
+        :style="{
+          display: 'inline-block',
+          width: '28px',
+          height: '20px',
+          background: color,
+          border: '1px solid var(--lg-color-border)',
+          borderRadius: '3px',
+        }"
+      />
       <code>{{ color }}</code>
     </div>
-    <p class="doc-demo-hint">最近提交：{{ last }}</p>
+    <p class="doc-demo-hint">最近提交：{{ last }}（拖动 hex 输入会实时 onChange，选中色板才提交）</p>
   </div>
 </template>
