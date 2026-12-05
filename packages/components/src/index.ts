@@ -88,6 +88,22 @@ export type {
   RibbonGroupItem,
   RibbonGroupOptions
 } from "./components/RibbonGroup";
+export { MediaGrid } from "./components/MediaGrid";
+export type { MediaGridContextMenuPayload, MediaGridItem, MediaGridOptions } from "./components/MediaGrid";
+export { ThumbnailStrip } from "./components/ThumbnailStrip";
+export type {
+  ThumbnailStripContextMenuPayload,
+  ThumbnailStripItem,
+  ThumbnailStripOptions
+} from "./components/ThumbnailStrip";
+export { NodeGraph, screenToWorld, worldToScreen, zoomAtPoint } from "./components/NodeGraph";
+export type {
+  NodeGraphContextMenuPayload,
+  NodeGraphLink,
+  NodeGraphNode,
+  NodeGraphOptions,
+  NodeGraphPort
+} from "./components/NodeGraph";
 export { NodeEditor } from "./components/NodeEditor";
 export type { NodeEditorLink, NodeEditorNode, NodeEditorOptions, NodePort } from "./components/NodeEditor";
 export { StatusBar } from "./components/StatusBar";

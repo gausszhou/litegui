@@ -51,6 +51,7 @@ const groups = [
       { name: "SliderRow", slug: "slider-row", desc: "标签 + 滑块 + 数值行" },
       { name: "ColorPicker", slug: "color-picker", desc: "取色浮层与色板网格" },
       { name: "CurveEditor", slug: "curve-editor", desc: "影调曲线 / 缓动曲线" },
+      { name: "NodeGraph", slug: "node-graph", desc: "节点图 / 缩放平移 / 连线" },
     ],
   },
   {
@@ -61,6 +62,8 @@ const groups = [
       { name: "ComplexList", slug: "complex-list", desc: "带标题、勾选与删除的列表" },
       { name: "Table", slug: "table", desc: "数据表格" },
       { name: "Console", slug: "console", desc: "控制台输出" },
+      { name: "MediaGrid", slug: "media-grid", desc: "媒体缩略图网格" },
+      { name: "ThumbnailStrip", slug: "thumbnail-strip", desc: "横向缩略图条" },
     ],
   },
   {
