@@ -597,8 +597,9 @@ shells/                    # build.sh、gh-pages.sh
 
 - [x] 应用迁移到 `PropertyPanel`：deckcraft 已完成（Slide 5 个分区 / Format Shape 6 个分区 + Text 标签页，
   自定义字段承载分段、色板、渐变编辑与按钮组）——2026-12-05
-- [ ] 剩余应用仍各自手写属性面板：`figcraft`（`panels.ts`）、`photocraft`（`main.ts` properties 标签页）；
-  全部迁完后给 `Inspector` 补删除排期
+- [x] photocraft 已完成（Adjustments 3 个分区 / Properties 4 个分区，曲线编辑器、通道芯片、色板条、
+  模式按钮与状态徽标用 `custom` 字段承载）——2026-12-05
+- [ ] 剩余应用仍各自手写属性面板：`figcraft`（`panels.ts`）；全部迁完后给 `Inspector` 补删除排期
 
 ### 10.5 P2
 

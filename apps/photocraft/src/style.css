@@ -540,59 +540,9 @@ select:focus-visible {
 .pc-insp-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-height: 0;
-  padding: 8px;
-  overflow-y: auto;
-}
-
-.pc-section {
-  border: 1px solid #363636;
-  border-radius: 3px;
-  background: var(--pc-panel-2);
+  padding: 0;
   overflow: hidden;
-}
-
-.pc-section-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 8px;
-  background: var(--pc-panel-3);
-  border-bottom: 1px solid #363636;
-}
-
-.pc-section-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: #e2e2e2;
-  letter-spacing: 0.01em;
-}
-
-.pc-section-note {
-  margin-left: auto;
-  font-size: 10.5px;
-  color: #8f8f8f;
-}
-
-.pc-section-body {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 8px;
-}
-
-.pc-mini-select {
-  height: 22px;
-  max-width: 138px;
-  margin-left: auto;
-  padding: 0 4px;
-  border: 1px solid #3f3f3f;
-  border-radius: 2px;
-  background: #1d1d1d;
-  color: #dddddd;
-  font-size: 11px;
 }
 
 .pc-chip-row {
@@ -665,31 +615,6 @@ select:focus-visible {
   text-decoration: underline;
 }
 
-.pc-slider {
-  display: grid;
-  grid-template-columns: 66px minmax(0, 1fr) 44px;
-  gap: 8px;
-  align-items: center;
-  font-size: 11px;
-  color: #b5b5b5;
-}
-
-.pc-slider input[type="range"] {
-  width: 100%;
-  height: 14px;
-  accent-color: var(--pc-accent);
-}
-
-.pc-slider output {
-  padding: 0 4px;
-  border: 1px solid #343434;
-  border-radius: 2px;
-  background: #1d1d1d;
-  color: #d0d0d0;
-  font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  text-align: right;
-}
-
 .pc-mode-row {
   display: flex;
   gap: 4px;
@@ -712,29 +637,6 @@ select:focus-visible {
   color: #eef3f9;
 }
 
-.pc-property-grid {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 2px 7px;
-  padding: 8px;
-  font-size: 11px;
-}
-
-.pc-property-grid > span:nth-child(odd) {
-  color: #939393;
-}
-
-.pc-property-grid > span:nth-child(even) {
-  color: #dcdcdc;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pc-property-grid .pc-ok {
-  color: #79b780;
-}
-
 .pc-swatch-strip {
   display: flex;
   height: 22px;
@@ -745,33 +647,6 @@ select:focus-visible {
 
 .pc-swatch-strip > span {
   flex: 1 1 auto;
-}
-
-.pc-field-row {
-  display: grid;
-  grid-template-columns: 68px minmax(0, 1fr) 26px;
-  gap: 6px;
-  align-items: center;
-  font-size: 11px;
-  color: #b5b5b5;
-}
-
-.pc-field-row input,
-.pc-field-row select {
-  height: 22px;
-  min-width: 0;
-  padding: 0 5px;
-  border: 1px solid #3f3f3f;
-  border-radius: 2px;
-  background: #1d1d1d;
-  color: #e0e0e0;
-  font-size: 11px;
-}
-
-.pc-field-row em {
-  font-style: normal;
-  font-size: 10px;
-  color: #777777;
 }
 
 /* ----------------------------------------------------------------- layers */
@@ -1151,4 +1026,116 @@ select:focus-visible {
   font-size: inherit;
   line-height: inherit;
   color: inherit;
+}
+
+/* ---------------- 属性面板：PropertyPanel 桥接 ----------------
+ * 分区/字段/控件由 PropertyPanel 渲染，这里把 LiteGUI 的 token 映射到 photocraft
+ * 的配色与密度，并把每个分区还原成面板里的小卡片。
+ */
+.pc-insp-panel {
+  flex: 1 1 auto;
+  height: auto;
+  padding: 8px;
+  gap: 8px;
+  background: transparent;
+  --lg-font-size-sm: 11.5px;
+  --lg-font-size-xs: 10.5px;
+  --lg-radius-sm: 3px;
+  --lg-color-surface: var(--pc-panel-2);
+  --lg-color-surface-raised: var(--pc-panel-3);
+  --lg-color-header: var(--pc-panel-3);
+  --lg-color-border: var(--pc-border-2);
+  --lg-color-border-subtle: #363636;
+  --lg-color-input: #1d1d1d;
+  --lg-color-text: var(--pc-text);
+  --lg-color-text-strong: #e2e2e2;
+  --lg-color-text-muted: var(--pc-dim);
+  --lg-color-accent: var(--pc-accent);
+}
+
+.pc-insp-panel .lg-property-panel__section {
+  border: 1px solid #363636;
+  border-radius: 3px;
+  background: var(--pc-panel-2);
+  overflow: hidden;
+}
+
+.pc-insp-panel .lg-property-panel__section-header {
+  height: 28px;
+  padding: 0 8px;
+  background: var(--pc-panel-3);
+  border-bottom: 1px solid #363636;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pc-insp-panel .lg-property-panel__section-chevron {
+  color: var(--pc-muted);
+}
+
+.pc-insp-panel .lg-property-panel__section-body {
+  gap: 7px;
+  padding: 8px;
+}
+
+.pc-insp-panel .lg-property-panel__row {
+  grid-template-columns: 100px minmax(0, 1fr) auto;
+  gap: 8px;
+  min-height: 22px;
+}
+
+.pc-insp-panel .lg-property-panel__row:has(> .lg-property-panel__label:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pc-insp-panel .lg-property-panel__label {
+  font-size: 11px;
+  color: #b5b5b5;
+}
+
+.pc-insp-panel .lg-property-panel__label:empty {
+  display: none;
+}
+
+.pc-insp-panel .lg-property-panel__custom {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+.pc-insp-panel .pc-insp-widget {
+  width: 100%;
+  min-width: 0;
+}
+
+.pc-insp-panel .pc-insp-widget > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pc-insp-panel .lg-property-panel__readonly {
+  font-size: 11px;
+  color: #dcdcdc;
+}
+
+.pc-insp-panel .lg-property-panel__select {
+  height: 22px;
+  font-size: 11px;
+}
+
+.pc-curves {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pc-curves-slot {
+  width: 100%;
+  min-width: 0;
+}
+
+.pc-insp-panel .pc-ok {
+  color: #79b780;
 }

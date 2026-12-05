@@ -2,7 +2,15 @@ import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
 import {
-  Container, CurveEditor, MenuBar, PopupMenu, type CurvePoint, type PopupMenuItem 
+  Container,
+  CurveEditor,
+  MenuBar,
+  PopupMenu,
+  PropertyPanel,
+  type CurvePoint,
+  type PopupMenuItem,
+  type PropertyFieldSchema,
+  type PropertySectionSchema
 } from "@gausszhou/litegui-components";
 
 import { ART_HEIGHT, ART_WIDTH, createArtwork, createEffectsOverlay, makeThumbnails } from "./artwork";
@@ -634,126 +642,6 @@ function renderLayerPanel(): void {
 
 const LEVELS = { black: 0, gamma: 1, white: 255 };
 
-function renderInspector(): void {
-  for (const tab of document.querySelectorAll<HTMLElement>(".pc-insp-tab")) {
-    tab.classList.toggle("active", tab.dataset.tab === inspectorTab);
-  }
-
-  if (inspectorTab === "adjustments") {
-    inspectorBodyEl.innerHTML = `
-      <section class="pc-section">
-        <header class="pc-section-head">
-          <span class="pc-section-title">Curves</span>
-          <select class="pc-mini-select" id="curves-preset" aria-label="Curve preset">
-            <option value="default">Default</option>
-            <option value="medium">Medium Contrast</option>
-            <option value="strong">Strong Contrast</option>
-            <option value="lift">Lift Shadows</option>
-            <option value="linear">Linear</option>
-          </select>
-        </header>
-        <div class="pc-section-body">
-          <div class="pc-chip-row" id="curves-channels">
-            <button type="button" class="pc-chip active" data-channel="Master">Master</button>
-            <button type="button" class="pc-chip" data-channel="Red">Red</button>
-            <button type="button" class="pc-chip" data-channel="Green">Green</button>
-            <button type="button" class="pc-chip" data-channel="Blue">Blue</button>
-          </div>
-          <div class="pc-curves-slot" id="curves-slot"></div>
-          <div class="pc-curves-foot">
-            <span class="pc-readout" id="curves-readout">In 0 · Out 0</span>
-            <button type="button" class="pc-link" id="curves-reset">Reset</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="pc-section">
-        <header class="pc-section-head">
-          <span class="pc-section-title">Levels</span>
-          <span class="pc-section-note">Auto</span>
-        </header>
-        <div class="pc-section-body">
-          <label class="pc-slider"><span>Black</span><input type="range" id="level-black" min="0" max="254" value="0" /><output id="level-black-value">0</output></label>
-          <label class="pc-slider"><span>Gamma</span><input type="range" id="level-gamma" min="10" max="300" value="100" /><output id="level-gamma-value">1.00</output></label>
-          <label class="pc-slider"><span>White</span><input type="range" id="level-white" min="1" max="255" value="255" /><output id="level-white-value">255</output></label>
-          <div class="pc-mode-row">
-            <button type="button" class="pc-mode active" data-level-mode="RGB">RGB</button>
-            <button type="button" class="pc-mode" data-level-mode="Luminosity">Luminosity</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="pc-section">
-        <header class="pc-section-head">
-          <span class="pc-section-title">White Balance</span>
-          <span class="pc-section-note">As Shot</span>
-        </header>
-        <div class="pc-section-body">
-          <label class="pc-slider"><span>Temperature</span><input type="range" id="wb-temp" min="-100" max="100" value="0" /><output id="wb-temp-value">0</output></label>
-          <label class="pc-slider"><span>Tint</span><input type="range" id="wb-tint" min="-100" max="100" value="0" /><output id="wb-tint-value">0</output></label>
-        </div>
-      </section>
-    `;
-    bindAdjustments();
-  } else {
-    inspectorBodyEl.innerHTML = `
-      <section class="pc-section">
-        <header class="pc-section-head"><span class="pc-section-title">Document</span></header>
-        <div class="pc-property-grid">
-          <span>Name</span><span>great-wave.jpg</span>
-          <span>Format</span><span>JPEG · 8-bit</span>
-          <span>Dimensions</span><span>${ART_WIDTH} × ${ART_HEIGHT} px</span>
-          <span>Resolution</span><span>300 dpi</span>
-          <span>Colour profile</span><span>sRGB IEC61966-2.1</span>
-          <span>File size</span><span>4.28 MB</span>
-          <span>Status</span><span class="pc-ok">Open</span>
-        </div>
-      </section>
-
-      <section class="pc-section">
-        <header class="pc-section-head"><span class="pc-section-title">Colour</span></header>
-        <div class="pc-property-grid">
-          <span>Colour space</span><span>RGB / 8-bit</span>
-          <span>Rendering intent</span><span>Perceptual</span>
-          <span>Black point</span><span>0</span>
-          <span>White point</span><span>255</span>
-        </div>
-        <div class="pc-section-body">
-          <div class="pc-swatch-strip">
-            <span style="background:#0b2b45"></span>
-            <span style="background:#17536f"></span>
-            <span style="background:#2f8ba1"></span>
-            <span style="background:#8fd0d4"></span>
-            <span style="background:#f0e6d2"></span>
-          </div>
-        </div>
-      </section>
-
-      <section class="pc-section">
-        <header class="pc-section-head"><span class="pc-section-title">Document Setup</span></header>
-        <div class="pc-section-body">
-          <label class="pc-field-row"><span>Width</span><input type="number" value="${ART_WIDTH}" readonly /><em>px</em></label>
-          <label class="pc-field-row"><span>Height</span><input type="number" value="${ART_HEIGHT}" readonly /><em>px</em></label>
-          <label class="pc-field-row"><span>DPI</span><input type="number" id="dpi-input" value="300" /><em>dpi</em></label>
-          <label class="pc-field-row"><span>Background</span><select class="pc-mini-select"><option>White</option><option>Transparent</option></select></label>
-        </div>
-      </section>
-
-      <section class="pc-section">
-        <header class="pc-section-head"><span class="pc-section-title">Metadata</span></header>
-        <div class="pc-property-grid">
-          <span>Title</span><span>The Great Wave</span>
-          <span>Creator</span><span>Katsushika Hokusai</span>
-          <span>Date</span><span>c. 1831</span>
-          <span>Keywords</span><span>ukiyo-e, seascape, wave</span>
-        </div>
-      </section>
-    `;
-    const dpi = document.querySelector<HTMLInputElement>("#dpi-input");
-    dpi?.addEventListener("change", () => setStatus(`Resolution set to ${dpi.value} dpi (mock)`));
-  }
-}
-
 /** 默认影调曲线（与原本的 CurvesPanel 初始点一致） */
 const DEFAULT_CURVE: CurvePoint[] = [
   { x: 0, y: 0 },
@@ -761,6 +649,54 @@ const DEFAULT_CURVE: CurvePoint[] = [
   { x: 0.58, y: 0.71 },
   { x: 1, y: 1 }
 ];
+
+/** 曲线预设：与旧 CurvesPanel 的选项保持一致 */
+const CURVE_PRESETS: Record<string, CurvePoint[]> = {
+  default: DEFAULT_CURVE,
+  medium: [
+    { x: 0, y: 0 },
+    { x: 0.25, y: 0.2 },
+    { x: 0.5, y: 0.52 },
+    { x: 0.75, y: 0.82 },
+    { x: 1, y: 1 }
+  ],
+  strong: [
+    { x: 0, y: 0 },
+    { x: 0.22, y: 0.14 },
+    { x: 0.5, y: 0.5 },
+    { x: 0.78, y: 0.9 },
+    { x: 1, y: 1 }
+  ],
+  lift: [
+    { x: 0, y: 0.09 },
+    { x: 0.3, y: 0.32 },
+    { x: 0.7, y: 0.78 },
+    { x: 1, y: 1 }
+  ],
+  linear: [
+    { x: 0, y: 0 },
+    { x: 1, y: 1 }
+  ]
+};
+
+const CURVE_PRESET_OPTIONS = [
+  { value: "default", label: "Default" },
+  { value: "medium", label: "Medium Contrast" },
+  { value: "strong", label: "Strong Contrast" },
+  { value: "lift", label: "Lift Shadows" },
+  { value: "linear", label: "Linear" }
+];
+
+/** 色板条：与旧 properties 面板的示意图一致 */
+const SWATCHES = ["#0b2b45", "#17536f", "#2f8ba1", "#8fd0d4", "#f0e6d2"];
+
+/** 面板重建后要还原的滚动位置与折叠状态，否则切换标签页就跳回顶部。 */
+let inspectorScrollTop = 0;
+const collapsedSections = new Set<string>();
+let curveChannel = "Master";
+let levelMode: "RGB" | "Luminosity" = "RGB";
+let curves: CurveEditor | null = null;
+let curvesPoints: CurvePoint[] | null = null;
 
 /** 64 桶示意直方图，用作曲线背景 */
 function buildCurveHistogram(): number[] {
@@ -774,13 +710,136 @@ function buildCurveHistogram(): number[] {
   return bins;
 }
 
-function bindAdjustments(): void {
-  const preset = document.querySelector<HTMLSelectElement>("#curves-preset");
-  const reset = document.querySelector<HTMLButtonElement>("#curves-reset");
-  const slot = document.querySelector<HTMLElement>("#curves-slot");
-  if (!slot) return;
+/**
+ * 右侧属性面板：标签页仍是应用自己的 DOM（`#insp-tabs`），
+ * 分区与字段交给 `PropertyPanel`（schema 驱动），行布局与控件由面板统一渲染。
+ */
+function renderInspector(): void {
+  for (const tab of document.querySelectorAll<HTMLElement>(".pc-insp-tab")) {
+    tab.classList.toggle("active", tab.dataset.tab === inspectorTab);
+  }
 
-  curves = new CurveEditor({
+  const previousPanel = inspectorBodyEl.querySelector<HTMLElement>(".lg-property-panel");
+  if (previousPanel) inspectorScrollTop = previousPanel.scrollTop;
+  inspectorBodyEl.textContent = "";
+
+  const sections = inspectorTab === "adjustments" ? adjustmentSections() : propertySections();
+  const panel = new PropertyPanel({
+    className: "pc-insp-panel",
+    sections: sections.map((section) => ({
+      ...section,
+      collapsed: collapsedSections.has(section.id ?? section.title)
+    })),
+    onSectionToggle: (id, isCollapsed) => {
+      if (isCollapsed) collapsedSections.add(id);
+      else collapsedSections.delete(id);
+    }
+  });
+
+  inspectorBodyEl.appendChild(panel.root);
+  panel.root.addEventListener(
+    "scroll",
+    () => (inspectorScrollTop = panel.root.scrollTop),
+    { passive: true }
+  );
+  // 面板刚挂载时还没完成布局，直接赋值会被夹到 0；等布局稳定后再恢复。
+  const restoreScroll = () => (panel.root.scrollTop = inspectorScrollTop);
+  restoreScroll();
+  if (inspectorScrollTop > 0) {
+    requestAnimationFrame(restoreScroll);
+    requestAnimationFrame(() => requestAnimationFrame(restoreScroll));
+  }
+}
+
+/* ------------------------------------------------------------------ 字段工厂 */
+
+function field(
+  key: string,
+  label: string,
+  type: PropertyFieldSchema["type"],
+  value: unknown,
+  extra: Partial<PropertyFieldSchema> = {}
+): PropertyFieldSchema {
+  return { key, label, type, value, ...extra };
+}
+
+function readonlyField(key: string, label: string, value: string): PropertyFieldSchema {
+  return field(key, label, "readonly", value);
+}
+
+/** 自定义控件（曲线编辑器、分段按钮、色板条、状态徽标…）；整行控件标签留空。 */
+function customField(key: string, render: () => HTMLElement, label = ""): PropertyFieldSchema {
+  // 外面再包一层：PropertyPanel 会给自定义元素加 `__custom`（flex 行），
+  // 包一层后编辑器 / 芯片行等控件能保留各自的 display。
+  return {
+    key,
+    label,
+    type: "custom",
+    render: () => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "pc-insp-widget";
+      wrapper.appendChild(render());
+      return wrapper;
+    }
+  };
+}
+
+/* ------------------------------------------------------------------ 自定义控件 */
+
+function curveChannelChips(): HTMLElement {
+  const row = document.createElement("div");
+  row.className = "pc-chip-row";
+  for (const channel of ["Master", "Red", "Green", "Blue"]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `pc-chip${channel === curveChannel ? " active" : ""}`;
+    button.dataset.channel = channel;
+    button.textContent = channel;
+    button.addEventListener("click", () => {
+      curveChannel = channel;
+      for (const chip of row.querySelectorAll<HTMLElement>(".pc-chip")) {
+        chip.classList.toggle("active", chip === button);
+      }
+      setStatus(`Curves channel: ${channel}`);
+    });
+    row.appendChild(button);
+  }
+  return row;
+}
+
+function levelModeRow(): HTMLElement {
+  const row = document.createElement("div");
+  row.className = "pc-mode-row";
+  for (const mode of ["RGB", "Luminosity"] as const) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `pc-mode${mode === levelMode ? " active" : ""}`;
+    button.dataset.levelMode = mode;
+    button.textContent = mode;
+    button.addEventListener("click", () => {
+      levelMode = mode;
+      for (const item of row.querySelectorAll<HTMLElement>(".pc-mode")) {
+        item.classList.toggle("active", item === button);
+      }
+      setStatus(`Levels mode: ${mode}`);
+    });
+    row.appendChild(button);
+  }
+  return row;
+}
+
+function curveEditorWidget(): HTMLElement {
+  const wrap = document.createElement("div");
+  wrap.className = "pc-curves";
+
+  const slot = document.createElement("div");
+  slot.className = "pc-curves-slot";
+  const readout = document.createElement("span");
+  readout.id = "curves-readout";
+  readout.className = "pc-readout";
+  readout.textContent = "In 0 · Out 0";
+
+  const editor = new CurveEditor({
     points: curvesPoints ?? DEFAULT_CURVE,
     histogram: buildCurveHistogram(),
     height: 132,
@@ -788,98 +847,182 @@ function bindAdjustments(): void {
     onChange: (state) => {
       curvesPoints = state.points.map((point) => ({ ...point }));
       const active = state.points[state.activeIndex] ?? state.points[0];
-      const output = document.querySelector<HTMLElement>("#curves-readout");
-      if (output) {
-        output.textContent = `In ${Math.round(active.x * 255)} · Out ${Math.round(active.y * 255)}`;
-      }
+      readout.textContent = `In ${Math.round(active.x * 255)} · Out ${Math.round(active.y * 255)}`;
     }
   });
   // e2e 与外部脚本通过 #curves-canvas[data-points] 观察曲线点数
-  curves.root.id = "curves-canvas";
-  curves.root.classList.add("pc-curves-canvas");
-  curves.appendTo(slot);
+  editor.root.id = "curves-canvas";
+  editor.root.classList.add("pc-curves-canvas");
+  editor.appendTo(slot);
+  curves = editor;
 
-  preset?.addEventListener("change", () => {
-    const presets: Record<string, CurvePoint[]> = {
-      default: [
-        { x: 0, y: 0 },
-        { x: 0.25, y: 0.21 },
-        { x: 0.58, y: 0.71 },
-        { x: 1, y: 1 },
-      ],
-      medium: [
-        { x: 0, y: 0 },
-        { x: 0.25, y: 0.2 },
-        { x: 0.5, y: 0.52 },
-        { x: 0.75, y: 0.82 },
-        { x: 1, y: 1 },
-      ],
-      strong: [
-        { x: 0, y: 0 },
-        { x: 0.22, y: 0.14 },
-        { x: 0.5, y: 0.5 },
-        { x: 0.78, y: 0.9 },
-        { x: 1, y: 1 },
-      ],
-      lift: [
-        { x: 0, y: 0.09 },
-        { x: 0.3, y: 0.32 },
-        { x: 0.7, y: 0.78 },
-        { x: 1, y: 1 },
-      ],
-      linear: [
-        { x: 0, y: 0 },
-        { x: 1, y: 1 },
-      ],
-    };
-    const points = presets[preset.value] ?? presets.default;
-    curves?.setPoints(points);
-    setStatus(`Curve preset: ${preset.options[preset.selectedIndex].text}`);
-  });
-
-  reset?.addEventListener("click", () => {
-    curves?.setPoints([
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.id = "curves-reset";
+  reset.className = "pc-link";
+  reset.textContent = "Reset";
+  reset.addEventListener("click", () => {
+    editor.setPoints([
       { x: 0, y: 0 },
-      { x: 1, y: 1 },
+      { x: 1, y: 1 }
     ]);
     setStatus("Curves reset");
   });
 
-  for (const chip of document.querySelectorAll<HTMLElement>(".pc-chip")) {
-    chip.addEventListener("click", () => {
-      for (const other of document.querySelectorAll<HTMLElement>(".pc-chip")) {
-        other.classList.toggle("active", other === chip);
-      }
-      setStatus(`Curves channel: ${chip.textContent ?? ""}`);
-    });
-  }
+  const foot = document.createElement("div");
+  foot.className = "pc-curves-foot";
+  foot.append(readout, reset);
 
-  for (const mode of document.querySelectorAll<HTMLElement>(".pc-mode")) {
-    mode.addEventListener("click", () => {
-      for (const other of document.querySelectorAll<HTMLElement>(".pc-mode")) {
-        other.classList.toggle("active", other === mode);
-      }
-      setStatus(`Levels mode: ${mode.dataset.levelMode ?? "RGB"}`);
-    });
-  }
-
-  const bindSlider = (id: string, outputId: string, format: (value: number) => string): void => {
-    const input = document.querySelector<HTMLInputElement>(`#${id}`);
-    const output = document.querySelector<HTMLElement>(`#${outputId}`);
-    input?.addEventListener("input", () => {
-      if (output) output.textContent = format(Number(input.value));
-      setStatus(`Levels — ${id.replace("level-", "")}: ${format(Number(input.value))}`);
-    });
-  };
-  bindSlider("level-black", "level-black-value", (value) => String(LEVELS.black + value));
-  bindSlider("level-gamma", "level-gamma-value", (value) => (value / 100).toFixed(2));
-  bindSlider("level-white", "level-white-value", (value) => String(value));
-  bindSlider("wb-temp", "wb-temp-value", (value) => String(value));
-  bindSlider("wb-tint", "wb-tint-value", (value) => String(value));
+  wrap.append(slot, foot);
+  return wrap;
 }
 
-let curves: CurveEditor | null = null;
-let curvesPoints: CurvePoint[] | null = null;
+function colourSwatchStrip(): HTMLElement {
+  const strip = document.createElement("div");
+  strip.className = "pc-swatch-strip";
+  for (const colour of SWATCHES) {
+    const swatch = document.createElement("span");
+    swatch.style.background = colour;
+    strip.appendChild(swatch);
+  }
+  return strip;
+}
+
+function openStatusBadge(): HTMLElement {
+  const badge = document.createElement("span");
+  badge.className = "pc-ok";
+  badge.textContent = "Open";
+  return badge;
+}
+
+/* ------------------------------------------------------------------ 标签页 schema */
+
+function adjustmentSections(): PropertySectionSchema[] {
+  return [
+    {
+      id: "curves",
+      title: "Curves",
+      fields: [
+        field("curvePreset", "Preset", "select", "default", {
+          options: CURVE_PRESET_OPTIONS,
+          onChange: (value) => {
+            const key = String(value);
+            const points = CURVE_PRESETS[key] ?? CURVE_PRESETS.default;
+            curves?.setPoints(points.map((point) => ({ ...point })));
+            curvesPoints = points.map((point) => ({ ...point }));
+            setStatus(`Curve preset: ${CURVE_PRESET_OPTIONS.find((option) => option.value === key)?.label ?? key}`);
+          }
+        }),
+        customField("curveChannels", curveChannelChips),
+        customField("curveEditor", curveEditorWidget)
+      ]
+    },
+    {
+      id: "levels",
+      title: "Levels",
+      fields: [
+        field("levelBlack", "Black", "slider", LEVELS.black, {
+          min: 0,
+          max: 254,
+          step: 1,
+          onChange: (value) => setStatus(`Levels — black: ${value}`)
+        }),
+        field("levelGamma", "Gamma", "slider", LEVELS.gamma, {
+          min: 0.1,
+          max: 3,
+          step: 0.01,
+          precision: 2,
+          onChange: (value) => setStatus(`Levels — gamma: ${Number(value).toFixed(2)}`)
+        }),
+        field("levelWhite", "White", "slider", LEVELS.white, {
+          min: 1,
+          max: 255,
+          step: 1,
+          onChange: (value) => setStatus(`Levels — white: ${value}`)
+        }),
+        customField("levelMode", levelModeRow)
+      ]
+    },
+    {
+      id: "white-balance",
+      title: "White Balance",
+      fields: [
+        field("wbTemperature", "Temperature", "slider", 0, {
+          min: -100,
+          max: 100,
+          step: 1,
+          onChange: (value) => setStatus(`White Balance — temperature: ${value}`)
+        }),
+        field("wbTint", "Tint", "slider", 0, {
+          min: -100,
+          max: 100,
+          step: 1,
+          onChange: (value) => setStatus(`White Balance — tint: ${value}`)
+        })
+      ]
+    }
+  ];
+}
+
+function propertySections(): PropertySectionSchema[] {
+  return [
+    {
+      id: "document",
+      title: "Document",
+      fields: [
+        readonlyField("docName", "Name", "great-wave.jpg"),
+        readonlyField("docFormat", "Format", "JPEG · 8-bit"),
+        readonlyField("docDimensions", "Dimensions", `${ART_WIDTH} × ${ART_HEIGHT} px`),
+        readonlyField("docResolution", "Resolution", "300 dpi"),
+        readonlyField("docProfile", "Colour profile", "sRGB IEC61966-2.1"),
+        readonlyField("docSize", "File size", "4.28 MB"),
+        customField("docStatus", openStatusBadge, "Status")
+      ]
+    },
+    {
+      id: "colour",
+      title: "Colour",
+      fields: [
+        readonlyField("colourSpace", "Colour space", "RGB / 8-bit"),
+        readonlyField("colourIntent", "Rendering intent", "Perceptual"),
+        readonlyField("colourBlack", "Black point", "0"),
+        readonlyField("colourWhite", "White point", "255"),
+        customField("colourSwatches", colourSwatchStrip)
+      ]
+    },
+    {
+      id: "document-setup",
+      title: "Document Setup",
+      fields: [
+        field("docWidth", "Width", "number", ART_WIDTH, { unit: "px", disabled: true }),
+        field("docHeight", "Height", "number", ART_HEIGHT, { unit: "px", disabled: true }),
+        field("docDpi", "DPI", "number", 300, {
+          unit: "dpi",
+          min: 1,
+          max: 9600,
+          onCommit: (value) => setStatus(`Resolution set to ${value} dpi (mock)`)
+        }),
+        field("docBackground", "Background", "select", "White", {
+          options: [
+            { value: "White", label: "White" },
+            { value: "Transparent", label: "Transparent" }
+          ],
+          onChange: (value) => setStatus(`Background: ${value}`)
+        })
+      ]
+    },
+    {
+      id: "metadata",
+      title: "Metadata",
+      fields: [
+        readonlyField("metaTitle", "Title", "The Great Wave"),
+        readonlyField("metaCreator", "Creator", "Katsushika Hokusai"),
+        readonlyField("metaDate", "Date", "c. 1831"),
+        readonlyField("metaKeywords", "Keywords", "ukiyo-e, seascape, wave")
+      ]
+    }
+  ];
+}
 
 /* --------------------------------------------------------------- canvas */
 
