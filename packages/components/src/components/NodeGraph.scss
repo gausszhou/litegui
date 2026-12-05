@@ -1,0 +1,214 @@
+/* NodeGraph — NodeEditor v2：内建平移 / 缩放 / 网格，节点正文可自定义渲染。
+ * BEM: .lg-node-graph, __grid/__stage/__links/__nodes/__node/__port/__link/__hint
+ */
+
+.lg-node-graph {
+	position: relative;
+	display: block;
+	min-width: 0;
+	min-height: 0;
+	height: 100%;
+	background: var(--lg-node-graph-bg, var(--lg-node-editor-bg, #2b2b2b));
+	color: var(--lg-color-text);
+	font-family: var(--lg-font);
+	font-size: var(--lg-font-size-sm, 12px);
+	overflow: hidden;
+	outline: 0;
+	user-select: none;
+	touch-action: none;
+	cursor: default;
+}
+
+.lg-node-graph--space {
+	cursor: grab;
+}
+
+.lg-node-graph--panning {
+	cursor: grabbing;
+}
+
+.lg-node-graph__grid {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-repeat: repeat;
+	z-index: 0;
+}
+
+.lg-node-graph__stage {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	transform-origin: 0 0;
+	/* 平移/缩放只影响子元素命中测试，空白处仍由根节点接管 */
+	pointer-events: none;
+	z-index: 1;
+}
+
+.lg-node-graph__links {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.lg-node-graph__link {
+	fill: none;
+	stroke: var(--lg-node-graph-link, var(--lg-node-editor-link, #a8b4c4));
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	opacity: 0.85;
+	pointer-events: none;
+}
+
+.lg-node-graph__link--temp {
+	stroke: var(--lg-color-accent, #f0a030);
+	stroke-dasharray: 5 4;
+	opacity: 0.9;
+}
+
+.lg-node-graph__nodes {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 2;
+}
+
+.lg-node-graph__node {
+	position: absolute;
+	width: 172px;
+	background: var(--lg-node-graph-node-bg, var(--lg-node-editor-node-bg, #2e2e2e));
+	border: 1px solid var(--lg-node-graph-node-border, var(--lg-node-editor-node-border, #1b1b1b));
+	border-radius: 4px;
+	box-shadow: var(--lg-node-graph-node-shadow, var(--lg-node-editor-node-shadow, 0 4px 14px rgba(0, 0, 0, 0.42)));
+	overflow: hidden;
+	pointer-events: auto;
+	cursor: default;
+}
+
+.lg-node-graph__node--selected {
+	border-color: var(--lg-node-graph-selected-border, var(--lg-node-editor-selected-border, #f0a030));
+	box-shadow: var(--lg-node-graph-selected-shadow, var(--lg-node-editor-selected-shadow, 0 0 0 1px #f0a030, 0 4px 16px rgba(0, 0, 0, 0.5)));
+}
+
+.lg-node-graph--filtered .lg-node-graph__node {
+	opacity: 0.32;
+}
+
+.lg-node-graph--filtered .lg-node-graph__node--match {
+	opacity: 1;
+}
+
+.lg-node-graph__node-header {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	height: 26px;
+	padding: 0 8px;
+	background: var(--lg-node-graph-node-color, var(--lg-node-color, #5b7d5b));
+	color: var(--lg-node-graph-header-fg, var(--lg-node-editor-header-fg, #f2f2f2));
+	cursor: grab;
+}
+
+.lg-node-graph__node-header:active {
+	cursor: grabbing;
+}
+
+.lg-node-graph__node-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 12px;
+}
+
+.lg-node-graph__badge {
+	flex: 0 0 auto;
+	padding: 0 4px;
+	border-radius: 3px;
+	background: rgba(0, 0, 0, 0.28);
+	color: inherit;
+	font-size: 10px;
+	line-height: 14px;
+}
+
+.lg-node-graph__node-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--lg-node-graph-dot-bg, var(--lg-node-editor-dot-bg, rgba(255, 255, 255, 0.7)));
+	box-shadow: 0 0 0 1px var(--lg-node-graph-dot-ring, var(--lg-node-editor-dot-ring, rgba(0, 0, 0, 0.35)));
+	flex: 0 0 7px;
+}
+
+.lg-node-graph__node-body {
+	padding: 6px;
+	background: var(--lg-node-graph-body-bg, var(--lg-node-editor-body-bg, #2e2e2e));
+}
+
+.lg-node-graph__ports {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.lg-node-graph__port-col {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	min-width: 0;
+}
+
+.lg-node-graph__port-col--output {
+	align-items: flex-end;
+}
+
+.lg-node-graph__port {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	height: 18px;
+	min-width: 0;
+	color: var(--lg-node-graph-port-fg, var(--lg-color-text-muted, #c8c8c8));
+	cursor: crosshair;
+}
+
+.lg-node-graph__port-name {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 92px;
+	font-size: 11px;
+}
+
+.lg-node-graph__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--lg-node-graph-port-bg, var(--lg-color-bg-alt, #3d3d3d));
+	border: 1px solid var(--lg-node-graph-port-border, var(--lg-color-text-muted, #c8c8c8));
+	flex: 0 0 8px;
+	transition: background 0.1s ease;
+}
+
+.lg-node-graph__port:hover .lg-node-graph__dot,
+.lg-node-graph__port--linked .lg-node-graph__dot {
+	background: var(--lg-color-accent, #f0a030);
+	border-color: #dce6f5;
+}
+
+.lg-node-graph__hint {
+	position: absolute;
+	right: 10px;
+	bottom: 8px;
+	z-index: 3;
+	color: var(--lg-color-text-muted, #8e8e8e);
+	font-size: 10px;
+	pointer-events: none;
+}

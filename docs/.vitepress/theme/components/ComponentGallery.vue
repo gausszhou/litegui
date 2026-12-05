@@ -51,6 +51,7 @@ const groups = [
       { name: "SliderRow", slug: "slider-row", desc: "标签 + 滑块 + 数值行" },
       { name: "ColorPicker", slug: "color-picker", desc: "取色浮层与色板网格" },
       { name: "CurveEditor", slug: "curve-editor", desc: "影调曲线 / 缓动曲线" },
+      { name: "NodeGraph", slug: "node-graph", desc: "节点图 / 缩放平移 / 连线" },
     ],
   },
   {

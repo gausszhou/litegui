@@ -44,6 +44,7 @@
     "./image-editor": "./src/entries/image-editor.ts",
     "./canvas-viewport": "./src/entries/canvas-viewport.ts",
     "./curve-editor": "./src/entries/curve-editor.ts",
+    "./node-graph": "./src/entries/node-graph.ts",
     "./ribbon-group": "./src/entries/ribbon-group.ts",
     "./dock-panel": "./src/entries/dock-panel.ts",
     "./menu-bar": "./src/entries/menu-bar.ts",
@@ -210,6 +211,10 @@
       "./curve-editor": {
         "types": "./dist/types/entries/curve-editor.d.ts",
         "import": "./dist/entries/curve-editor.js"
+      },
+      "./node-graph": {
+        "types": "./dist/types/entries/node-graph.d.ts",
+        "import": "./dist/entries/node-graph.js"
       },
       "./ribbon-group": {
         "types": "./dist/types/entries/ribbon-group.d.ts",
