@@ -1,20 +1,27 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { LiteBox } from "@gausszhou/litegui-components";
 
 const host = ref<HTMLElement>();
+let box: LiteBox | null = null;
 
 onMounted(() => {
-  const box = new LiteBox();
-  box.root.className = "doc-pane";
-  box.root.textContent = "LiteBox 是一个极简容器：只提供一个 div 和可选的点击阻断。";
+  box = new LiteBox();
+  box.root.style.cssText =
+    "padding:12px;border:1px dashed var(--lg-color-border);border-radius:6px;font-size:13px";
+  box.root.textContent = "LiteBox 只创建一个 div，样式和行为都由调用方决定。";
   host.value?.appendChild(box.root);
+});
+
+onUnmounted(() => {
+  box?.root.remove();
+  box = null;
 });
 </script>
 
 <template>
   <div class="doc-demo">
-    <div ref="host" class="doc-demo-host" />
-    <p class="doc-demo-hint">Box 常被当作 Tree / Inspector 内部的轻量容器使用。</p>
+    <div ref="host" />
+    <p class="doc-demo-hint">没有选项、没有标题栏：需要面板语义时用 Panel。</p>
   </div>
 </template>
