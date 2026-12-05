@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { Table } from "@gausszhou/litegui-components";
 
 const host = ref<HTMLElement>();
+let table: Table | null = null;
 
 const rows = [
   { name: "Alice", type: "User", size: 12 },
@@ -13,7 +14,7 @@ const rows = [
 ];
 
 onMounted(() => {
-  const table = new Table({
+  table = new Table({
     columns: [
       { name: "Name", field: "name" },
       { name: "Type", field: "type" },
@@ -25,11 +26,13 @@ onMounted(() => {
   });
   host.value?.appendChild(table.root);
 });
+
+onUnmounted(() => table?.root.remove());
 </script>
 
 <template>
   <div class="doc-demo">
-    <div ref="host" class="doc-demo-table-host" />
-    <p class="doc-demo-hint">字符串列按列名小写映射字段；需要自定义字段时用 { name, field }。</p>
+    <div ref="host" style="max-height: 240px; overflow: auto" />
+    <p class="doc-demo-hint">scrollable + height 让表体在容器内滚动；最后一列自动占满剩余宽度。</p>
   </div>
 </template>
