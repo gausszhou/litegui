@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### MediaGrid / ThumbnailStrip：媒体缩略图
+
+新增两个媒体浏览组件（`/media-grid`、`/thumbnail-strip` 子路径）。
+
+**MediaGrid** —— 媒体缩略图网格（素材箱 / 帧浏览）：
+
+- 自适应列数或固定 `columns`；缩略图高度、裁切方式、`showLabels` 可配；
+- 选择模式 `single` / `multi` / `none`：`Ctrl`/`⌘` 点选切换、`Shift` 区间扩选（自动跳过禁用项）；
+- `listbox`/`option` 语义 + 方向键 / `Home`/`End` / `空格` / `Enter` 键盘操作；
+- 双击或 `Enter` 派发 `open`，右键载荷带 `item` / `index` / 视口坐标；
+- `setSelection` / `clearSelection(emit?)` 程序化更新，`columnCount()` 按实际布局推算列数。
+
+**ThumbnailStrip** —— 横向缩略图条（胶片条 / 素材条）：
+
+- 单项可带 `label` / `meta` / `badge`，无图时用 `color` 占位；
+- 点击 / 方向键选中（跳过禁用项），双击或 `Enter` 派发 `activate`；
+- `setActive()` / `scrollToItem()` 会把选中项滚到可视区域；
+- 单项宽度、裁切方式可通过 CSS 变量覆盖。
+
+两个组件共 21 条单元测试。
+
+
 ### NodeGraph：节点图（NodeEditor v2）
 
 新增 `NodeGraph`（`@gausszhou/litegui-components/node-graph`），`NodeEditor` 保持原样、API 不变，新代码建议用 v2。
