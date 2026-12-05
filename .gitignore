@@ -51,3 +51,5 @@ playwright-report
 
 # 本地临时配置 / 一次性脚本
 .tmp-*
+# 交接与临时笔记（不入库）
+.tmp/
