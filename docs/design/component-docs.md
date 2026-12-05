@@ -91,7 +91,15 @@ onUnmounted(() => {
 
 ## 迁移进度
 
-| 批次 | 组件 |
+全部组件页已按本约定迁移完毕（2026-12-05）：
+
+| 分类 | 组件 |
 | --- | --- |
-| ✅ 第一批 | Button、Checkbox、Slider、List、Toast |
-| 待迁移 | 其余组件页（见侧边栏） |
+| 布局与容器 | Container、Area、Box、Panel、Split、Tabs |
+| 浮层 | Dialog、Modal、Popover、PopupMenu、ContextMenu、Menu |
+| 表单 | Button、Checkbox、Slider、SearchBox、Dragger、LineEditor、NumberField、SliderRow、ColorPicker |
+| 数据展示 | List、ComplexList、Table、Console、Tree |
+| 面板与应用 | PropertyPanel、Toolbar、Outliner、DockPanel、RibbonGroup、Viewport、CanvasViewport、CurveEditor |
+| 时间轴与命令 | MenuBar、CommandPalette、TrackTimeline |
+| 基础 | Icons |
+| 反馈 | Toast |

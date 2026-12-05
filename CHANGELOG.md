@@ -4,17 +4,19 @@
 
 ### 文档：组件页改为「基础用法 → 分特性示例 → 完整 API」
 
-参考 Element Plus 的组织方式重写组件文档：
+参考 Element Plus 的组织方式重写**全部 39 个组件页**（2026-12-05 完成）：
 
 - `<ComponentDemo>` 自带**可展开的源码面板**（「查看代码」），文档里不再手写 `<<< @/demos/...`；
   面板用 VitePress 主题变量，跟随明暗色切换；
 - 新增[组件文档结构](/design/component-docs)：页面骨架、命名约定、demo 写法与可用辅助类；
-- 第一批迁移 5 个组件页：**Button**（基础 / 尺寸 / 事件）、**Checkbox**（基础 / 尺寸 / 受控更新）、
-  **Slider**（基础 / 区间与步长 / 配合外部状态）、**List**（基础 / 选中 / 对象条目）、
-  **Toast**（基础 / 自动消失时长 / 同 id 复用），每个示例一个独立 demo 文件；
+- 39 个组件页、119 个独立 demo（每个特性一个文件），例如 **Button**（基础 / 尺寸 / 事件）、
+  **Checkbox**（基础 / 尺寸 / 受控更新）、**Dialog**（基础 / 页脚按钮 / 实例方法）、
+  **TrackTimeline**（基础 / 自定义片段与轨道头 / 播放缩放吸附）、**Tree**（基础 / 过滤 / 多选与事件）；
 - 每页末尾统一为 `API` 分节：`Attributes` / `Events` / `Instance`（有需要的再加「键盘」「样式钩子」）；
-- 新增文档辅助类 `.doc-demo-row` / `-col` / `-label` / `-log` / `-slider`，并补 docs e2e 回归：
-  这 5 个页面必须各有 3 个示例、3 个源码面板和 API 分节。
+- 新增文档辅助类 `.doc-demo-row` / `-col` / `-label` / `-log` / `-slider`；
+- docs e2e 回归升级为覆盖**所有组件页**：每页至少 2 个示例、示例数与源码面板数一致、存在 API 分节；
+- 顺带修正文档里与源码不符的描述：`SliderRow` 的 `onReset`（实际只有 `reset` 事件）、
+  `Toolbar` 的 `dropdown-select` 载荷（是 `{ tool: id }` 而非工具对象）、`Menu` 的 `auto_open`（预留未使用）。
 
 
 ### Tree 转正为常用组件
