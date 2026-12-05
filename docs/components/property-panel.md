@@ -7,6 +7,9 @@ description: schema 驱动的属性面板
 
 schema 驱动的属性面板：应用只提供 `sections[].fields[]`，控件渲染与 change / commit 两段式语义由面板统一处理。支持折叠分组、条件显示、过滤、双列布局、复位与自定义控件。
 
+它是旧 `Inspector`（命令式 `addString`/`addNumber`、`@ts-nocheck`、API 不承诺稳定）的替代方案，
+两者互不依赖；能力对照与迁移写法见[实验性组件](/experimental)。
+
 ## 基础用法
 
 每个字段是 `{ key, label, type, value }`，`type` 决定控件；`defaultValue` 会多出一个复位按钮。
