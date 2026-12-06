@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### blender 节点编辑器迁移到 NodeGraph
+
+blender 的 Shading / Compositing / Geometry Nodes 三处节点工作区原来用 `NodeEditor`（无平移缩放、
+连线重算靠 refresh），现在统一换成 `NodeGraph`：
+
+- 三处编辑器改为 `NodeGraph`，保留 1:1 的节点位置与 12px 节点字号；新增滚轮缩放、空白拖动平移、
+  `fitView()` 等能力；
+- 键盘处理改为识别 `.lg-node-graph`，节点内的 Delete 交给 `NodeGraph`，不再触发场景删除；
+- 新增 `NodeGraph` 的 `hint` 选项：可自定义底部提示文案，传 `null` 隐藏；blender 用英文提示
+  （迁移前 `NodeEditor` 是英文，`NodeGraph` 默认中文）；
+- e2e 选择器更新为 `.lg-node-graph__node/__port/__dot/__link`，9 项 blender e2e 全绿；
+- `NodeEditor` 组件本身保留（无仓库内应用使用），后续可参考 `Inspector` 的废弃流程。
+
 ### Viewport 的 DOM overlay 插槽
 
 `Viewport` 以前只有 canvas 里画的 gizmo / 编辑叠加，应用想加标签、角标或 HUD 只能自己往根节点塞绝对定位元素，

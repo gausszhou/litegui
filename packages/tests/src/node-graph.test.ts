@@ -69,6 +69,14 @@ describe("NodeGraph", () => {
     document.body.innerHTML = "";
   });
 
+  it("支持自定义提示文案，传 null 时隐藏", () => {
+    const graph = make({ hint: "Drag nodes · Drag a port to connect" });
+    expect(graph.root.querySelector(".lg-node-graph__hint")?.textContent).toBe("Drag nodes · Drag a port to connect");
+
+    const hidden = make({ hint: null });
+    expect(hidden.root.querySelector<HTMLElement>(".lg-node-graph__hint")?.hidden).toBe(true);
+  });
+
   it("渲染网格、节点、端口与连线", () => {
     const graph = make();
     expect(graph.root.querySelector(".lg-node-graph__grid")).toBeTruthy();

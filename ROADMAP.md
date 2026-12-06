@@ -608,7 +608,8 @@ shells/                    # build.sh、gh-pages.sh
 
 - [x] `TrackTimeline`（多轨 + 区间 + 缩放，`Timeline` 成为单轨特例）——2026-12-05 完成组件；filmcraft / soundcraft 迁移待做
 - [x] `NodeGraph`（`NodeEditor` v2：pan/zoom/grid + 节点渲染器 + 右键/搜索）——2026-12-05 完成组件、
-  19 条单元测试与文档页；`NodeEditor` 保持不变，blender 的三处节点工作区迁移待做
+  19 条单元测试与文档页；2026-12-06 blender 三处节点工作区迁移完成（Shading / Compositing / Geometry Nodes），
+  `NodeEditor` 组件保留、暂无应用使用
 - [x] `MediaGrid` / `ThumbnailStrip`（素材箱与胶片条：多选、键盘导航、右键、禁用项）——2026-12-05 完成组件、
   21 条单元测试与文档页
 - `ScopeView`（直方图/波形/矢量示波器）
