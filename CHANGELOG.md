@@ -16,6 +16,15 @@
 - 示波器面板重建（切标签）或离开 color 工作区时销毁实例，避免 ResizeObserver 泄漏；切回时自动重建；
 - 删除 `apps/filmcraft/src/scopes.ts`，e2e 增加 `.lg-scope__canvas` 可见性断言，filmcraft e2e 7/7。
 
+### NodeGraph 的 elements / vue 包装
+
+- 新增 `<lg-node-graph>`：JS 属性 `nodes` / `links` / `renderBody`，attribute `readonly` / `height` / `grid` / `hint`，
+  方法 `fitView()` / `select(id)`，事件 `litegui-change` / `litegui-select` / `litegui-contextmenu`；
+- 新增 `<LiteGuiNodeGraph>`：支持 `v-model:nodes` / `v-model:links`（拖拽、连线、删除后回写），
+  暴露 `getInstance()` / `fitView()`；
+- 修复 `NodeGraph` 的 `onChange` / `onSelect` 选项此前只声明、从未触发的问题（现在与 `change` / `select` 事件同时触发）；
+- 补齐 web-components / vue 文档表格与示例，elements README 计数 30 → 31；NodeEditor 删除计划里的「包装缺口」标记完成。
+
 ### NodeEditor 进入废弃期（计划 2.0 移除）
 
 - `NodeEditor`（v1）加 `@deprecated`，命名导出与 `./node-editor` 入口同步标注，指向 `NodeGraph`；

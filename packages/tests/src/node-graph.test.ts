@@ -143,6 +143,17 @@ describe("NodeGraph", () => {
     expect(document.querySelector(".lg-node-graph__node--selected")).toBeNull();
   });
 
+  it("onChange / onSelect 选项与事件同时触发", () => {
+    const onChange = vi.fn();
+    const onSelect = vi.fn();
+    const graph = make({ onChange, onSelect });
+    graph.select("blur");
+    expect(onSelect).toHaveBeenCalledWith("blur");
+    graph.removeNode("blur");
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0].nodes).toHaveLength(2);
+  });
+
   it("缩放被限制在 minZoom / maxZoom 之间", () => {
     const graph = make({ zoom: 1, minZoom: 0.5, maxZoom: 2 });
     graph.zoomTo(10);

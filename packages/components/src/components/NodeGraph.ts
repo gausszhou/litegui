@@ -167,6 +167,8 @@ export class NodeGraph extends EventMitter {
   private readonly readOnly: boolean;
   private readonly renderBody?: NodeGraphOptions["renderBody"];
   private readonly onContextMenu?: NodeGraphOptions["onContextMenu"];
+  private readonly onChange?: NodeGraphOptions["onChange"];
+  private readonly onSelect?: NodeGraphOptions["onSelect"];
 
   private tempPath: SVGPathElement | null = null;
   private connecting: LinkDrag | null = null;
@@ -188,6 +190,8 @@ export class NodeGraph extends EventMitter {
     this.wheelZoom = options.wheelZoom ?? true;
     this.renderBody = options.renderBody;
     this.onContextMenu = options.onContextMenu;
+    this.onChange = options.onChange;
+    this.onSelect = options.onSelect;
     this.zoom = clampNumber(options.zoom ?? 1, this.minZoom, this.maxZoom);
 
     this.root = document.createElement("div");
@@ -656,6 +660,7 @@ export class NodeGraph extends EventMitter {
       element.classList.toggle("lg-node-graph__node--selected", nodeId === id);
     }
     this.emit("select", id);
+    this.onSelect?.(id);
     return this;
   }
 
@@ -698,6 +703,7 @@ export class NodeGraph extends EventMitter {
   private emitChange(): void {
     const graph = this.getGraph();
     this.emit("change", graph);
+    this.onChange?.(graph);
   }
 
   // ------------------------------------------------------------------ 渲染

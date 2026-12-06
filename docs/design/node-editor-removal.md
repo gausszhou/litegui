@@ -94,8 +94,9 @@ git grep -n "NodeEditor" -- packages/tests/src/exports.test.ts
 
 1. **现在（1.2.x）**：`NodeEditor` 类与命名导出标 `@deprecated`，指向 `NodeGraph` 与本计划；不打印运行时警告。
    文档 `NodeGraph` 页顶部说明「新代码用 `NodeGraph`」。
-2. **1.3.x（建议）**：补 `<lg-node-graph>` / `LiteGuiNodeGraph` 薄包装，给包装层用户一条不写 DOM 的迁移路径
-   （与 `PropertyPanel` 包装的做法一致）。当前 elements / vue **没有** `NodeGraph` 包装，这是删除前唯一的缺口。
+2. **1.3.x（已完成，2026-12-07）**：补 `<lg-node-graph>` / `LiteGuiNodeGraph` 薄包装
+   （`nodes` / `links` / `renderBody`、`litegui-change` / `litegui-select` / `litegui-contextmenu`，
+   vue 侧支持 `v-model:nodes` / `v-model:links`），包装层用户已有一条不写 DOM 的迁移路径。
 3. **2.0.0**：按下方清单删除，`CHANGELOG` 标注 breaking change，`docs/migration.md` 增加 1.x → 2.0 一节。
 
 ## 删除清单（2.0）
@@ -112,7 +113,7 @@ git grep -n "NodeEditor" -- packages/tests/src/exports.test.ts
 ### elements / vue
 
 - [ ] 删除 elements / vue 的 `node-editor` 文件、导出、构建入口与 README 行
-- [ ] （建议先完成）补 `<lg-node-graph>` / `LiteGuiNodeGraph` 包装
+- [x] 已补 `<lg-node-graph>` / `LiteGuiNodeGraph` 包装（2026-12-07）
 
 ### tests
 
@@ -141,7 +142,7 @@ pnpm size   # 记录删除前后的包体积
 | 风险 | 对策 |
 | --- | --- |
 | 第三方直接 `import { NodeEditor }` 或用 `./node-editor` | 2.0 主版本 + 迁移指南 + 至少一个 minor 的废弃期 |
-| 第三方用 `<lg-node-editor>` / `LiteGuiNodeEditor` | 1.3 补 NodeGraph 包装，迁移指南给出属性 / 事件对照 |
+| 第三方用 `<lg-node-editor>` / `LiteGuiNodeEditor` | 1.3 已补 NodeGraph 包装（2026-12-07），迁移指南给出属性 / 事件对照 |
 | `NodeGraph` 依赖旧 token fallback，删除样式后主题变化 | 删除前先把 fallback 收敛成 `--lg-node-graph-*`，并在主题文档里只保留新名字 |
 | TypeDoc / 文档站旧链接失效 | 删除时同步清交叉引用，`docs:build` + docs e2e 验证 |
 | 体积 / 覆盖率数字变化被误判为回归 | 用 `pnpm size` 与基线对比，在 PR 里贴 before / after |

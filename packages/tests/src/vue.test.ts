@@ -19,6 +19,7 @@ import LiteGuiVue, {
   LiteGuiList,
   LiteGuiMenu,
   LiteGuiNodeEditor,
+  LiteGuiNodeGraph,
   LiteGuiPanel,
   LiteGuiPropertyPanel,
   LiteGuiSearchBox,
@@ -67,7 +68,7 @@ describe("Vue bindings", () => {
     app.use(LiteGuiVue);
     expect(app.component("LiteGuiButton")).toBeDefined();
     expect(app.component("LiteGuiMenu")).toBeDefined();
-    expect(Object.keys(components)).toHaveLength(29);
+    expect(Object.keys(components)).toHaveLength(30);
     expect(app.component("LiteGuiNodeEditor")).toBeDefined();
     expect(app.component("LiteGuiTimeline")).toBeDefined();
     expect(app.component("LiteGuiViewport")).toBeDefined();
@@ -549,6 +550,34 @@ describe("Vue bindings", () => {
 
     getInstance<{ removeNode: (id: string) => void }>(wrapper).removeNode("b");
     expect(wrapper.emitted("change")).toHaveLength(1);
+
+    wrapper.unmount();
+  });
+
+  it("LiteGuiNodeGraph emits select and change", async () => {
+    const wrapper = mount(LiteGuiNodeGraph, {
+      props: {
+        nodes: [
+          { id: "a", title: "A", x: 10, y: 20, outputs: [{ id: "out", name: "Out" }] },
+          { id: "b", title: "B", x: 120, y: 30, inputs: [{ id: "in", name: "In" }] }
+        ],
+        links: [{ from: "a", fromPort: "out", to: "b", toPort: "in" }],
+        height: "280px"
+      },
+      attachTo: document.body
+    });
+    await nextTick();
+
+    expect(wrapper.findAll(".lg-node-graph__node")).toHaveLength(2);
+    expect(wrapper.find(".lg-node-graph").attributes("style")).toContain("height: 280px");
+
+    getInstance<{ select: (id: string) => void }>(wrapper).select("a");
+    expect(wrapper.emitted("select")?.[0]).toEqual([{ id: "a" }]);
+
+    getInstance<{ addNode: (node: unknown) => void }>(wrapper).addNode({ id: "c", title: "C", x: 240, y: 20 });
+    expect(wrapper.emitted("change")).toHaveLength(1);
+    expect(wrapper.emitted("update:nodes")).toHaveLength(1);
+    expect(wrapper.emitted("update:links")).toHaveLength(1);
 
     wrapper.unmount();
   });

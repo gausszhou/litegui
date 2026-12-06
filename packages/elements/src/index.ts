@@ -17,6 +17,7 @@ export * from "./elements/line-editor";
 export * from "./elements/list";
 export * from "./elements/menu";
 export * from "./elements/node-editor";
+export * from "./elements/node-graph";
 export * from "./elements/panel";
 export * from "./elements/property-panel";
 export * from "./elements/searchbox";
