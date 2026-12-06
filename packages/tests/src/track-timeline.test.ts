@@ -89,6 +89,29 @@ describe("TrackTimeline", () => {
     timeline.destroy();
   });
 
+  it("interactive: false 只渲染，指针与键盘交互交给应用", () => {
+    const onSelect = vi.fn();
+    const timeline = make({ interactive: false, onSelect });
+
+    expect(clipEl("c1").classList.contains("is-draggable")).toBe(false);
+    expect(clipEl("c1").querySelector(".lg-track-timeline__handle")).toBeNull();
+    clipEl("c1").dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, clientX: 100, button: 0 }));
+    expect(timeline.selectedClip).toBeNull();
+    expect(onSelect).not.toHaveBeenCalled();
+
+    rulerClick(5);
+    expect(timeline.time).toBe(0);
+
+    timeline.root.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+    expect(timeline.isPlaying).toBe(false);
+
+    // 程序化 API 仍然可用
+    timeline.select("c1");
+    expect(timeline.selectedClip?.id).toBe("c1");
+    expect(clipEl("c1").classList.contains("is-selected")).toBe(true);
+    timeline.destroy();
+  });
+
   it("drags a clip to a snapped start and emits clipmove", () => {
     const onClipMove = vi.fn();
     const timeline = make({ onClipMove });

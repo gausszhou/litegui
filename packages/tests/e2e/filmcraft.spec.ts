@@ -21,6 +21,30 @@ test("filmcraft mounts the editing workspace", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("timeline renders via TrackTimeline and clip drag / undo work", async ({ page }) => {
+  await page.goto(FILMCRAFT_URL);
+  await expect(page.locator(".lg-track-timeline__track")).toHaveCount(5);
+  await expect(page.locator(".lg-track-timeline__clip")).toHaveCount(13);
+
+  const clip = await page.locator('[data-clip-id="v1-charade"]').boundingBox();
+  expect(clip).not.toBeNull();
+  if (!clip) return;
+  const startX = Math.round(clip.x);
+
+  await page.mouse.move(clip.x + clip.width / 2, clip.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(clip.x + clip.width / 2 + 56, clip.y + 20, { steps: 6 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => Math.round((await page.locator('[data-clip-id="v1-charade"]').boundingBox())!.x))
+    .toBeGreaterThan(startX + 40);
+
+  await page.keyboard.press("Control+z");
+  await expect
+    .poll(async () => Math.round((await page.locator('[data-clip-id="v1-charade"]').boundingBox())!.x))
+    .toBe(startX);
+});
+
 test("transport plays, pauses and scrubs the sequence", async ({ page }) => {
   await page.goto(FILMCRAFT_URL);
   const time = page.locator("#fc-monitor-time");

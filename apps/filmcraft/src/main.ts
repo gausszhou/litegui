@@ -2,7 +2,14 @@ import "@gausszhou/litegui-components/style.css";
 import "./style.css";
 
 import {
-  Container, HeaderBar, PopupMenu, ToastHost, type PopupMenuItem 
+  Container,
+  HeaderBar,
+  PopupMenu,
+  ToastHost,
+  TrackTimeline,
+  type PopupMenuItem,
+  type TrackTimelineClip,
+  type TrackTimelineTrack
 } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
 import { drawVectorscope, drawWaveform } from "./scopes";
@@ -119,9 +126,7 @@ const MOUNT = `<div class="fc-app">
             <div class="fc-toolrail" id="fc-toolrail"></div>
             <div class="fc-timeline-pane">
               <div class="fc-timeline-toolbar" id="fc-timeline-toolbar"></div>
-              <div class="fc-timeline-scroll" id="fc-timeline-scroll">
-                <div class="fc-timeline-content" id="fc-timeline-content"></div>
-              </div>
+              <div class="fc-timeline-host" id="fc-timeline-host"></div>
             </div>
           </div>
         </section>
@@ -179,6 +184,7 @@ class FilmCraft {
   private sources: MediaSources = {};
   private importInput!: HTMLInputElement;
   private programCanvas!: HTMLCanvasElement;
+  private timeline!: TrackTimeline;
   private topbar!: HeaderBar;
   private lastFrame = performance.now();
   private exportTimer = 0;
@@ -188,6 +194,7 @@ class FilmCraft {
     const container = new Container({ parent: document.querySelector<HTMLElement>("#app")! });
     container.root.innerHTML = MOUNT;
     this.programCanvas = document.querySelector<HTMLCanvasElement>("#fc-program")!;
+    this.mountTimeline();
     this.importInput = document.createElement("input");
     this.importInput.type = "file";
     this.importInput.multiple = true;
@@ -360,7 +367,7 @@ class FilmCraft {
       this.runAction(action.dataset.action, action);
       return;
     }
-    if (target.closest("#fc-tracks") && this.tool !== "title") {
+    if (target.closest(".lg-track-timeline__tracks") && this.tool !== "title") {
       this.selectedClip = null;
       this.setTime(this.timeFromClientX(event.clientX));
       this.renderTimeline();
@@ -569,6 +576,7 @@ class FilmCraft {
 
   private setTime(time: number) {
     this.time = clamp(time, 0, this.project.duration);
+    this.timeline?.setTime(this.time, { emit: false, raw: true });
     this.updateTimeUi();
     this.renderProgramView();
   }
@@ -579,8 +587,6 @@ class FilmCraft {
       const element = document.querySelector<HTMLElement>(id);
       if (element) element.textContent = value;
     }
-    const playhead = document.querySelector<HTMLElement>("#fc-playhead");
-    if (playhead) playhead.style.left = `${150 + this.time * this.zoom}px`;
     const timeField = document.querySelector<HTMLInputElement>("[data-current-time]");
     if (timeField) timeField.value = value;
     const programBadge = document.querySelector<HTMLElement>("#fc-program-badge");
@@ -1375,6 +1381,30 @@ class FilmCraft {
     </button>`;
   }
 
+  private mountTimeline() {
+    const host = document.querySelector<HTMLElement>("#fc-timeline-host")!;
+    this.timeline = new TrackTimeline({
+      id: "fc-timeline",
+      className: "fc-timeline-view",
+      duration: this.project.duration,
+      time: this.time,
+      zoom: this.zoom,
+      minZoom: 14,
+      maxZoom: 80,
+      snap: false,
+      headerWidth: 150,
+      trackHeight: 56,
+      interactive: false,
+      renderTrackHeader: (track, slot) => this.renderTrackHeader(track, slot),
+      renderClip: (clip, body) => this.renderClip(clip, body),
+      renderRulerExtra: ruler => this.renderRulerExtra(ruler)
+    });
+    this.timeline.appendTo(host);
+    this.timeline.ruler.id = "fc-ruler";
+    const corner = this.timeline.root.querySelector<HTMLElement>(".lg-track-timeline__corner");
+    if (corner) corner.innerHTML = `<span>${icon("film", 12)} Sequence</span>`;
+  }
+
   private renderTimeline() {
     const toolbar = document.querySelector<HTMLElement>("#fc-timeline-toolbar")!;
     toolbar.innerHTML = `
@@ -1395,21 +1425,100 @@ class FilmCraft {
       <button class="fc-toolbar-btn" data-action="zoom-in" title="Zoom in">${icon("zoomIn", 13)}</button>
       <button class="fc-toolbar-btn" data-action="fit" title="Fit timeline">${icon("fit", 13)}</button>
     `;
-    const content = document.querySelector<HTMLElement>("#fc-timeline-content")!;
-    const width = Math.max(900, this.project.duration * this.zoom);
-    const ticks: string[] = [];
-    for (let second = 0; second <= this.project.duration; second += 1) {
-      const major = second % 5 === 0;
-      ticks.push(
-        `<span class="fc-ruler-tick${major ? " is-major" : ""}" style="left:${second * this.zoom}px">${
-          major
-            ? `<em>${timecode(second)
-                .slice(3)
-                .replace(/:(\d+)$/, ".$1")}</em>`
-            : ""
-        }</span>`
-      );
+    if (!this.timeline) return;
+    const tracks: TrackTimelineTrack[] = this.project.tracks.map(track => ({
+      id: track.id,
+      kind: track.kind,
+      height: this.collapsedTracks.has(track.id) ? 24 : track.height,
+      className: this.collapsedTracks.has(track.id) ? "fc-track is-collapsed" : "fc-track",
+      muted: track.muted,
+      locked: track.locked,
+      data: track,
+      clips: track.clips.map(clip => ({
+        id: clip.id,
+        trackId: clip.trackId,
+        start: clip.start,
+        duration: clip.duration,
+        label: clip.name,
+        kind: clip.kind,
+        color: clip.color,
+        locked: track.locked,
+        className: `fc-clip fc-clip--${clip.kind}${clip.kind === "audio" ? " fc-clip--audio" : ""}`,
+        data: clip
+      }))
+    }));
+    this.timeline.setTracks(tracks);
+    this.timeline.setDuration(this.project.duration);
+    this.timeline.setZoom(this.zoom);
+    this.timeline.root.style.setProperty("--lg-track-timeline-second", `${this.zoom}px`);
+    this.timeline.setTime(this.time, { emit: false, raw: true });
+    this.timeline.select(this.selectedClip);
+    this.updateTimeUi();
+    this.updateMeters();
+  }
+
+  private renderTrackHeader(track: TrackTimelineTrack, slot: HTMLElement) {
+    const source = track.data as Track;
+    const collapsed = this.collapsedTracks.has(source.id);
+    const controls =
+      source.kind === "video"
+        ? `<button class="fc-track-btn${source.muted ? " is-on" : ""}" data-action="toggle-eye" data-track-id="${
+            source.id
+          }" title="Toggle output">${icon(source.muted ? "eyeOff" : "eye", 13)}</button>
+           <button class="fc-track-btn${source.locked ? " is-on" : ""}" data-action="toggle-lock" data-track-id="${
+            source.id
+          }" title="Lock">${icon(source.locked ? "lock" : "unlock", 12)}</button>`
+        : `<button class="fc-track-btn${source.muted ? " is-on" : ""}" data-action="toggle-mute" data-track-id="${
+            source.id
+          }" title="Mute">M</button>
+           <button class="fc-track-btn${source.solo ? " is-on" : ""}" data-action="toggle-solo" data-track-id="${
+            source.id
+          }" title="Solo">S</button>
+           <button class="fc-track-btn${source.locked ? " is-on" : ""}" data-action="toggle-lock" data-track-id="${
+            source.id
+          }" title="Lock">${icon(source.locked ? "lock" : "unlock", 12)}</button>`;
+    slot.innerHTML = `<button class="fc-track-expand" data-action="toggle-track" data-track-id="${
+      source.id
+    }">${icon(collapsed ? "chevronRight" : "chevronDown", 11)}</button>
+      <span class="fc-track-badge">${source.id}</span>
+      <span class="fc-track-name">${source.name}</span>
+      <span class="fc-spacer"></span>
+      ${controls}`;
+  }
+
+  private renderClip(clip: TrackTimelineClip, body: HTMLElement) {
+    const source = clip.data as Clip;
+    const media = mediaById(this.project, source.mediaId);
+    const thumb = media ? mediaThumbnail(media) : "";
+    const audio = source.kind === "audio";
+    const image = audio
+      ? waveformDataUrl((media?.id.length ?? 3) * 23, source.trackId === "A2" ? "#9ccf61" : "#79c4fa")
+      : source.kind === "title"
+      ? ""
+      : thumb;
+    const element = body.parentElement;
+    if (element) {
+      element.style.setProperty("--clip-color", source.color);
+      element.style.backgroundImage = image ? `url(${image})` : "";
     }
+    const keyframes = Object.entries(source.keyframes)
+      .flatMap(([property, frames]) => (property === "scale" ? frames : []))
+      .map(
+        frame =>
+          `<span class="fc-keyframe-dot" style="left:${Math.max(
+            2,
+            Math.min(source.duration * this.zoom - 4, frame.time * this.zoom)
+          )}px"></span>`
+      )
+      .join("");
+    body.innerHTML = `<span class="fc-clip-shade"></span>
+      <span class="fc-clip-name">${source.name}</span>
+      <span class="fc-trim fc-trim--start" data-trim="start"></span>
+      <span class="fc-trim fc-trim--end" data-trim="end"></span>
+      ${keyframes}`;
+  }
+
+  private renderRulerExtra(host: HTMLElement) {
     const markers = this.project.markers
       .map(
         marker =>
@@ -1418,104 +1527,10 @@ class FilmCraft {
           }px;--marker-color:${marker.color}" title="${marker.label}"></button>`
       )
       .join("");
-    const trackRows = this.project.tracks.map(track => this.trackRow(track)).join("");
-    content.style.width = `${width + 150}px`;
-    content.innerHTML = `
-      <div class="fc-ruler-row">
-        <div class="fc-ruler-corner"><span>${icon("film", 12)} Sequence</span></div>
-        <div class="fc-ruler" id="fc-ruler" style="width:${width}px">
-          ${ticks.join("")}
-          ${markers}
-          <div class="fc-inout" style="left:${this.inPoint * this.zoom}px;width:${Math.max(
+    host.innerHTML = `${markers}<div class="fc-inout" style="left:${this.inPoint * this.zoom}px;width:${Math.max(
       0,
       (this.outPoint - this.inPoint) * this.zoom
-    )}px"></div>
-        </div>
-      </div>
-      <div class="fc-tracks" id="fc-tracks">${trackRows}</div>
-      <div class="fc-playhead" id="fc-playhead" style="left:${150 + this.time * this.zoom}px">
-        <span class="fc-playhead-head"></span>
-      </div>`;
-    this.updateTimeUi();
-    this.updateMeters();
-  }
-
-  private trackRow(track: Track): string {
-    const collapsed = this.collapsedTracks.has(track.id);
-    const height = collapsed ? 24 : track.height;
-    const controls =
-      track.kind === "video"
-        ? `<button class="fc-track-btn${track.muted ? " is-on" : ""}" data-action="toggle-eye" data-track-id="${
-            track.id
-          }" title="Toggle output">${icon(track.muted ? "eyeOff" : "eye", 13)}</button>
-           <button class="fc-track-btn${track.locked ? " is-on" : ""}" data-action="toggle-lock" data-track-id="${
-            track.id
-          }" title="Lock">${icon(track.locked ? "lock" : "unlock", 12)}</button>`
-        : `<button class="fc-track-btn${track.muted ? " is-on" : ""}" data-action="toggle-mute" data-track-id="${
-            track.id
-          }" title="Mute">M</button>
-           <button class="fc-track-btn${track.solo ? " is-on" : ""}" data-action="toggle-solo" data-track-id="${
-            track.id
-          }" title="Solo">S</button>
-           <button class="fc-track-btn${track.locked ? " is-on" : ""}" data-action="toggle-lock" data-track-id="${
-            track.id
-          }" title="Lock">${icon(track.locked ? "lock" : "unlock", 12)}</button>`;
-    return `<div class="fc-track${collapsed ? " is-collapsed" : ""}" data-track-id="${track.id}">
-      <div class="fc-track-head" style="height:${height}px">
-        <button class="fc-track-expand" data-action="toggle-track" data-track-id="${track.id}">${icon(
-      collapsed ? "chevronRight" : "chevronDown",
-      11
-    )}</button>
-        <span class="fc-track-badge">${track.id}</span>
-        <span class="fc-track-name">${track.name}</span>
-        <span class="fc-spacer"></span>
-        ${controls}
-      </div>
-      <div class="fc-track-lane" data-track-id="${track.id}" style="height:${height}px;width:${Math.max(
-      900,
-      this.project.duration * this.zoom
-    )}px;--fc-second:${this.zoom}px">
-        ${track.clips.map(clip => this.clipBlock(clip)).join("")}
-      </div>
-    </div>`;
-  }
-
-  private clipBlock(clip: Clip): string {
-    const media = mediaById(this.project, clip.mediaId);
-    const thumb = media ? mediaThumbnail(media) : "";
-    const audio = clip.kind === "audio";
-    const bg = audio
-      ? `background-image:url(${waveformDataUrl(
-          (media?.id.length ?? 3) * 23,
-          clip.trackId === "A2" ? "#9ccf61" : "#79c4fa"
-        )})`
-      : clip.kind === "title"
-      ? ""
-      : thumb
-      ? `background-image:url(${thumb})`
-      : "";
-    const keyframes = Object.entries(clip.keyframes)
-      .flatMap(([property, frames]) => (property === "scale" ? frames : []))
-      .map(
-        frame =>
-          `<span class="fc-keyframe-dot" style="left:${Math.max(
-            2,
-            Math.min(clip.duration * this.zoom - 4, frame.time * this.zoom)
-          )}px"></span>`
-      )
-      .join("");
-    return `<div class="fc-clip fc-clip--${clip.kind}${audio ? " fc-clip--audio" : ""}${
-      this.selectedClip === clip.id ? " is-selected" : ""
-    }" data-clip-id="${clip.id}" style="left:${clip.start * this.zoom}px;width:${Math.max(
-      8,
-      clip.duration * this.zoom
-    )}px;--clip-color:${clip.color};${bg}" title="${clip.name}">
-      <span class="fc-clip-shade"></span>
-      <span class="fc-clip-name">${clip.name}</span>
-      <span class="fc-trim fc-trim--start" data-trim="start"></span>
-      <span class="fc-trim fc-trim--end" data-trim="end"></span>
-      ${keyframes}
-    </div>`;
+    )}px"></div>`;
   }
 
   private renderTransport() {
@@ -1897,8 +1912,8 @@ class FilmCraft {
     if (target.closest("input, button, select, textarea")) return;
     if (this.splitterStart) return;
     if (target.closest("#fc-hsplitter")) return;
-    if (this.tool === "hand" && target.closest(".fc-timeline-scroll")) {
-      const scroll = document.querySelector<HTMLElement>("#fc-timeline-scroll")!;
+    if (this.tool === "hand" && target.closest(".lg-track-timeline__scroll")) {
+      const scroll = document.querySelector<HTMLElement>(".lg-track-timeline__scroll")!;
       this.drag = {
         mode: "pan",
         startX: event.clientX,
@@ -1912,12 +1927,12 @@ class FilmCraft {
       event.preventDefault();
       return;
     }
-    if (this.tool === "zoom" && target.closest(".fc-timeline-scroll")) {
+    if (this.tool === "zoom" && target.closest(".lg-track-timeline__scroll")) {
       this.zoom = clamp(this.zoom + (event.altKey ? -4 : 4), 14, 80);
       this.renderTimeline();
       return;
     }
-    if (this.tool === "title" && (target.closest("#fc-ruler") || target.closest(".fc-track-lane"))) {
+    if (this.tool === "title" && (target.closest("#fc-ruler") || target.closest(".lg-track-timeline__lane"))) {
       this.addTitleAt(this.timeFromClientX(event.clientX));
       event.preventDefault();
       return;
@@ -1933,7 +1948,7 @@ class FilmCraft {
     }
     const clipElement = target.closest<HTMLElement>("[data-clip-id]");
     if (!clipElement) {
-      if (this.tool === "title" && target.closest(".fc-track-lane")) {
+      if (this.tool === "title" && target.closest(".lg-track-timeline__lane")) {
         this.addTitleAt(this.timeFromClientX(event.clientX));
         event.preventDefault();
       }
@@ -1941,7 +1956,13 @@ class FilmCraft {
     }
     const clip = findClip(this.project, clipElement.dataset.clipId ?? "");
     if (!clip) return;
-    const trim = target.closest<HTMLElement>("[data-trim]");
+    const rect = clipElement.getBoundingClientRect();
+    const trim =
+      event.clientX - rect.left < 7
+        ? { dataset: { trim: "start" } }
+        : rect.right - event.clientX < 7
+        ? { dataset: { trim: "end" } }
+        : null;
     if (this.tool === "title") {
       this.addTitleAt(this.timeFromClientX(event.clientX));
       event.preventDefault();
@@ -1990,7 +2011,7 @@ class FilmCraft {
       return;
     }
     if (this.drag.mode === "pan") {
-      const scroll = document.querySelector<HTMLElement>("#fc-timeline-scroll");
+      const scroll = document.querySelector<HTMLElement>(".lg-track-timeline__scroll");
       if (scroll) scroll.scrollLeft = this.drag.scrollLeft - (event.clientX - this.drag.startX);
       return;
     }
@@ -2047,9 +2068,8 @@ class FilmCraft {
   };
 
   private timeFromClientX(clientX: number): number {
-    const content = document.querySelector<HTMLElement>("#fc-timeline-content")!;
-    const rect = content.getBoundingClientRect();
-    return clamp((clientX - rect.left - 150) / this.zoom, 0, this.project.duration);
+    if (!this.timeline) return 0;
+    return clamp(this.timeline.timeFromClientX(clientX), 0, this.project.duration);
   }
 
   private snapTime(time: number, clip: Clip): number {

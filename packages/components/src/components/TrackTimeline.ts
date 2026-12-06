@@ -75,6 +75,8 @@ export interface TrackTimelineOptions {
   followPlayhead?: boolean;
   /** 片段最短时长（秒），默认 0.1 */
   minClipDuration?: number;
+  /** 是否响应指针与键盘交互，默认 true；传 false 只负责渲染，交互交给应用（只读预览 / 自定义编辑器） */
+  interactive?: boolean;
   /** 应用接管片段内容 */
   renderClip?: (clip: TrackTimelineClip, host: HTMLElement, timeline: TrackTimeline) => void;
   /** 应用接管轨道头内容 */
@@ -177,7 +179,7 @@ export class TrackTimeline extends EventMitter {
     this.root.className = ["lg-track-timeline", options.className].filter(Boolean).join(" ");
     this.root.tabIndex = 0;
     this.root.dataset.playing = "false";
-    this.root.addEventListener("keydown", this.handleKeyDown);
+    if (options.interactive !== false) this.root.addEventListener("keydown", this.handleKeyDown);
 
     this.scroll = document.createElement("div");
     this.scroll.className = "lg-track-timeline__scroll";
@@ -194,7 +196,7 @@ export class TrackTimeline extends EventMitter {
     this.ruler.className = "lg-track-timeline__ruler";
     this.ruler.style.left = `${this.headerWidth()}px`;
     this.ruler.style.width = `${this.timelineWidth()}px`;
-    this.ruler.addEventListener("pointerdown", this.handleRulerPointerDown);
+    if (options.interactive !== false) this.ruler.addEventListener("pointerdown", this.handleRulerPointerDown);
     if (options.showRuler === false) rulerRow.style.display = "none";
     rulerRow.append(corner, this.ruler);
 
@@ -207,7 +209,7 @@ export class TrackTimeline extends EventMitter {
     this.playhead = document.createElement("div");
     this.playhead.className = "lg-track-timeline__playhead";
     this.playhead.innerHTML = '<span class="lg-track-timeline__playhead-head"></span>';
-    this.playhead.addEventListener("pointerdown", this.handlePlayheadPointerDown);
+    if (options.interactive !== false) this.playhead.addEventListener("pointerdown", this.handlePlayheadPointerDown);
     this.content.append(this.playhead);
 
     this.scroll.append(this.content);
@@ -568,10 +570,12 @@ export class TrackTimeline extends EventMitter {
         this.options.renderTrackHeader(track, slot, this);
         head.append(slot);
       }
-      head.addEventListener("pointerdown", () => {
-        this.emit("selecttrack", track);
-        this.options.onSelectTrack?.(track, this);
-      });
+      if (this.options.interactive !== false) {
+        head.addEventListener("pointerdown", () => {
+          this.emit("selecttrack", track);
+          this.options.onSelectTrack?.(track, this);
+        });
+      }
       row.append(head);
     }
 
@@ -581,13 +585,15 @@ export class TrackTimeline extends EventMitter {
     lane.style.width = `${this.timelineWidth()}px`;
     lane.style.height = `${height}px`;
     lane.dataset.trackId = track.id;
-    lane.addEventListener("pointerdown", event => {
-      if (event.target !== lane) return;
-      const time = this.timeAt(event.clientX);
-      this.setTime(time);
-      this.emit("trackclick", { track, time });
-      this.options.onTrackClick?.(track, time, this);
-    });
+    if (this.options.interactive !== false) {
+      lane.addEventListener("pointerdown", event => {
+        if (event.target !== lane) return;
+        const time = this.timeAt(event.clientX);
+        this.setTime(time);
+        this.emit("trackclick", { track, time });
+        this.options.onTrackClick?.(track, time, this);
+      });
+    }
 
     for (const clip of track.clips) lane.append(this.renderClip(clip, track));
     row.append(lane);
@@ -610,19 +616,21 @@ export class TrackTimeline extends EventMitter {
 
     const body = document.createElement("span");
     body.className = "lg-track-timeline__clip-body";
+    element.append(body);
     if (this.options.renderClip) this.options.renderClip(clip, body, this);
     else if (clip.content !== undefined) body.innerHTML = clip.content;
     else if (clip.label) body.textContent = clip.label;
-    element.append(body);
 
     // 锁定轨道上的片段仍可选中，只是不能拖
-    element.addEventListener("pointerdown", () => this.select(clip));
-    const draggable = clip.draggable !== false && !clip.locked && !track.locked;
-    if (draggable) {
-      element.classList.add("is-draggable");
-      element.addEventListener("pointerdown", event => this.beginDrag(event, clip, track, "move", element));
-      element.append(this.renderHandle("start", clip, track, element));
-      element.append(this.renderHandle("end", clip, track, element));
+    if (this.options.interactive !== false) {
+      element.addEventListener("pointerdown", () => this.select(clip));
+      const draggable = clip.draggable !== false && !clip.locked && !track.locked;
+      if (draggable) {
+        element.classList.add("is-draggable");
+        element.addEventListener("pointerdown", event => this.beginDrag(event, clip, track, "move", element));
+        element.append(this.renderHandle("start", clip, track, element));
+        element.append(this.renderHandle("end", clip, track, element));
+      }
     }
     return element;
   }
