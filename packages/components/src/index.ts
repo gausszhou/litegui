@@ -76,6 +76,8 @@ export type {
   TrackTimelineTrack
 } from "./components/TrackTimeline";
 export { Ruler, formatRulerValue } from "./components/Ruler";
+export { ScopeView } from "./components/ScopeView";
+export type { ScopeViewMode, ScopeViewOptions, ScopeViewSource } from "./components/ScopeView";
 export type {
   RulerOptions,
   RulerOrientation,

@@ -26,4 +26,4 @@ P0 新增的 `Toast`、`Popover`、`PopupMenu`、`Modal`、`NumberField`、`Slid
 `Tree` 自 1.2 起为稳定组件（去掉 `@ts-nocheck`、纳入覆盖率与单元测试）。
 
 P1 新增的 `PropertyPanel`、`ColorPicker` / `SwatchGrid`、`Toolbar` v2、`Outliner`、`CanvasViewport`、
-`CurveEditor`、`RibbonGroup`、`DockPanel`、`MenuBar`、`CommandPalette`、`TrackTimeline`、`NodeGraph`、`MediaGrid` / `ThumbnailStrip` 同为稳定 API；`ImageEditor` 的视图逻辑已改为 `CanvasViewport` 的薄封装，公开 API 不变。
+`CurveEditor`、`RibbonGroup`、`DockPanel`、`MenuBar`、`CommandPalette`、`TrackTimeline`、`ScopeView`、`NodeGraph`、`MediaGrid` / `ThumbnailStrip` 同为稳定 API；`ImageEditor` 的视图逻辑已改为 `CanvasViewport` 的薄封装，公开 API 不变。

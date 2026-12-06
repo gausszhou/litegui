@@ -1,0 +1,30 @@
+/* ScopeView — 视频示波器（波形 / 矢量 / 直方图）。
+ * BEM: .lg-scope、__canvas、__label
+ */
+
+.lg-scope {
+	position: relative;
+	display: block;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	background: var(--lg-scope-bg, #050805);
+}
+
+.lg-scope__canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.lg-scope__label {
+	position: absolute;
+	top: 4px;
+	left: 6px;
+	z-index: 1;
+	color: var(--lg-scope-label, rgba(150, 255, 150, 0.6));
+	font-size: 9px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	pointer-events: none;
+}
