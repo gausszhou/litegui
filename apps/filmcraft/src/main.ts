@@ -5,6 +5,7 @@ import {
   Container,
   HeaderBar,
   PopupMenu,
+  ScopeView,
   ToastHost,
   TrackTimeline,
   type PopupMenuItem,
@@ -12,7 +13,6 @@ import {
   type TrackTimelineTrack
 } from "@gausszhou/litegui-components";
 import { icon } from "./icons";
-import { drawVectorscope, drawWaveform } from "./scopes";
 import {
   COLOR_PRESETS,
   DEFAULT_GRADE,
@@ -185,6 +185,8 @@ class FilmCraft {
   private importInput!: HTMLInputElement;
   private programCanvas!: HTMLCanvasElement;
   private timeline!: TrackTimeline;
+  private waveformScope: ScopeView | null = null;
+  private vectorScope: ScopeView | null = null;
   private topbar!: HeaderBar;
   private lastFrame = performance.now();
   private exportTimer = 0;
@@ -657,13 +659,50 @@ class FilmCraft {
   private renderProgramView() {
     renderProgram(this.programCanvas, this.project, this.time, this.grade, this.sources);
     if (this.workspace === "color") {
-      const waveform = document.querySelector<HTMLCanvasElement>("#fc-waveform");
-      const vector = document.querySelector<HTMLCanvasElement>("#fc-vector");
-      if (waveform) drawWaveform(waveform, this.programCanvas);
-      if (vector) drawVectorscope(vector, this.programCanvas);
+      this.syncScopes();
       const graph = document.querySelector<HTMLCanvasElement>("#fc-graph");
       if (graph) this.drawGraph(graph);
+    } else {
+      this.destroyScopes();
     }
+  }
+
+  /** 把示波器面板里的宿主挂上 ScopeView；面板重建或离开 color 工作区时释放。 */
+  private syncScopes() {
+    this.syncScope("waveform", document.querySelector<HTMLElement>("#fc-waveform"));
+    this.syncScope("vector", document.querySelector<HTMLElement>("#fc-vector"));
+  }
+
+  private syncScope(kind: "waveform" | "vector", host: HTMLElement | null) {
+    const current = kind === "waveform" ? this.waveformScope : this.vectorScope;
+    if (!host) {
+      current?.destroy();
+      if (kind === "waveform") this.waveformScope = null;
+      else this.vectorScope = null;
+      return;
+    }
+    if (current && current.root.parentElement === host) {
+      current.setSource(this.programCanvas);
+      return;
+    }
+    current?.destroy();
+    const scope = new ScopeView({
+      id: kind === "waveform" ? "fc-waveform-view" : "fc-vector-view",
+      className: "fc-scope-view",
+      mode: kind === "waveform" ? "waveform" : "vectorscope",
+      source: this.programCanvas,
+      pixelStep: 3
+    });
+    scope.appendTo(host);
+    if (kind === "waveform") this.waveformScope = scope;
+    else this.vectorScope = scope;
+  }
+
+  private destroyScopes() {
+    this.waveformScope?.destroy();
+    this.vectorScope?.destroy();
+    this.waveformScope = null;
+    this.vectorScope = null;
   }
 
   private selectClip(id: string | null) {
@@ -1004,11 +1043,11 @@ class FilmCraft {
     return `<div class="fc-scopes">
       <div class="fc-scope">
         <div class="fc-scope-head"><span>Waveform</span><span class="fc-scope-label">YUV · 0–100</span></div>
-        <canvas id="fc-waveform" width="300" height="430"></canvas>
+        <div class="fc-scope-canvas" id="fc-waveform"></div>
       </div>
       <div class="fc-scope fc-scope--vector">
         <div class="fc-scope-head"><span>Vectorscope</span><span class="fc-scope-label">Hue / Sat</span></div>
-        <canvas id="fc-vector" width="300" height="300"></canvas>
+        <div class="fc-scope-canvas" id="fc-vector"></div>
       </div>
     </div>`;
   }

@@ -110,6 +110,8 @@ test("color workspace exposes scopes and lumetri controls", async ({ page }) => 
   await expect(page.locator("#fc-left-tabs")).toContainText("Lumetri Scopes");
   await expect(page.locator("#fc-waveform")).toBeVisible();
   await expect(page.locator("#fc-vector")).toBeVisible();
+  await expect(page.locator("#fc-waveform .lg-scope__canvas")).toBeVisible();
+  await expect(page.locator("#fc-vector .lg-scope__canvas")).toBeVisible();
   await expect(page.locator("#fc-right-tabs")).toContainText("Lumetri Color");
 
   const exposure = page.locator('[data-grade="exposure"]');

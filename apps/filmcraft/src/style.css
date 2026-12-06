@@ -943,8 +943,22 @@ button {
 }
 
 .fc-scope {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   border: 1px solid #2d2d2d;
   background: #080808;
+}
+
+.fc-scope-canvas {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.fc-scope-canvas .lg-scope {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .fc-scope--vector {
@@ -968,11 +982,7 @@ button {
   font-size: 9px;
 }
 
-.fc-scope canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-}
+
 
 /* ------------------------------------------------------------------ */
 /* Properties / Lumetri                                                */
