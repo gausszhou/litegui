@@ -609,13 +609,15 @@ shells/                    # build.sh、gh-pages.sh
 
 - [x] `TrackTimeline`（多轨 + 区间 + 缩放，`Timeline` 成为单轨特例）——2026-12-05 完成组件；
   2026-12-06 新增 `interactive: false` 只读模式并完成 **filmcraft** 迁移（自定义拖拽工具保留在应用侧，
-  时间轴渲染 / 标尺 / 播放头 / 缩放交给组件）；soundcraft 迁移待做（需要 automation / fade 渲染）
+  时间轴渲染 / 标尺 / 播放头 / 缩放交给组件）；soundcraft 是 DAW 多行标尺 + automation lane + MIDI 编辑器，
+  与 TrackTimeline 的单标尺模型不匹配，保留自定义时间轴、不迁移（需要只读预览时可复用 `interactive: false`）
 - [x] `NodeGraph`（`NodeEditor` v2：pan/zoom/grid + 节点渲染器 + 右键/搜索）——2026-12-05 完成组件、
   19 条单元测试与文档页；2026-12-06 blender 三处节点工作区迁移完成（Shading / Compositing / Geometry Nodes），
   `NodeEditor` 组件保留、暂无应用使用
 - [x] `MediaGrid` / `ThumbnailStrip`（素材箱与胶片条：多选、键盘导航、右键、禁用项）——2026-12-05 完成组件、
   21 条单元测试与文档页
-- `ScopeView`（直方图/波形/矢量示波器）
+- [x] `ScopeView`（直方图/波形/矢量示波器）——2026-12-06 完成组件（waveform / vectorscope / histogram、
+  DPR 自适应、`pixelStep` 采样、RGB / 亮度直方图）、4 条单元测试、文档页与 3 个 demo；filmcraft 的示波器迁移待做
 - [x] `MenuBar`（条目每次打开现算）——2026-12-04 完成组件；soundcraft、cadcraft、vectorcraft、figcraft、texturecraft、blender、photocraft、materialcraft、designcraft、anicraft 共 10 个应用迁移完毕（pdfcraft 是单个汉堡菜单，不适用）
 - [x] `CommandPalette`（子序列模糊匹配 + 命中高亮 + 键盘操作）——2026-12-05 完成组件与 anicraft 迁移
 - [x] `Ruler`（水平 / 垂直标尺：刻度、区间、指针标记、缩放与偏移）——2026-12-06 完成组件、

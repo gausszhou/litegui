@@ -20,6 +20,7 @@ const groups = [
       { name: "CommandPalette", slug: "command-palette", desc: "命令面板 / 模糊搜索" },
       { name: "TrackTimeline", slug: "track-timeline", desc: "多轨时间轴 / 缩放 / 拖拽" },
       { name: "Ruler", slug: "ruler", desc: "水平 / 垂直标尺 / 区间" },
+      { name: "ScopeView", slug: "scope-view", desc: "波形 / 矢量 / 直方图" },
       { name: "Viewport", slug: "viewport", desc: "3D 场景画布" },
       { name: "CanvasViewport", slug: "canvas-viewport", desc: "2D 画布视口" },
     ],

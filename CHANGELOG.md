@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### ScopeView 视频示波器
+
+- 新增 `ScopeView` 组件：`waveform`（亮度波形）、`vectorscope`（Cb/Cr 矢量）、`histogram`（RGB 叠加 / 亮度）三种模式；
+- `source` 支持 `HTMLCanvasElement` / `HTMLImageElement` / `ImageData`，跟随容器尺寸与 devicePixelRatio 重绘，
+  `pixelStep` 控制采样密度；颜色走 `--lg-scope-*` 变量；
+- API：`setMode` / `setSource` / `setPixelStep` / `draw` / `appendTo` / `destroy`，`draw` 事件与 `onDraw` 回调；
+- 补 4 条单元测试、文档页与波形 / 矢量 / 直方图 3 个 demo，注册到组件总览与 docs e2e。
+
 ### TrackTimeline 只读模式 + filmcraft 时间轴迁移
 
 - `TrackTimeline` 新增 `interactive` 选项（默认 `true`）：传 `false` 时不绑定标尺 / 播放头 / 轨道头 /

@@ -53,6 +53,7 @@
     "./command-palette": "./src/entries/command-palette.ts",
     "./track-timeline": "./src/entries/track-timeline.ts",
     "./ruler": "./src/entries/ruler.ts",
+    "./scope-view": "./src/entries/scope-view.ts",
     "./viewport": "./src/entries/viewport.ts",
     "./icons": "./src/entries/icons.ts",
     "./toast": "./src/entries/toast.ts",
@@ -250,6 +251,10 @@
       "./ruler": {
         "types": "./dist/types/entries/ruler.d.ts",
         "import": "./dist/entries/ruler.js"
+      },
+      "./scope-view": {
+        "types": "./dist/types/entries/scope-view.d.ts",
+        "import": "./dist/entries/scope-view.js"
       },
       "./viewport": {
         "types": "./dist/types/entries/viewport.d.ts",

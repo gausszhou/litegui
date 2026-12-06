@@ -69,6 +69,7 @@ export default defineConfig({
               { text: "CommandPalette", link: "/components/command-palette" },
               { text: "TrackTimeline", link: "/components/track-timeline" },
               { text: "Ruler", link: "/components/ruler" },
+              { text: "ScopeView", link: "/components/scope-view" },
               { text: "Viewport", link: "/components/viewport" },
               { text: "CanvasViewport", link: "/components/canvas-viewport" },
               { text: "NodeGraph", link: "/components/node-graph" },

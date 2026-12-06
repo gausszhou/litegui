@@ -45,6 +45,7 @@ const COMPONENT_PAGES = [
   "command-palette",
   "track-timeline",
   "ruler",
+  "scope-view",
   "tree"
 ];
 
