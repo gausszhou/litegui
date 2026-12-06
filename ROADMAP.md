@@ -606,7 +606,7 @@ shells/                    # build.sh、gh-pages.sh
   （`<lg-property-panel>` / `LiteGuiPropertyPanel`），2.0 可连同旧组件一起删除
 - [ ] `NodeEditor` 删除排期已定（2026-12-06）：自 1.2 废弃、2.0 移除，
   盘点与清单见 [NodeEditor 删除计划](/design/node-editor-removal)；仓库内已零应用引用
-  （blender 三处节点工作区已迁移 `NodeGraph`），elements / vue 暂无 NodeGraph 包装，建议 1.3 补
+  （blender 三处节点工作区已迁移 `NodeGraph`）；elements / vue 的 NodeGraph 包装已补（2026-12-07）
 
 ### 10.5 P2
 

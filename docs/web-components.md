@@ -79,6 +79,7 @@ import "@gausszhou/litegui-elements";
 | `<lg-timeline>`     | `start`、`end`、`frame`、`fps`、`keyframes` JSON；方法 `play()` / `pause()`          | `litegui-frame` → `{ frame }`、`litegui-play` → `{ playing }`、`litegui-range` → `{ start, end }` |
 | `<lg-toolbar>`      | `tools` JSON（`[{ id, label, icon, shortcut }]`）、`active`                          | `litegui-change` → `{ id }`                                                                   |
 | `<lg-node-editor>`  | `nodes` JSON、`links` JSON、`readonly`；方法 `select(id)`                            | `litegui-change` → `{ nodes, links }`、`litegui-select` → `{ id }`                             |
+| `<lg-node-graph>`   | JS 属性 `nodes` / `links` / `renderBody`；attribute `readonly`、`height`、`grid`、`hint`；方法 `fitView()` / `select(id)` | `litegui-change` → `{ nodes, links }`、`litegui-select` → `{ id }`、`litegui-contextmenu` → `{ node, clientX, clientY, worldX, worldY }` |
 | `<lg-text-editor>`  | `value`、`language`、`readonly`                                                      | `litegui-change` → `{ value }`、`litegui-cursor` → `{ line, column }`                          |
 | `<lg-image-editor>` | `src`、`title`、`zoom`；方法 `fit()` / `resetView()`                                 | `litegui-zoom` → `{ zoom }`                                                                   |
 | `<lg-viewport>`     | `objects` JSON、`selected`、`shading`、`overlays`、`sidebar-open`、`edit-mode`、`edit-element`、`brush`；方法 `frameAll()` / `focusSelection()` / `setView()` / `zoom()` | `litegui-select` → `{ id }`、`litegui-status` → `{ text }`、`litegui-change` → `{ objects }`、`litegui-contextmenu` → `{ x, y }`、`litegui-transform` → `{ kind, phase }` |
@@ -194,6 +195,21 @@ panel.sections = [
 panel.values = { x: 12 };
 panel.addEventListener("litegui-change", event => {
   console.log(event.detail); // { key, value, live }
+});
+```
+
+`NodeGraph` 的节点与连线同样用 JS 属性传入，节点正文可以用 `renderBody` 自定义：
+
+```ts
+const graph = document.querySelector("lg-node-graph");
+graph.nodes = [
+  { id: "source", title: "Image", x: 0, y: 0, outputs: [{ id: "out", name: "Image" }] },
+  { id: "out", title: "Output", x: 240, y: 40, inputs: [{ id: "in", name: "Image" }] }
+];
+graph.links = [{ from: "source", fromPort: "out", to: "out", toPort: "in" }];
+graph.fitView();
+graph.addEventListener("litegui-select", event => {
+  console.log(event.detail); // { id }
 });
 ```
 

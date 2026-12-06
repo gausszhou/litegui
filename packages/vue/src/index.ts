@@ -14,6 +14,7 @@ import { LiteGuiInspector } from "./components/inspector";
 import { LiteGuiLineEditor } from "./components/line-editor";
 import { LiteGuiMenu } from "./components/menu";
 import { LiteGuiNodeEditor } from "./components/node-editor";
+import { LiteGuiNodeGraph } from "./components/node-graph";
 import { LiteGuiPanel } from "./components/panel";
 import { LiteGuiPropertyPanel } from "./components/property-panel";
 import { LiteGuiList } from "./components/list";
@@ -44,6 +45,7 @@ export * from "./components/inspector";
 export * from "./components/line-editor";
 export * from "./components/menu";
 export * from "./components/node-editor";
+export * from "./components/node-graph";
 export * from "./components/panel";
 export * from "./components/property-panel";
 export * from "./components/list";
@@ -76,6 +78,7 @@ export const components: Record<string, Component> = {
   LiteGuiList,
   LiteGuiMenu,
   LiteGuiNodeEditor,
+  LiteGuiNodeGraph,
   LiteGuiPanel,
   LiteGuiPropertyPanel,
   LiteGuiSearchBox,

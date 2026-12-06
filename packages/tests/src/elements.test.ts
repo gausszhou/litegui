@@ -14,6 +14,7 @@ import {
   LiteGuiLineEditorElement,
   LiteGuiListElement,
   LiteGuiNodeEditorElement,
+  LiteGuiNodeGraphElement,
   LiteGuiPropertyPanelElement,
   LiteGuiSearchBoxElement,
   LiteGuiSliderElement,
@@ -82,7 +83,7 @@ describe("LiteGUI custom elements", () => {
 
   it("registers every entry of ELEMENT_TAGS", () => {
     const tags = Object.keys(ELEMENT_TAGS);
-    expect(tags).toHaveLength(30);
+    expect(tags).toHaveLength(31);
     for (const tag of tags) {
       expect(customElements.get(tag), tag).toBeDefined();
     }
@@ -720,6 +721,33 @@ describe("LiteGUI workspace elements", () => {
     const detail = (onChange.mock.calls[0][0] as CustomEvent).detail as { nodes: unknown[]; links: unknown[] };
     expect(detail.nodes).toHaveLength(1);
     expect(detail.links).toHaveLength(0);
+  });
+
+  it("lg-node-graph renders nodes and emits select/change", () => {
+    const graph = mount<LiteGuiNodeGraphElement>("lg-node-graph", { height: "260px" });
+    graph.nodes = [
+      { id: "a", title: "A", x: 10, y: 10, outputs: [{ id: "out", name: "Out" }] },
+      { id: "b", title: "B", x: 120, y: 10, inputs: [{ id: "in", name: "In" }] }
+    ];
+    graph.links = [{ from: "a", fromPort: "out", to: "b", toPort: "in" }];
+
+    expect(graph.shadowRoot?.querySelectorAll(".lg-node-graph__node")).toHaveLength(2);
+    expect(graph.shadowRoot?.querySelectorAll(".lg-node-graph__link")).toHaveLength(1);
+    expect(graph.shadowRoot?.querySelector<HTMLElement>(".lg-node-graph")?.style.height).toBe("260px");
+
+    const onSelect = vi.fn();
+    const onChange = vi.fn();
+    graph.addEventListener("litegui-select", onSelect);
+    graph.addEventListener("litegui-change", onChange);
+
+    graph.select("a");
+    expect((onSelect.mock.calls[0][0] as CustomEvent).detail).toEqual({ id: "a" });
+
+    graph.graph?.addNode({ id: "c", title: "C", x: 220, y: 10 });
+    const detail = (onChange.mock.calls[0][0] as CustomEvent).detail as { nodes: unknown[]; links: unknown[] };
+    expect(detail.nodes).toHaveLength(3);
+    expect(detail.links).toHaveLength(1);
+    expect(graph.nodes).toHaveLength(3);
   });
 
   it("lg-text-editor emits change/cursor and syncs language/readonly", () => {

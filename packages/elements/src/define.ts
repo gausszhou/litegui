@@ -14,6 +14,7 @@ import { LiteGuiLineEditorElement } from "./elements/line-editor";
 import { LiteGuiListElement } from "./elements/list";
 import { LiteGuiMenuElement, LiteGuiMenuItemElement } from "./elements/menu";
 import { LiteGuiNodeEditorElement } from "./elements/node-editor";
+import { LiteGuiNodeGraphElement } from "./elements/node-graph";
 import { LiteGuiPanelElement } from "./elements/panel";
 import { LiteGuiPropertyPanelElement } from "./elements/property-panel";
 import { LiteGuiSearchBoxElement } from "./elements/searchbox";
@@ -59,6 +60,7 @@ export const ELEMENT_TAGS = {
   "lg-timeline": LiteGuiTimelineElement,
   "lg-toolbar": LiteGuiToolbarElement,
   "lg-node-editor": LiteGuiNodeEditorElement,
+  "lg-node-graph": LiteGuiNodeGraphElement,
   "lg-text-editor": LiteGuiTextEditorElement,
   "lg-image-editor": LiteGuiImageEditorElement,
   "lg-viewport": LiteGuiViewportElement

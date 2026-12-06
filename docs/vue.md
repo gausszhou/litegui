@@ -345,6 +345,10 @@ ComplexList、LineEditor 和 NodeEditor：
 <LiteGuiNodeEditor :nodes="nodes" :links="links" @change="onGraphChange" @select="onNodeSelect" />
 ```
 
+```vue
+<LiteGuiNodeGraph v-model:nodes="nodes" v-model:links="links" height="320px" @change="onGraphChange" @select="onNodeSelect" />
+```
+
 ```ts
 const items = [
   { content: "Camera", enabled: true },
@@ -468,6 +472,7 @@ ContextMenu 由 `modelValue`（或 `open`）控制显隐，位置用 `x` / `y` �
 | `<LiteGuiPropertyPanel>` | `sections`、`values`、`columns`、`showFilter`、`filterPlaceholder`、`disabled` | `v-model:values`、`@change`、`@commit`、`@section-toggle` |
 | `<LiteGuiLineEditor>`  | `modelValue`、`width`、`height`、`xrange`、`yrange`                 | `v-model`、`@change`                                      |
 | `<LiteGuiNodeEditor>`  | `nodes`、`links`、`readOnly`、`height`                              | `@change` → `{ nodes, links }`、`@select`                 |
+| `<LiteGuiNodeGraph>`   | `nodes`、`links`、`readOnly`、`zoom`、`grid`、`hint`、`height`、`renderBody` | `v-model:nodes`、`v-model:links`、`@change`、`@select`、`@contextmenu`；`getInstance()` |
 | `<LiteGuiStatusBar>`   | `left`、`right`、`accent`                                           | —                                                         |
 | `<LiteGuiTextEditor>`  | `modelValue`、`language`、`readOnly`、`tabs`、`height`              | `v-model`、`@change`、`@cursor`、`@tab`、`@run`           |
 | `<LiteGuiTimeline>`    | `start`、`end`、`fps`、`frame`、`keyframes`、`height`               | `v-model:frame`、`@play`、`@range`、`@keyframe`           |
