@@ -9,7 +9,7 @@ import {
   StatusBar,
   Timeline,
   Toolbar,
-  NodeEditor,
+  NodeGraph,
   TextEditor,
   ImageEditor,
   Viewport,
@@ -193,9 +193,9 @@ let textEditor: TextEditor;
 let uvEditor: ImageEditor;
 let renderEditor: ImageEditor;
 let previewEditor: ImageEditor;
-let shadingEditor: NodeEditor;
-let compositingEditor: NodeEditor;
-let geometryEditor: NodeEditor;
+let shadingEditor: NodeGraph;
+let compositingEditor: NodeGraph;
+let geometryEditor: NodeGraph;
 
 const appEl = document.querySelector<HTMLElement>(".be-app")!;
 const workspaceEl = document.querySelector<HTMLElement>("#workspace")!;
@@ -1423,9 +1423,9 @@ const nodeGraphs: Record<string, () => { nodes: any[]; links: any[] }> = {
   })
 };
 
-shadingEditor = new NodeEditor({ id: "shading-node-editor", className: "be-node-editor" });
-compositingEditor = new NodeEditor({ id: "compositing-node-editor", className: "be-node-editor" });
-geometryEditor = new NodeEditor({ id: "geometry-node-editor", className: "be-node-editor" });
+shadingEditor = new NodeGraph({ id: "shading-node-editor", className: "be-node-graph", grid: "lines", gridSize: 20, hint: "Drag nodes · Drag a port to connect · Scroll to zoom · Drag empty space to pan" });
+compositingEditor = new NodeGraph({ id: "compositing-node-editor", className: "be-node-graph", grid: "lines", gridSize: 20, hint: "Drag nodes · Drag a port to connect · Scroll to zoom · Drag empty space to pan" });
+geometryEditor = new NodeGraph({ id: "geometry-node-editor", className: "be-node-graph", grid: "lines", gridSize: 20, hint: "Drag nodes · Drag a port to connect · Scroll to zoom · Drag empty space to pan" });
 for (const editor of [shadingEditor, compositingEditor, geometryEditor]) {
   editor.on("change", () => {
     updateNodeHeader();
@@ -1444,10 +1444,11 @@ function mountNodeEditor() {
   const editor = currentNodesEditor();
   if (!editor) return;
   slot.appendChild(editor.root);
+  // 1:1 显示，保持和迁移前一致的节点位置；刷新是为了让隐藏时算出的连线重新对齐
   requestAnimationFrame(() => editor.refresh());
 }
 
-function currentNodesEditor(): NodeEditor | null {
+function currentNodesEditor(): NodeGraph | null {
   if (currentWorkspace === "Shading") return shadingEditor;
   if (currentWorkspace === "Compositing") return compositingEditor;
   if (currentWorkspace === "Geometry Nodes") return geometryEditor;
@@ -1492,7 +1493,7 @@ function updateNodeHeader() {
   });
 }
 
-function handleNodeMenu(button: HTMLElement, editor: NodeEditor) {
+function handleNodeMenu(button: HTMLElement, editor: NodeGraph) {
   const menu = button.dataset.menu;
   if (menu === "node-add") openNodeAddMenu(editor, button);
   else if (menu === "node-select") openMenuFrom(button, [
@@ -1509,7 +1510,7 @@ function handleNodeMenu(button: HTMLElement, editor: NodeEditor) {
   ]);
 }
 
-function openNodeAddMenu(editor: NodeEditor, anchor: HTMLElement) {
+function openNodeAddMenu(editor: NodeGraph, anchor: HTMLElement) {
   const labels = currentWorkspace === "Shading"
     ? ["Noise Texture", "Color Ramp", "Principled BSDF", "Material Output"]
     : currentWorkspace === "Compositing"
@@ -1867,7 +1868,7 @@ function openAddMenuFromShortcut() {
 window.addEventListener("keydown", (event) => {
   const target = event.target as HTMLElement;
   const inField = target.tagName === "INPUT" || target.tagName === "SELECT" || target.tagName === "TEXTAREA";
-  const inNodeEditor = Boolean(target.closest(".lg-node-editor"));
+  const inNodeEditor = Boolean(target.closest(".lg-node-graph"));
   const key = event.key.toLowerCase();
   const mod = event.ctrlKey || event.metaKey;
 

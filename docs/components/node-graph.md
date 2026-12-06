@@ -44,6 +44,7 @@ description: 节点图
 | `gridSize` | `number` | `24` | 网格间距（世界坐标） |
 | `padding` | `number` | `48` | `fitView()` 四周留白（像素） |
 | `wheelZoom` | `boolean` | `true` | 是否响应滚轮缩放 |
+| `hint` | `string \| null` | 内置提示 | 底部提示文案；传 `null` 隐藏 |
 | `readOnly` | `boolean` | `false` | 禁止拖动、连线、删除 |
 | `renderBody` | `(node, body, graph) => void` | — | 自定义节点正文；端口列固定追加在其后 |
 | `onContextMenu` | `(payload) => void` | — | 右键回调 |

@@ -61,6 +61,8 @@ export interface NodeGraphOptions {
   padding?: number;
   /** 是否允许滚轮缩放，默认 `true`。 */
   wheelZoom?: boolean;
+  /** 底部提示文案；传 `null` 隐藏。默认「拖动节点 · 拖端口连线 · 滚轮缩放 · 空白处拖动平移」。 */
+  hint?: string | null;
   /** 自定义节点正文；端口列仍由组件维护，追加在正文之后。 */
   renderBody?: (node: NodeGraphNode, body: HTMLElement, graph: NodeGraph) => void;
   onContextMenu?: (payload: NodeGraphContextMenuPayload) => void;
@@ -210,7 +212,10 @@ export class NodeGraph extends EventMitter {
 
     const hint = document.createElement("div");
     hint.className = "lg-node-graph__hint";
-    hint.textContent = "拖动节点 · 拖端口连线 · 滚轮缩放 · 空白处拖动平移";
+    const hintText =
+      options.hint === undefined ? "拖动节点 · 拖端口连线 · 滚轮缩放 · 空白处拖动平移" : options.hint;
+    if (hintText) hint.textContent = hintText;
+    else hint.hidden = true;
 
     this.stage.append(this.svg, this.nodesLayer);
     this.root.append(this.grid, this.stage, hint);

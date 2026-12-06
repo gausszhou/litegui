@@ -84,8 +84,8 @@ test("blender every workspace has an interactive editor surface", async ({ page 
   await openWorkspace(page, "Shading");
   await expect(page.locator("#nodes-region")).toBeVisible();
   await expect(page.locator("#shading-node-editor")).toBeVisible();
-  await expect(page.locator("#shading-node-editor .lg-node-editor__node")).toHaveCount(4);
-  await expect(page.locator("#shading-node-editor .lg-node-editor__link")).toHaveCount(3);
+  await expect(page.locator("#shading-node-editor .lg-node-graph__node")).toHaveCount(4);
+  await expect(page.locator("#shading-node-editor .lg-node-graph__link")).toHaveCount(3);
 
   await openWorkspace(page, "Animation");
   const timelineBox = await page.locator(".be-timeline-slot").boundingBox();
@@ -98,12 +98,12 @@ test("blender every workspace has an interactive editor surface", async ({ page 
   await expect(page.locator("#viewport-region")).toBeHidden();
 
   await openWorkspace(page, "Compositing");
-  await expect(page.locator("#compositing-node-editor .lg-node-editor__node")).toHaveCount(3);
+  await expect(page.locator("#compositing-node-editor .lg-node-graph__node")).toHaveCount(3);
   await expect(page.locator("#preview-region")).toBeVisible();
   await expect(page.locator("#preview-editor")).toBeVisible();
 
   await openWorkspace(page, "Geometry Nodes");
-  await expect(page.locator("#geometry-node-editor .lg-node-editor__node")).toHaveCount(4);
+  await expect(page.locator("#geometry-node-editor .lg-node-graph__node")).toHaveCount(4);
   await expect(page.locator("#viewport-region")).toBeVisible();
 
   await openWorkspace(page, "Texture Paint");
@@ -239,21 +239,21 @@ test("blender node editor supports dragging, linking and node creation", async (
   await page.goto(BLENDER_URL);
   await openWorkspace(page, "Shading");
 
-  const nodes = page.locator("#shading-node-editor .lg-node-editor__node");
+  const nodes = page.locator("#shading-node-editor .lg-node-graph__node");
   await expect(nodes).toHaveCount(4);
 
-  const noiseHeader = page.locator('.lg-node-editor__node[data-node-id="noise"] .lg-node-editor__node-header');
+  const noiseHeader = page.locator('.lg-node-graph__node[data-node-id="noise"] .lg-node-graph__node-header');
   const noiseBox = await noiseHeader.boundingBox();
   if (!noiseBox) throw new Error("noise node missing");
   await page.mouse.move(noiseBox.x + noiseBox.width / 2, noiseBox.y + noiseBox.height / 2);
   await page.mouse.down();
   await page.mouse.move(noiseBox.x + noiseBox.width / 2 + 40, noiseBox.y + noiseBox.height / 2 + 16, { steps: 5 });
   await page.mouse.up();
-  const movedLeft = await page.locator('.lg-node-editor__node[data-node-id="noise"]').evaluate((el) => (el as HTMLElement).style.left);
+  const movedLeft = await page.locator('.lg-node-graph__node[data-node-id="noise"]').evaluate((el) => (el as HTMLElement).style.left);
   expect(Number.parseFloat(movedLeft)).toBeGreaterThan(20);
 
-  const source = page.locator('.lg-node-editor__port[data-node="noise"][data-port="color"][data-kind="output"] .lg-node-editor__dot');
-  const target = page.locator('.lg-node-editor__port[data-node="principled"][data-port="rough"][data-kind="input"] .lg-node-editor__dot');
+  const source = page.locator('.lg-node-graph__port[data-node="noise"][data-port="color"][data-kind="output"] .lg-node-graph__dot');
+  const target = page.locator('.lg-node-graph__port[data-node="principled"][data-port="rough"][data-kind="input"] .lg-node-graph__dot');
   const sourceBox = await source.boundingBox();
   const targetBox = await target.boundingBox();
   if (!sourceBox || !targetBox) throw new Error("ports missing");
@@ -261,14 +261,14 @@ test("blender node editor supports dragging, linking and node creation", async (
   await page.mouse.down();
   await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, { steps: 6 });
   await page.mouse.up();
-  await expect(page.locator("#shading-node-editor .lg-node-editor__link")).toHaveCount(4);
+  await expect(page.locator("#shading-node-editor .lg-node-graph__link")).toHaveCount(4);
 
   await page.locator("#nodes-header", { hasText: "Add Node" }).getByRole("button", { name: "Add Node" }).click();
   await page.locator(".lg-popup-menu__item", { hasText: "Noise Texture" }).first().click();
   await expect(nodes).toHaveCount(5);
   await expect(page.locator("#status-left")).toContainText("Added node");
 
-  const addedNode = nodes.last().locator(".lg-node-editor__node-header");
+  const addedNode = nodes.last().locator(".lg-node-graph__node-header");
   await addedNode.click();
   await page.keyboard.press("Delete");
   await expect(nodes).toHaveCount(4);
