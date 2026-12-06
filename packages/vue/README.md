@@ -34,6 +34,7 @@ import { LiteGuiButton, LiteGuiCheckbox } from "@gausszhou/litegui-vue";
 | `<LiteGuiPanel>`    | `title`、`height`、`closable`                        | `@close`，默认插槽            |
 | `<LiteGuiDialog>`   | `modelValue`、`title`、`width`、`height`、`closable` | `v-model`、`@close`，默认插槽 |
 | `<LiteGuiMenu>`     | `items`（嵌套 `{ label, children, disabled }`）      | `@select` → `{ label, path }` |
+| `<LiteGuiPropertyPanel>` | `sections`、`values`、`columns`、`showFilter` | `v-model:values`、`@change`、`@commit`、`@section-toggle` |
 
 ```vue
 <script setup lang="ts">

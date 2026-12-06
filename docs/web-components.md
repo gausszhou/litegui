@@ -55,6 +55,7 @@ import "@gausszhou/litegui-elements";
 | `<lg-complex-list>` | `items` JSON（`{ id, name, enabled, removable }`）、`height`                    | `litegui-select` → `{ value, item }`、`litegui-toggle` → `{ value, enabled, item }`、`litegui-remove` → `{ value, item }` |
 | `<lg-tree>`         | `data` JSON（`{ id, content, children }`）、`height`、`allow-rename`            | `litegui-select` → `{ id }`                                                                               |
 | `<lg-inspector>`    | `items` JSON（见下文）                                                          | `litegui-change` → `{ name, value }`                                                                      |
+| `<lg-property-panel>` | JS 属性 `sections` / `values`；attribute `columns`、`show-filter`、`filter-placeholder`、`disabled` | `litegui-change` → `{ key, value, live }`、`litegui-commit` → `{ key, value }`、`litegui-section-toggle` |
 | `<lg-line-editor>`  | `value` JSON（`[[x, y], ...]` 归一化坐标）、`width`、`height`                   | `litegui-change` → `{ value }`                                                                            |
 
 ### 布局
@@ -180,6 +181,19 @@ Inspector 支持 `string` / `number` / `slider` / `checkbox` / `color` / `vector
 const inspector = document.querySelector("lg-inspector");
 inspector.addEventListener("litegui-change", event => {
   console.log(event.detail); // { name, value }
+});
+```
+
+`PropertyPanel` 的 schema 无法用 attribute 表达，通过 JS 属性传入：
+
+```ts
+const panel = document.querySelector("lg-property-panel");
+panel.sections = [
+  { title: "Transform", fields: [{ key: "x", label: "X", type: "number", value: 0 }] }
+];
+panel.values = { x: 12 };
+panel.addEventListener("litegui-change", event => {
+  console.log(event.detail); // { key, value, live }
 });
 ```
 

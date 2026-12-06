@@ -11,7 +11,7 @@ description: 把 0.2 时代的 Inspector 从 1.2.x 废弃到 2.0 移除的完整
 的右侧面板已全部迁移到 [`PropertyPanel`](/components/property-panel)，仓库内不再有应用依赖它。
 
 - 1.2.x / 1.3.x：只标记废弃、修阻塞性 bug，不新增能力；
-- 1.3.x（可选）：给 Web Components / Vue 绑定补 `PropertyPanel` 包装，降低包装层用户的迁移成本；
+- 1.3.x：已在 2026-12-06 补好 `<lg-property-panel>` / `<LiteGuiPropertyPanel>` 包装，包装层用户可直接迁移；
 - 2.0.0：删除 `Inspector`、`<lg-inspector>`、`LiteGuiInspector` 与相关文档。
 
 ## 为什么删
@@ -50,9 +50,9 @@ description: 把 0.2 时代的 Inspector 从 1.2.x 废弃到 2.0 移除的完整
 
 1. **现在（1.2.x）**：在命名导出、`./inspector` 入口、`LiteGUI.Inspector` 类型声明上标 `@deprecated`，
    文档页顶部加废弃横幅；不打印运行时警告（避免所有旧应用控制台刷屏）。
-2. **1.3.x（可选）**：`packages/elements` 与 `packages/vue` 目前没有 `PropertyPanel` 包装。如果希望包装层用户平滑迁移，
-   先补 `<lg-property-panel>` / `<LiteGuiPropertyPanel>` 薄包装，再删旧组件；否则在 2.0 迁移指南里直接给出
-   `PropertyPanel` 的用法，让用户跨过包装层。
+2. **1.3.x（已完成）**：`packages/elements` 与 `packages/vue` 已提供 `<lg-property-panel>` / `LiteGuiPropertyPanel` 薄包装
+   （JS 属性 `sections` / `values`，事件 `litegui-change` / `change` 等），包装层用户可以先迁移；
+   2.0 删除旧组件时，未迁移的用户会直接看到 `PropertyPanel` 的 API。
 3. **2.0.0**：按下方清单删除，`CHANGELOG` 标注 breaking change，`docs/migration.md` 增加 1.x → 2.0 一节。
 
 ## 删除清单（2.0）
@@ -70,7 +70,7 @@ description: 把 0.2 时代的 Inspector 从 1.2.x 废弃到 2.0 移除的完整
 
 - [ ] 删除 `packages/elements/src/elements/inspector.ts`，更新 `define.ts` 的注册表与类型导出
 - [ ] 删除 `packages/vue/src/components/inspector.ts`，更新 `packages/vue/src/index.ts`
-- [ ] 若已补 `PropertyPanel` 包装，同步更新两包的入口、类型与文档
+- [x] `PropertyPanel` 包装已补（`<lg-property-panel>` / `LiteGuiPropertyPanel`），2.0 删除时同步移除 `lg-inspector` / `LiteGuiInspector` 即可
 
 ### tests
 
@@ -104,7 +104,7 @@ pnpm size   # 记录删除前后的包体积
 | 风险 | 对策 |
 | --- | --- |
 | 第三方直接 `import { Inspector }` 或 `LiteGUI.Inspector` | 2.0 主版本 + 迁移指南 + 废弃期至少一个 minor |
-| 第三方用 `<lg-inspector>` / `LiteGuiInspector`，而包装层没有 PropertyPanel 替代 | 1.3 先补包装；否则在迁移指南里给直接使用 `PropertyPanel` 的示例 |
+| 第三方用 `<lg-inspector>` / `LiteGuiInspector` | 1.3 已补 `<lg-property-panel>` / `LiteGuiPropertyPanel`，迁移指南给出属性 / 事件对照 |
 | 文档站与 TypeDoc 的旧链接失效 | 删除时同步清交叉引用，`docs:build` + docs e2e 验证 |
 | 主题 / 样式包里的 Inspector 专属规则残留 | 删除 `@use` 后跑 `pnpm docs:styles`，grep `inspector` 检查生成 CSS |
 | 体积 / 覆盖率数字变化被误判为回归 | 用 `pnpm size` 与基线对比，在 PR 里贴出 before / after |
@@ -114,7 +114,7 @@ pnpm size   # 记录删除前后的包体积
 | 版本 | 动作 |
 | --- | --- |
 | 1.2.x（当前） | `@deprecated` 标记 + 文档横幅 + 本计划 |
-| 1.3.x（可选） | elements / vue 补 `PropertyPanel` 包装（若决定补） |
+| 1.3.x（已完成） | elements / vue 的 `PropertyPanel` 包装（2026-12-06） |
 | 2.0.0 | 按清单删除，发布 breaking change |
 
 迁移写法见[实验性组件 → 迁移到 PropertyPanel](/experimental#迁移到-propertypanel)。

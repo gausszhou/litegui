@@ -42,11 +42,11 @@ customElements.define("my-button", LiteGuiButtonElement);
 
 ## 元素
 
-已覆盖 `packages/components` 的全部组件（28 个标签）：
+已覆盖 `packages/components` 的全部组件（30 个标签）：
 
 | 分类             | 标签                                                                                                                                                                       |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 基础控件与数据   | `<lg-button>`、`<lg-checkbox>`、`<lg-slider>`、`<lg-searchbox>`、`<lg-dragger>`、`<lg-tabs>`、`<lg-list>`、`<lg-table>`、`<lg-console>`、`<lg-complex-list>`、`<lg-tree>`、`<lg-inspector>`、`<lg-line-editor>` |
+| 基础控件与数据   | `<lg-button>`、`<lg-checkbox>`、`<lg-slider>`、`<lg-searchbox>`、`<lg-dragger>`、`<lg-tabs>`、`<lg-list>`、`<lg-table>`、`<lg-console>`、`<lg-complex-list>`、`<lg-tree>`、`<lg-inspector>`、`<lg-property-panel>`、`<lg-line-editor>` |
 | 布局             | `<lg-area>`、`<lg-split>`、`<lg-box>`、`<lg-context-menu>`                                                                                                                 |
 | 面板与工作区     | `<lg-panel>`、`<lg-dialog>`、`<lg-menu>`、`<lg-menu-item>`、`<lg-header-bar>`、`<lg-status-bar>`、`<lg-timeline>`、`<lg-toolbar>`、`<lg-node-editor>`、`<lg-text-editor>`、`<lg-image-editor>` |
 
