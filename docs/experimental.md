@@ -41,6 +41,8 @@ const inspector = new LiteGUI.Inspector();
 
 ## 迁移到 PropertyPanel
 
+Web Components 与 Vue 绑定也已提供 `<lg-property-panel>` / `<LiteGuiPropertyPanel>` 薄包装。
+
 新代码请用 [`PropertyPanel`](/components/property-panel)：schema 驱动、完整类型、稳定 API，
 并自带折叠分组、条件显示、过滤、双列、复位与 change / commit 两段式语义。
 

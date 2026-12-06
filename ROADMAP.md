@@ -602,7 +602,8 @@ shells/                    # build.sh、gh-pages.sh
 - [x] figcraft 已完成（设计 17 种分区 + 原型 3 个分区 + 开发 5 个分区，油漆行、效果卡、交互卡、
   代码块、布局网格用 `custom` 字段承载）——2026-12-06
 - [ ] `Inspector` 删除排期已定（2026-12-06）：自 1.2 废弃、2.0 移除，
-  盘点与清单见 [Inspector 删除计划](/design/inspector-removal)；elements / vue 的 PropertyPanel 包装待定
+  盘点与清单见 [Inspector 删除计划](/design/inspector-removal)；elements / vue 的 `PropertyPanel` 包装已补
+  （`<lg-property-panel>` / `LiteGuiPropertyPanel`），2.0 可连同旧组件一起删除
 
 ### 10.5 P2
 

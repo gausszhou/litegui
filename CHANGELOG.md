@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### PropertyPanel 的 elements / vue 包装
+
+为 Inspector 在 2.0 移除铺路，两个包装层补上 `PropertyPanel`：
+
+- elements：新增 `<lg-property-panel>`，attribute 支持 `columns` / `show-filter` / `filter-placeholder` /
+  `disabled`，schema 与值通过 JS 属性 `sections` / `values` 传入；事件 `litegui-change`、
+  `litegui-commit`、`litegui-section-toggle`；
+- Vue：新增 `<LiteGuiPropertyPanel>`，props `sections` / `values` / `columns` / `showFilter` /
+  `filterPlaceholder` / `disabled`，支持 `v-model:values`，事件 `change` / `commit` / `section-toggle`；
+- 两个包装都暴露原生实例（`component` / `getInstance()`），属性变更时重建或就地更新；
+- 补充 elements / vue 单测（各 1 条），文档表格与 Inspector 删除计划同步更新。
+
 ### blender 节点编辑器迁移到 NodeGraph
 
 blender 的 Shading / Compositing / Geometry Nodes 三处节点工作区原来用 `NodeEditor`（无平移缩放、

@@ -14,6 +14,7 @@ import {
   LiteGuiLineEditorElement,
   LiteGuiListElement,
   LiteGuiNodeEditorElement,
+  LiteGuiPropertyPanelElement,
   LiteGuiSearchBoxElement,
   LiteGuiSliderElement,
   LiteGuiStatusBarElement,
@@ -81,7 +82,7 @@ describe("LiteGUI custom elements", () => {
 
   it("registers every entry of ELEMENT_TAGS", () => {
     const tags = Object.keys(ELEMENT_TAGS);
-    expect(tags).toHaveLength(29);
+    expect(tags).toHaveLength(30);
     for (const tag of tags) {
       expect(customElements.get(tag), tag).toBeDefined();
     }
@@ -423,6 +424,38 @@ describe("LiteGUI control elements", () => {
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect((onSelect.mock.calls[0][0] as CustomEvent).detail).toEqual({ id: "a" });
+  });
+
+  it("lg-property-panel renders sections and emits litegui-change", () => {
+    const panel = mount<LiteGuiPropertyPanelElement>("lg-property-panel", { columns: "2" });
+    panel.sections = [
+      {
+        title: "Transform",
+        fields: [{ key: "x", label: "X", type: "number", value: 1 }]
+      },
+      {
+        title: "Appearance",
+        fields: [{ key: "visible", label: "Visible", type: "toggle", value: true }]
+      }
+    ];
+
+    expect(panel.shadowRoot?.querySelectorAll(".lg-property-panel__row")).toHaveLength(2);
+    expect(panel.values).toMatchObject({ x: 1, visible: true });
+
+    const onChange = vi.fn();
+    panel.addEventListener("litegui-change", onChange);
+    const toggle = panel.shadowRoot?.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    expect(toggle).not.toBeNull();
+    if (toggle) {
+      toggle.checked = false;
+      toggle.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect((onChange.mock.calls[0][0] as CustomEvent).detail).toMatchObject({ key: "visible", value: false, live: false });
+
+    panel.values = { x: 9 };
+    expect(panel.values.x).toBe(9);
   });
 
   it("lg-inspector renders typed widgets and emits litegui-change", () => {

@@ -15,6 +15,7 @@ import { LiteGuiListElement } from "./elements/list";
 import { LiteGuiMenuElement, LiteGuiMenuItemElement } from "./elements/menu";
 import { LiteGuiNodeEditorElement } from "./elements/node-editor";
 import { LiteGuiPanelElement } from "./elements/panel";
+import { LiteGuiPropertyPanelElement } from "./elements/property-panel";
 import { LiteGuiSearchBoxElement } from "./elements/searchbox";
 import { LiteGuiSliderElement } from "./elements/slider";
 import { LiteGuiSplitElement } from "./elements/split";
@@ -49,6 +50,7 @@ export const ELEMENT_TAGS = {
   "lg-context-menu": LiteGuiContextMenuElement,
   // 面板 / 工作区
   "lg-panel": LiteGuiPanelElement,
+  "lg-property-panel": LiteGuiPropertyPanelElement,
   "lg-dialog": LiteGuiDialogElement,
   "lg-menu": LiteGuiMenuElement,
   "lg-menu-item": LiteGuiMenuItemElement,

@@ -18,6 +18,7 @@ export * from "./elements/list";
 export * from "./elements/menu";
 export * from "./elements/node-editor";
 export * from "./elements/panel";
+export * from "./elements/property-panel";
 export * from "./elements/searchbox";
 export * from "./elements/slider";
 export * from "./elements/split";

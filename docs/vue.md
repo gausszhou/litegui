@@ -302,6 +302,20 @@ const onChange = ({ name, value }: { name: string; value: unknown }) => {
 </script>
 ```
 
+`PropertyPanel` 用 schema 描述字段，值通过 `v-model:values` 双向绑定：
+
+```vue
+<LiteGuiPropertyPanel :sections="sections" v-model:values="values" @change="onChange" />
+
+<script setup lang="ts">
+const sections = [
+  { title: "Transform", fields: [{ key: "x", label: "X", type: "number", value: 0 }] }
+];
+const values = ref({ x: 12 });
+const onChange = ({ key, value }: { key: string; value: unknown }) => console.log(key, value);
+</script>
+```
+
 Tree 的 `data` 直接是嵌套对象，节点使用 `id` / `content` / `children`；选中节点时 `select` 事件收到节点的 data：
 
 ```vue
@@ -451,6 +465,7 @@ ContextMenu 由 `modelValue`（或 `open`）控制显隐，位置用 `x` / `y` �
 | `<LiteGuiHeaderBar>`   | `variant`、`title`、`height`、`left` / `center` / `right`           | `#left` / `#center` / `#right` 插槽；`setLeft`/`setRight` |
 | `<LiteGuiImageEditor>` | `src`、`title`、`zoom`、`minZoom`、`maxZoom`、`height`              | `v-model:zoom`、`@zoom`、`@source`                        |
 | `<LiteGuiInspector>`   | `items`、`width`、`height`、`full`、`nameWidth`                     | `@change` → `{ name, value }`；默认插槽                   |
+| `<LiteGuiPropertyPanel>` | `sections`、`values`、`columns`、`showFilter`、`filterPlaceholder`、`disabled` | `v-model:values`、`@change`、`@commit`、`@section-toggle` |
 | `<LiteGuiLineEditor>`  | `modelValue`、`width`、`height`、`xrange`、`yrange`                 | `v-model`、`@change`                                      |
 | `<LiteGuiNodeEditor>`  | `nodes`、`links`、`readOnly`、`height`                              | `@change` → `{ nodes, links }`、`@select`                 |
 | `<LiteGuiStatusBar>`   | `left`、`right`、`accent`                                           | —                                                         |

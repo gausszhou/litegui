@@ -20,6 +20,7 @@ import LiteGuiVue, {
   LiteGuiMenu,
   LiteGuiNodeEditor,
   LiteGuiPanel,
+  LiteGuiPropertyPanel,
   LiteGuiSearchBox,
   LiteGuiSplit,
   LiteGuiStatusBar,
@@ -66,7 +67,7 @@ describe("Vue bindings", () => {
     app.use(LiteGuiVue);
     expect(app.component("LiteGuiButton")).toBeDefined();
     expect(app.component("LiteGuiMenu")).toBeDefined();
-    expect(Object.keys(components)).toHaveLength(28);
+    expect(Object.keys(components)).toHaveLength(29);
     expect(app.component("LiteGuiNodeEditor")).toBeDefined();
     expect(app.component("LiteGuiTimeline")).toBeDefined();
     expect(app.component("LiteGuiViewport")).toBeDefined();
@@ -430,6 +431,37 @@ describe("Vue bindings", () => {
 
     await wrapper.setProps({ zoom: 3 });
     expect(instance.getZoom()).toBe(3);
+
+    wrapper.unmount();
+  });
+
+  it("LiteGuiPropertyPanel renders sections and emits change / update:values", async () => {
+    const wrapper = mount(LiteGuiPropertyPanel, {
+      props: {
+        sections: [
+          {
+            title: "Transform",
+            fields: [{ key: "x", label: "X", type: "number", value: 1 }]
+          },
+          {
+            title: "Appearance",
+            fields: [{ key: "visible", label: "Visible", type: "toggle", value: true }]
+          }
+        ],
+        values: { x: 2 }
+      }
+    });
+    await nextTick();
+
+    expect(wrapper.findAll(".lg-property-panel__row")).toHaveLength(2);
+    const toggle = wrapper.find('input[type="checkbox"]');
+    await toggle.setValue(false);
+
+    const change = wrapper.emitted("change")?.[0]?.[0] as { key: string; value: unknown } | undefined;
+    expect(change).toMatchObject({ key: "visible", value: false });
+    const values = wrapper.emitted("update:values")?.[0]?.[0] as Record<string, unknown> | undefined;
+    expect(values).toMatchObject({ visible: false });
+    expect(wrapper.emitted("commit")?.length).toBeGreaterThan(0);
 
     wrapper.unmount();
   });
