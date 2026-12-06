@@ -75,8 +75,10 @@ test("component pages follow the basic usage / per-feature / API structure", asy
     // 每个页面至少「基础用法 + 一个特性示例」
     const blocks = await page.locator(".lg-demo-block").count();
     expect(blocks, slug).toBeGreaterThanOrEqual(2);
-    // 每个示例都带可展开源码
-    await expect(page.locator(".lg-demo-code"), slug).toHaveCount(blocks);
+    // 每个示例都带可展开源码（源码与 demo 并行懒加载，用 poll 等两者都就绪）
+    await expect
+      .poll(async () => page.locator(".lg-demo-code").count(), { message: slug, timeout: 15_000 })
+      .toBe(blocks);
     // 最后有 API 分节
     await expect(page.locator("h2", { hasText: "API" }).first(), slug).toBeVisible();
   }
