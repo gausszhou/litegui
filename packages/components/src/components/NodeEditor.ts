@@ -52,6 +52,9 @@ const SVG_NS = "http://www.w3.org/2000/svg";
  *   .lg-node-editor__node | __node--selected | __node-header | __node-title
  *   .lg-node-editor__node-body | __ports | __port | __port--input | __port--output
  *   .lg-node-editor__dot | __port-name | __link | __link--temp | __hint
+ *
+ * @deprecated 计划在 2.0 移除，迁移到 `NodeGraph`（内建平移 / 缩放 / 网格，`renderBody` 自定义节点）。
+ * 盘点与删除清单见 `docs/design/node-editor-removal.md`。
  */
 export class NodeEditor extends EventMitter {
   public root: HTMLElement;

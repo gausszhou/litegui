@@ -116,6 +116,7 @@ export type {
   NodeGraphOptions,
   NodeGraphPort
 } from "./components/NodeGraph";
+// @deprecated NodeEditor 计划在 2.0 移除，迁移到 NodeGraph（docs/design/node-editor-removal.md）
 export { NodeEditor } from "./components/NodeEditor";
 export type { NodeEditorLink, NodeEditorNode, NodeEditorOptions, NodePort } from "./components/NodeEditor";
 export { StatusBar } from "./components/StatusBar";

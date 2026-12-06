@@ -16,6 +16,15 @@
 - 示波器面板重建（切标签）或离开 color 工作区时销毁实例，避免 ResizeObserver 泄漏；切回时自动重建；
 - 删除 `apps/filmcraft/src/scopes.ts`，e2e 增加 `.lg-scope__canvas` 可见性断言，filmcraft e2e 7/7。
 
+### NodeEditor 进入废弃期（计划 2.0 移除）
+
+- `NodeEditor`（v1）加 `@deprecated`，命名导出与 `./node-editor` 入口同步标注，指向 `NodeGraph`；
+  不打印运行时警告，行为不变；
+- 新增 [NodeEditor 删除计划](/design/node-editor-removal)：盘点 components / elements / vue / tests / docs
+  的引用面、`--lg-node-editor-*` token 与 `NodeGraph.scss` fallback、2.0 逐项删除清单与验收；
+- 记录唯一缺口：elements / vue 目前没有 `NodeGraph` 包装，建议 1.3 补 `<lg-node-graph>` / `LiteGuiNodeGraph`
+  后再删旧包装；blender 的 `mountNodeEditor()` 等命名是迁移残留，实际已用 `NodeGraph`。
+
 ### ScopeView 视频示波器
 
 - 新增 `ScopeView` 组件：`waveform`（亮度波形）、`vectorscope`（Cb/Cr 矢量）、`histogram`（RGB 叠加 / 亮度）三种模式；

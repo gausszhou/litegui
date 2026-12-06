@@ -154,7 +154,7 @@ container.getTheme();       // "dark"
 | `--lg-timeline-bg` / `--lg-timeline-ruler` / `--lg-timeline-line` / `--lg-timeline-text` / `--lg-timeline-key` | Timeline（canvas 会读取这些变量绘制） |
 | `--lg-text-editor-*` | TextEditor 背景、正文、行号槽、页脚、状态与选区 |
 | `--lg-image-editor-*` | ImageEditor 背景、棋盘格、空状态与按钮描边 |
-| `--lg-node-editor-*` | NodeEditor 画布、网格、连线、节点与选中态 |
+| `--lg-node-editor-*` | 已废弃：旧 NodeEditor 的 token；`NodeGraph` 仍将其作为 fallback，2.0 移除 |
 
 ## 覆盖主题
 
