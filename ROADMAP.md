@@ -617,7 +617,7 @@ shells/                    # build.sh、gh-pages.sh
 - [x] `MediaGrid` / `ThumbnailStrip`（素材箱与胶片条：多选、键盘导航、右键、禁用项）——2026-12-05 完成组件、
   21 条单元测试与文档页
 - [x] `ScopeView`（直方图/波形/矢量示波器）——2026-12-06 完成组件（waveform / vectorscope / histogram、
-  DPR 自适应、`pixelStep` 采样、RGB / 亮度直方图）、4 条单元测试、文档页与 3 个 demo；filmcraft 的示波器迁移待做
+  DPR 自适应、`pixelStep` 采样、RGB / 亮度直方图）、4 条单元测试、文档页与 3 个 demo；filmcraft 的 Waveform / Vectorscope 已迁移（每帧 `setSource(programCanvas)`）
 - [x] `MenuBar`（条目每次打开现算）——2026-12-04 完成组件；soundcraft、cadcraft、vectorcraft、figcraft、texturecraft、blender、photocraft、materialcraft、designcraft、anicraft 共 10 个应用迁移完毕（pdfcraft 是单个汉堡菜单，不适用）
 - [x] `CommandPalette`（子序列模糊匹配 + 命中高亮 + 键盘操作）——2026-12-05 完成组件与 anicraft 迁移
 - [x] `Ruler`（水平 / 垂直标尺：刻度、区间、指针标记、缩放与偏移）——2026-12-06 完成组件、

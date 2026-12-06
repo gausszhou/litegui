@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### filmcraft 示波器迁移到 ScopeView
+
+- color 工作区的 Waveform / Vectorscope 从应用内的 `scopes.ts`（直接读画布像素）改为两个 `ScopeView` 实例：
+  `mode: "waveform"` / `"vectorscope"`，`source` 每帧指向 `#fc-program`；
+- 示波器面板重建（切标签）或离开 color 工作区时销毁实例，避免 ResizeObserver 泄漏；切回时自动重建；
+- 删除 `apps/filmcraft/src/scopes.ts`，e2e 增加 `.lg-scope__canvas` 可见性断言，filmcraft e2e 7/7。
+
 ### ScopeView 视频示波器
 
 - 新增 `ScopeView` 组件：`waveform`（亮度波形）、`vectorscope`（Cb/Cr 矢量）、`histogram`（RGB 叠加 / 亮度）三种模式；
