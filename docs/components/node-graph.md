@@ -8,7 +8,10 @@ description: 节点图
 节点图（`NodeEditor` v2）：内建**平移 / 缩放 / 网格**，节点正文可以用 `renderBody` 自定义渲染，
 右键菜单与搜索只暴露数据，不绑定具体菜单实现。
 
-`NodeEditor` 仍在，API 不变；新代码建议用 `NodeGraph`。
+::: warning 旧 `NodeEditor` 已废弃
+`NodeEditor`（v1）自 1.2 起进入废弃期，计划在 2.0 移除；新代码请用 `NodeGraph`。
+盘点与删除清单见 [NodeEditor 删除计划](/design/node-editor-removal)。
+:::
 
 ## 基础用法
 

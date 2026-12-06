@@ -138,6 +138,7 @@ export default defineConfig({
           { text: "实验性组件", link: "/experimental" },
           { text: "组件文档结构", link: "/design/component-docs" },
           { text: "Inspector 删除计划", link: "/design/inspector-removal" },
+          { text: "NodeEditor 删除计划", link: "/design/node-editor-removal" },
           { text: "API 参考", link: "/api/" },
           { text: "API 稳定性", link: "/api-stability" },
           { text: "迁移指南", link: "/migration" },
