@@ -15,7 +15,7 @@ description: 多轨时间轴：标尺、轨道、片段、播放头、缩放与�
 
 ## 自定义片段与轨道头
 
-`renderClip(clip, host)` 接管片段内容（缩略图、波形、字幕块），`renderTrackHeader(track, host)` 改轨道头，`renderRulerExtra(host)` 在标尺上叠标记或 in/out 区间；每次重绘都会重新调用。
+`renderClip(clip, host)` 接管片段内容（缩略图、波形、字幕块；回调时 `host` 已挂载，可读 `parentElement` 拿片段元素），`renderTrackHeader(track, host)` 改轨道头，`renderRulerExtra(host)` 在标尺上叠标记或 in/out 区间；每次重绘都会重新调用。
 
 <ComponentDemo name="track-timeline/render" title="缩略图、波形与标尺区间" height="300px" />
 
@@ -45,6 +45,7 @@ description: 多轨时间轴：标尺、轨道、片段、播放头、缩放与�
 | `showRuler` | `boolean` | `true` | 是否显示标尺 |
 | `followPlayhead` | `boolean` | `true` | 播放时自动横向跟随 |
 | `minClipDuration` | `number` | `0.1` | 拖拽缩短的最小片段时长 |
+| `interactive` | `boolean` | `true` | `false` 时只渲染，指针 / 键盘交互完全交给应用（只读预览、自定义编辑器） |
 | `renderClip` | `(clip, host, timeline) => void` | — | 接管片段内容 |
 | `renderTrackHeader` | `(track, host, timeline) => void` | — | 接管轨道头内容 |
 | `renderRulerExtra` | `(host, timeline) => void` | — | 标尺附加内容，每次重绘标尺后调用 |
@@ -101,5 +102,8 @@ description: 多轨时间轴：标尺、轨道、片段、播放头、缩放与�
 `.lg-track-timeline`、`__scroll`、`__content`、`__ruler-row`、`__corner`、`__ruler`、`__tick`、`__tick-label`、`__track`、`__track-head`、`__lane`、`__clip`（`is-selected` / `data-kind`）、`__handle--start` / `__handle--end`、`__playhead`。
 
 可覆盖的变量：`--lg-track-timeline-bg`、`--lg-track-timeline-ruler-bg`、`--lg-track-timeline-head-bg`、`--lg-track-timeline-clip-color`、`--lg-track-timeline-playhead`。
+
+> `interactive: false` 时不绑定标尺 / 播放头 / 轨道头 / 片段指针事件，也不响应组件快捷键；
+> 但 `setTime` / `select` / `setZoom` 等程序化 API 与事件派发仍可用，应用可基于 `timeFromClientX()` 自己接线。
 
 > **片段对象会被就地修改**：拖拽直接把 `start` / `duration` 写回传入的片段对象，松手后发事件；要做撤销就把 `previous` 存进历史栈。

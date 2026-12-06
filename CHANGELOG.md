@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### TrackTimeline 只读模式 + filmcraft 时间轴迁移
+
+- `TrackTimeline` 新增 `interactive` 选项（默认 `true`）：传 `false` 时不绑定标尺 / 播放头 / 轨道头 /
+  片段的指针事件与组件快捷键，只负责渲染；`setTime` / `select` / `setZoom` / `timeFromClientX()` 等
+  程序化 API 保持不变，供应用自己接管交互；
+- `renderClip` 改为在片段 body 挂载后调用，应用可以从 `host.parentElement` 拿到片段元素设置背景图 / 类名；
+- filmcraft 时间轴迁移到 `TrackTimeline`：轨道头、片段缩略图 / 波形 / 关键帧、标记与 in/out 走
+  `renderTrackHeader` / `renderClip` / `renderRulerExtra`；原有的 slip / slide / rate / ripple 拖拽、
+  razor / title / hand / zoom 工具保留在应用侧，通过 `timeFromClientX()` 与组件几何对齐；
+- filmcraft e2e 7/7 全绿（新增时间轴轨道数 / 拖拽 / 撤销用例）。
+
 ### PropertyPanel 的 elements / vue 包装
 
 为 Inspector 在 2.0 移除铺路，两个包装层补上 `PropertyPanel`：

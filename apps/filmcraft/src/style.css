@@ -1699,39 +1699,26 @@ button {
   accent-color: #4b8cff;
 }
 
-.fc-timeline-scroll {
-  position: relative;
+.fc-timeline-host {
+  display: flex;
   flex: 1 1 auto;
   min-height: 0;
-  overflow: auto;
-  background: #171717;
 }
 
-.fc-timeline-content {
-  position: relative;
-  min-height: 100%;
+.fc-timeline-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  --lg-track-timeline-bg: #171717;
+  --lg-track-timeline-ruler-bg: #181818;
+  --lg-track-timeline-head-bg: #212121;
+  --lg-track-timeline-playhead: #ff5a5a;
 }
 
-.fc-ruler-row {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  display: flex;
+.fc-timeline-view .lg-track-timeline__ruler-row {
   height: 27px;
-  background: #181818;
-  border-bottom: 1px solid #2c2c2c;
 }
 
-.fc-ruler-corner {
-  position: sticky;
-  left: 0;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  width: 150px;
-  flex: 0 0 150px;
-  height: 27px;
+.fc-timeline-view .lg-track-timeline__corner {
   padding: 0 8px;
   background: #202020;
   border-right: 1px solid #303030;
@@ -1739,37 +1726,54 @@ button {
   font-size: 9px;
 }
 
-.fc-ruler {
-  position: relative;
-  height: 27px;
-  flex: 0 0 auto;
-  background: #171717;
-}
-
-.fc-ruler-tick {
-  position: absolute;
-  top: 17px;
-  width: 1px;
-  height: 6px;
+.fc-timeline-view .lg-track-timeline__tick {
   background: #3a3a3a;
 }
 
-.fc-ruler-tick.is-major {
-  top: 12px;
-  height: 11px;
+.fc-timeline-view .lg-track-timeline__tick.is-major {
   background: #4c4c4c;
 }
 
-.fc-ruler-tick em {
-  position: absolute;
-  left: 3px;
-  top: -11px;
-  color: #777;
-  font-size: 8px;
-  font-style: normal;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.fc-timeline-view .lg-track-timeline__tracks {
+  background: #191919;
 }
+
+.fc-timeline-view .lg-track-timeline__track-head {
+  gap: 4px;
+  padding: 0 5px;
+  background: #212121;
+  border-right: 1px solid #303030;
+}
+
+.fc-timeline-view .lg-track-timeline__track-label {
+  display: none;
+}
+
+.fc-timeline-view .lg-track-timeline__track-slot {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-left: 0;
+}
+
+.fc-timeline-view .lg-track-timeline__clip-body {
+  padding: 0;
+  font-size: inherit;
+  white-space: normal;
+}
+
+.fc-timeline-view .lg-track-timeline__ruler-extra {
+  pointer-events: auto;
+}
+
+
+
+
+
+
+
 
 .fc-ruler-marker {
   position: absolute;
@@ -1796,28 +1800,8 @@ button {
   pointer-events: none;
 }
 
-.fc-tracks {
-  position: relative;
-}
 
-.fc-track {
-  display: flex;
-  border-bottom: 1px solid #292929;
-}
 
-.fc-track-head {
-  position: sticky;
-  left: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: 150px;
-  flex: 0 0 150px;
-  padding: 0 5px;
-  background: #212121;
-  border-right: 1px solid #303030;
-}
 
 .fc-track-expand {
   display: grid;
@@ -1843,7 +1827,7 @@ button {
   font-weight: 700;
 }
 
-.fc-track[data-track-id^="A"] .fc-track-badge {
+.lg-track-timeline__track[data-track-id^="A"] .fc-track-badge {
   background: #3d5b20;
   color: #dcedc8;
 }
@@ -1876,18 +1860,7 @@ button {
   color: #6ea8ff;
 }
 
-.fc-track-lane {
-  position: relative;
-  flex: 0 0 auto;
-  background-color: #1c1c1c;
-  background-image: repeating-linear-gradient(
-    to right,
-    transparent 0,
-    transparent calc(var(--fc-second, 28px) - 1px),
-    #202020 calc(var(--fc-second, 28px) - 1px),
-    #202020 var(--fc-second, 28px)
-  );
-}
+
 
 .fc-track.is-collapsed .fc-clip {
   display: none;
@@ -1923,7 +1896,7 @@ button {
   background-size: 500px 100%;
 }
 
-.fc-track[data-track-id="A2"] .fc-clip--audio {
+.lg-track-timeline__track[data-track-id="A2"] .fc-clip--audio {
   border-color: #56782f;
 }
 
@@ -1995,25 +1968,7 @@ button {
   pointer-events: none;
 }
 
-.fc-playhead {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: #4b8cff;
-  z-index: 7;
-  pointer-events: none;
-}
 
-.fc-playhead-head {
-  position: absolute;
-  top: 0;
-  left: -5px;
-  width: 11px;
-  height: 9px;
-  background: #4b8cff;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-}
 
 /* Meters */
 

@@ -607,7 +607,9 @@ shells/                    # build.sh、gh-pages.sh
 
 ### 10.5 P2
 
-- [x] `TrackTimeline`（多轨 + 区间 + 缩放，`Timeline` 成为单轨特例）——2026-12-05 完成组件；filmcraft / soundcraft 迁移待做
+- [x] `TrackTimeline`（多轨 + 区间 + 缩放，`Timeline` 成为单轨特例）——2026-12-05 完成组件；
+  2026-12-06 新增 `interactive: false` 只读模式并完成 **filmcraft** 迁移（自定义拖拽工具保留在应用侧，
+  时间轴渲染 / 标尺 / 播放头 / 缩放交给组件）；soundcraft 迁移待做（需要 automation / fade 渲染）
 - [x] `NodeGraph`（`NodeEditor` v2：pan/zoom/grid + 节点渲染器 + 右键/搜索）——2026-12-05 完成组件、
   19 条单元测试与文档页；2026-12-06 blender 三处节点工作区迁移完成（Shading / Compositing / Geometry Nodes），
   `NodeEditor` 组件保留、暂无应用使用
