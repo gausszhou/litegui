@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### docs e2e 稳定性：源码面板与示例同时就绪
+
+- `ComponentDemo` 之前先挂载 demo、再单独 `import` 源码原文，源码面板会晚一拍出现；docs e2e 的
+  「每个示例都带可展开源码」在 command-palette 等页面偶发计数不足；
+- 改为 demo 与 `?raw` 源码并行加载（`Promise.all`），两者一起赋值；docs e2e 同时把源码数量断言换成
+  `expect.poll`，实测结构用例连跑 5 次、整套 docs e2e 9/9 稳定通过。
+
 ### filmcraft 示波器迁移到 ScopeView
 
 - color 工作区的 Waveform / Vectorscope 从应用内的 `scopes.ts`（直接读画布像素）改为两个 `ScopeView` 实例：

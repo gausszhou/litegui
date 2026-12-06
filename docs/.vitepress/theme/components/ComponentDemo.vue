@@ -33,10 +33,14 @@ async function loadDemo() {
     return;
   }
   try {
-    const mod = (await loader()) as { default: Component };
-    demo.value = mod.default;
     const rawLoader = rawModules[key];
-    if (rawLoader) source.value = (await rawLoader()) as string;
+    // demo 与源码并行加载：两者一起就绪，避免「示例已挂载但源码面板还没出现」的时序抖动
+    const [mod, raw] = await Promise.all([
+      loader() as Promise<{ default: Component }>,
+      rawLoader ? (rawLoader() as Promise<string>) : Promise.resolve("")
+    ]);
+    demo.value = mod.default;
+    source.value = raw;
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause);
   }
